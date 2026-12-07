@@ -700,6 +700,24 @@ const salva = (tab, riga) => chiama({az:"app_salva", t:T, tab, riga});
 const puo = (sez, f) => !!IO && (IO.p[sez] || []).includes(f);
 const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
+/* ---------- aggiornamenti ---------- */
+// Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
+const VERSIONE = "20261207-121154";
+let AVVISO_AGG = false;
+function controllaVersione(){
+  if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
+  fetch(location.pathname + "?nocache=" + Date.now(), {cache:"no-store"}).then(r => r.text()).then(t => {
+    const m = t.match(/const VERSIONE = "([^"]+)"/);
+    if (!m || m[1] === VERSIONE || AVVISO_AGG) return;
+    AVVISO_AGG = true;
+    const f = foglio("App aggiornata", '<p style="margin-top:0">È disponibile una versione nuova dell\'app. Premi OK per caricarla: ci vuole un attimo e resti dove sei.</p><div class="riga"><button class="btn pieno" type="button" id="aggOk" style="flex:1">OK</button></div>');
+    f.querySelector("#aggOk").addEventListener("click", () => { const u = new URL(location.href); u.searchParams.set("v", m[1]); location.replace(u.href); });
+  }).catch(() => {});
+}
+setTimeout(controllaVersione, 4000);
+setInterval(controllaVersione, 300000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) controllaVersione(); });
+
 /* ---------- fogli (finestre) ---------- */
 function foglio(titolo, html){
   const v = document.createElement("div"); v.className = "velo";
