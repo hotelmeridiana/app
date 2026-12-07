@@ -162,6 +162,18 @@ input[type=color]{padding:4px;width:80px}
 .ed-riga button{min-height:44px}
 @media print{.testa,.tabs2,.noprint,#vMenu,.velo{display:none!important}body{background:#fff;padding:0}.tabellaT{box-shadow:none;overflow:visible}.tabellaT table{font-size:10px}}
 
+.tess{position:relative}
+.contaT{position:absolute;top:12px;right:12px;min-width:28px;height:28px;border-radius:14px;padding:0 9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:#f1eee8;color:var(--tenue)}
+.contaT.fare{background:var(--corallo);color:#fff}
+.contaT.testo{font-size:12px;background:var(--okbg);color:var(--ok)}
+.miniature{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.miniature img,.miniature .fvuota{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#f1eee8;cursor:pointer}
+.msgM{border-radius:14px;background:#f8f4ee;padding:10px 12px;margin-top:8px}
+.msgM.mio{background:#eef3ea}
+.msgM small{color:var(--tenue)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;display:flex;align-items:center;justify-content:center}
+.zoom img{max-width:96vw;max-height:90vh;border-radius:8px}
 </style>
 </head>
 <body>
@@ -278,6 +290,15 @@ input[type=color]{padding:4px;width:80px}
   <div id="adCorpo"></div>
 </section>
 
+<!-- MANUTENZIONI -->
+<section id="vManut" class="nascosto">
+  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
+  <h1>Manutenzioni</h1>
+  <div class="riga" style="margin-top:0"><button class="btn pieno" type="button" id="maNuovo">+ Segnala un lavoro</button></div>
+  <div class="tabs2" id="maTabs" style="margin-top:12px"><button class="tab2" data-mt="aperti" aria-selected="true">Da fare</button><button class="tab2" data-mt="miei" aria-selected="false">Segnalati da me</button><button class="tab2" data-mt="chiusi" aria-selected="false">Chiusi</button></div>
+  <div id="maCorpo"></div>
+</section>
+
 <!-- TURNI -->
 <section id="vTurni" class="nascosto">
   <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
@@ -299,6 +320,7 @@ input[type=color]{padding:4px;width:80px}
     <button class="tab" role="tab" data-t="bici" aria-selected="false">Biciclette</button>
     <button class="tab" role="tab" data-t="risto" aria-selected="false">Ristorante</button>
     <button class="tab" role="tab" data-t="addebiti" aria-selected="false">Addebiti</button>
+    <button class="tab" role="tab" data-t="manut" aria-selected="false">Manutenzioni</button>
     <button class="tab" role="tab" data-t="turni" aria-selected="false">Turni</button>
     <button class="tab" role="tab" data-t="sicurezza" aria-selected="false">Sicurezza</button>
   </div>
@@ -351,6 +373,11 @@ input[type=color]{padding:4px;width:80px}
     <div class="reg"><span class="lab">Mail per gli addebiti (facoltativa)</span><div class="val" style="max-width:420px"><input type="email" id="iAddMail" placeholder="es. reception@..."></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="addebiti">Salva</button><span class="piccolo" data-esito="addebiti"></span></div>
   </div>
+  <div id="tManut" class="card nascosto">
+    <div class="reg"><span class="lab">Zone</span><span class="piccolo">Dove può essere il lavoro. Separate da virgola.</span><input type="text" id="iManZone"></div>
+    <div class="reg"><span class="lab">Lavori già noti</span><span class="piccolo">Uno per riga: vengono proposti mentre si scrive il problema. Si aggiungono da soli anche quelli scritti a mano nelle segnalazioni.</span><textarea id="iManProb" rows="8"></textarea></div>
+    <div class="riga"><button class="btn pieno" type="button" data-salva="manut">Salva</button><span class="piccolo" data-esito="manut"></span></div>
+  </div>
   <div id="tTurni" class="card nascosto">
     <p style="margin-top:0">I turni li prepari nella tabella <b>App turni</b> (una riga per persona e giorno: Data, Reparto, Persona, Turno, Dalle, Alle, Note). Il nome della persona deve essere uguale al nome con cui entra nell'app.</p>
     <p id="iTurniLink" class="piccolo">Il link alla tabella compare qui dopo il primo caricamento dei turni.</p>
@@ -374,7 +401,7 @@ const SEZ = [
   {k:"risto", t:"Ristorante", d:"Prenotazioni dei tavoli", v:"vRisto", f:[["vedi","Vedere le prenotazioni"],["prenota","Prendere e modificare le prenotazioni"]]},
   {k:"addebiti", t:"Addebiti", d:"Da addebitare in reception", v:"vAddebiti", f:[["vedi","Vedere gli addebiti e segnarli fatti (riceve gli avvisi)"]]},
   {k:"staff", t:"Turni", d:"I turni di lavoro", v:"vTurni", f:[["turni","Vedere i propri turni"],["reparto","Vedere i turni del proprio reparto"],["gestisci","Vedere tutti i turni e stamparli"]]},
-  {k:"manut", t:"Manutenzioni", d:"Guasti, lavori e interventi", pres:true, f:[["segnala","Segnalare un lavoro"],["lavora","Prendere in carico e chiudere"],["storico","Vedere lo storico"]]},
+  {k:"manut", t:"Manutenzioni", d:"Guasti, lavori e interventi", v:"vManut", f:[["segnala","Segnalare un lavoro e seguire i propri"],["lavora","Vedere tutti i lavori, assegnarli, rispondere e chiuderli"],["storico","Vedere lo storico dei lavori chiusi"]]},
   {k:"crm", t:"Clienti", d:"Il CRM degli ospiti", pres:true, f:[["vedi","Cercare e vedere i clienti"],["modifica","Modificare i dati"],["esporta","Esportare elenchi"]]},
   {k:"imp", t:"Impostazioni", d:"Utenti, gruppi e regole", f:[["tutto","Gestire utenti e impostazioni (amministratore)"]]}
 ];
@@ -445,12 +472,12 @@ function chips(nome, scelte, val){
 function valChip(f, nome){ const c = f.querySelector('[data-chips="' + nome + '"] [aria-pressed=true]'); return c ? c.dataset.v : ""; }
 document.addEventListener("click", e => {
   const c = e.target.closest(".chip");
-  if (c) { c.parentElement.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); c.parentElement.dispatchEvent(new Event("change", {bubbles:true})); }
+  if (c && c.parentElement && c.parentElement.dataset.chips) { c.parentElement.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); c.parentElement.dispatchEvent(new Event("change", {bubbles:true})); }
 });
 const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + '">' + et + '</label><input type="' + (tipo || "text") + '" id="' + id + '" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + '>';
 
 function vai(v){
-  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni"].forEach(x => $(x).classList.add("nascosto"));
+  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
   if (!IO) { $("vAccedi").classList.remove("nascosto"); return; }
   disegnaTesta();
@@ -459,7 +486,7 @@ function vai(v){
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
   else if (v === "scorciatoie") { $("vScorc").classList.remove("nascosto"); disegnaScorc(); }
   else if (v === "profilo") { $("vProfilo").classList.remove("nascosto"); disegnaProfilo(); }
-  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni})[v](); }
+  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut})[v](); }
   else if (s && vede(v)) { apriSezione(v); }
   else { $("vMenu").classList.remove("nascosto"); disegnaMenu(); }
   window.scrollTo(0, 0);
@@ -520,6 +547,22 @@ function disegnaMenu(){
   $("ciaoSub").textContent = mie.length ? "Scegli dove entrare." : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
   $("tessere").innerHTML = mie.map(s => '<button class="tess" type="button" data-vai="' + s.k + '">' + ICONE[s.k] + '<b>' + esc(s.t) + '</b><span>' + esc(s.d) + '</span>' + (s.pres ? '<span class="pres">in arrivo</span>' : '') + '</button>').join("") +
     '<button class="tess" type="button" data-vai="scorciatoie"><svg viewBox="0 0 40 40"><rect x="10" y="4" width="20" height="32" rx="4" fill="none" stroke="#6b7b66" stroke-width="3"/><rect x="15" y="10" width="10" height="10" rx="2.5" fill="#9ec617"/></svg><b>Scorciatoie</b><span>Un\'icona sulla Home per ogni sezione</span></button>';
+  conteggi();
+}
+// Numeri sulle tessere: rosso = cose da fare, grigio = attive adesso
+function conteggi(){
+  chiama({az:"app_conteggi", t:T}).then(x => {
+    if (!x || !x.ok) return;
+    Object.keys(x.c).forEach(k => {
+      const t = document.querySelector('#tessere .tess[data-vai="' + k + '"]'), c = x.c[k];
+      if (!t || (!c.n && !c.testo)) return;
+      const b = document.createElement("span");
+      b.className = "contaT" + (c.testo ? " testo" : (c.fare || c.urgenti ? " fare" : ""));
+      b.textContent = c.testo ? c.testo : (c.n > 99 ? "99+" : c.n);
+      b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi"}[k] || "";
+      t.appendChild(b);
+    });
+  });
 }
 function apriSezione(k){
   const s = SEZ.find(x => x.k === k);
@@ -1025,6 +1068,134 @@ function disegnaTurni(){
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-tmese]"); if (b) { const d = daIso(TU.mese); d.setMonth(d.getMonth() + +b.dataset.tmese); TU.mese = isoDi(d); disegnaTurni(); } });
 
+/* =================== MANUTENZIONI =================== */
+let MA = {tab:"aperti", righe:[], manutentori:[], problemi:[]};
+const STATI_M = {"Da fare":"e-avv", "In corso":"e-tema", "Fatto":"e-ok", "Non risolto":"e-no"};
+const ID_URL = new URLSearchParams(location.search).get("id") || "";
+let idAperto = false;
+function caricaManut(){
+  $("maNuovo").classList.toggle("nascosto", !puo("manut","segnala") && !puo("manut","lavora"));
+  $("maCorpo").innerHTML = '<div class="vuoto">Carico...</div>';
+  chiama({az:"app_manut_lista", t:T, storico:MA.tab === "chiusi" && puo("manut","storico")}).then(x => {
+    if (!x || !x.ok) { $("maCorpo").innerHTML = '<div class="vuoto">' + esc((x && x.errore) || "Non disponibile.") + '</div>'; return; }
+    MA.righe = x.righe; MA.manutentori = x.manutentori || []; MA.problemi = x.problemi || [];
+    disegnaManut();
+    if (ID_URL && !idAperto) { idAperto = true; apriManut(ID_URL); }
+  });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-mt]"); if (b) { MA.tab = b.dataset.mt; document.querySelectorAll("[data-mt]").forEach(x => x.setAttribute("aria-selected", x === b)); caricaManut(); } });
+function disegnaManut(){
+  const chiuso = r => r.stato === "Fatto" || r.stato === "Non risolto";
+  let r = MA.righe;
+  if (MA.tab === "aperti") r = r.filter(x => !chiuso(x));
+  else if (MA.tab === "miei") r = r.filter(x => x.da === IO.nome);
+  else r = r.filter(chiuso);
+  r = r.slice().sort((a, b) => (MA.tab !== "chiusi" ? ((b.priorita === "Urgente") - (a.priorita === "Urgente")) : 0) || String(MA.tab === "chiusi" ? b.chiuso : a.creato).localeCompare(MA.tab === "chiusi" ? a.chiuso : b.creato));
+  $("maCorpo").innerHTML = '<div class="lista l2">' + (r.length ? r.map(m => '<button class="voce" type="button" data-manut="' + esc(m.id) + '" style="border-left-color:' + (m.priorita === "Urgente" && !chiuso(m) ? "#e95770" : chiuso(m) ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + '</span></div>' +
+    '<div class="sub">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + '</div><div class="sub">Segnalato da ' + esc(m.da) + (m.assegnato ? ' · a ' + esc(m.assegnato) : ' · da assegnare') + '</div>' +
+    (m.priorita === "Urgente" && !chiuso(m) ? '<span class="etic e-no">Urgente</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (+m.nmsg ? '<span class="etic e-neutro">' + m.nmsg + (+m.nmsg === 1 ? ' risposta' : ' risposte') + '</span>' : '') + '</button>').join("")
+    : '<div class="vuoto">' + ({aperti:"Nessun lavoro da fare.", miei:"Non hai segnalato lavori di recente.", chiusi:"Nessun lavoro chiuso negli ultimi 7 giorni."}[MA.tab]) + '</div>') + '</div>';
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-manut]"); if (b) apriManut(b.dataset.manut); });
+// Foto: rimpicciolita sul telefono prima di partire (una foto deve stare in una cella del foglio)
+function fotoPiccola(file){
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let lato = 720, q = 0.62, out = "";
+      for (let i = 0; i < 6; i++) {
+        const k = Math.min(1, lato / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", q);
+        if (out.length < 46000) break;
+        lato = Math.round(lato * 0.8); q = Math.max(0.4, q - 0.06);
+      }
+      URL.revokeObjectURL(url); out.length < 48000 ? ok(out) : no(new Error("foto troppo grande"));
+    };
+    img.onerror = () => no(new Error("immagine non leggibile"));
+    img.src = url;
+  });
+}
+function campoFoto(id){
+  return '<div class="miniature" id="' + id + 'Box"></div><label class="btn" style="margin-top:8px;cursor:pointer"><input type="file" accept="image/*" id="' + id + '" class="nascosto" multiple>Aggiungi foto</label>';
+}
+function gestisciFoto(id, lista){
+  $(id).addEventListener("change", async () => {
+    for (const f of [...$(id).files].slice(0, 4 - lista.length)) { try { lista.push(await fotoPiccola(f)); } catch (e) {} }
+    $(id).value = "";
+    $(id + "Box").innerHTML = lista.map((f, i) => '<img alt="" src="' + f + '" data-togli-foto="' + i + '" title="Tocca per togliere">').join("");
+  });
+  $(id + "Box").addEventListener("click", e => { const i = e.target.dataset.togliFoto; if (i !== undefined) { lista.splice(+i, 1); $(id).dispatchEvent(new Event("change")); } });
+}
+function formManut(m){
+  const fotoN = [], ass = MA.manutentori;
+  const f = foglio("Segnala un lavoro",
+    '<label class="campo">Dove</label>' + chips("zona", (IMP.manut_zone || []).map(z => [z, z]), m.zona || "") +
+    campo("mLuogo", "Luogo preciso", "text", m.luogo, ' placeholder="es. camera 214, bagno piscina"') +
+    campo("mProb", "Qual è il problema *", "text", m.problema, ' autocomplete="off" placeholder="Tocca per i lavori già noti, o scrivi"') + '<div class="sugg" id="mSugg"></div>' +
+    '<label class="campo" for="mNote">Note</label><textarea id="mNote" placeholder="Dettagli utili a chi deve intervenire">' + esc(m.note || "") + '</textarea>' + campoFoto("mFoto") +
+    '<label class="campo">Priorità</label>' + chips("prio", [["Normale","Normale"],["Urgente","Urgente"]], "Normale") +
+    (ass.length ? '<label class="campo" for="mAss">Assegna a</label><select id="mAss"><option value="">Chi è libero (tutti i manutentori)</option>' + ass.map(u => '<option>' + esc(u.nome) + '</option>').join("") + '</select>' : '') +
+    '<div class="err" id="mErr"></div><button class="btn pieno" type="button" id="mSalva" style="width:100%">Manda la segnalazione</button>');
+  gestisciFoto("mFoto", fotoN);
+  const sugg = () => {
+    const q = $("mProb").value.trim().toLowerCase();
+    const r = MA.problemi.filter(p => !q || p.toLowerCase().includes(q)).filter(p => p.toLowerCase() !== q).slice(0, 8);
+    $("mSugg").innerHTML = r.map(p => '<button type="button" class="chip" data-prob="' + esc(p) + '">' + esc(p) + '</button>').join("");
+  };
+  $("mProb").addEventListener("focus", sugg); $("mProb").addEventListener("input", sugg);
+  $("mSugg").addEventListener("click", e => { const c = e.target.closest("[data-prob]"); if (c) { $("mProb").value = c.dataset.prob; $("mSugg").innerHTML = ""; } });
+  $("mSalva").addEventListener("click", () => {
+    const r = {zona:valChip(f, "zona"), luogo:$("mLuogo").value.trim(), problema:$("mProb").value.trim(), note:$("mNote").value.trim(), priorita:valChip(f, "prio"), assegnato:$("mAss") ? $("mAss").value : "", foto:fotoN};
+    if (!r.problema) { $("mErr").textContent = "Scrivi qual è il problema."; return; }
+    $("mSalva").disabled = true; $("mErr").textContent = fotoN.length ? "Mando le foto..." : "";
+    chiama({az:"app_manut_salva", t:T, riga:r}).then(x => { if (!x || !x.ok) { $("mErr").textContent = (x && x.errore) || "Non salvata."; $("mSalva").disabled = false; return; } chiudiFogli(); MA.tab = "aperti"; document.querySelectorAll("[data-mt]").forEach(y => y.setAttribute("aria-selected", y.dataset.mt === "aperti")); caricaManut(); });
+  });
+}
+$("maNuovo").addEventListener("click", () => formManut({}));
+const fotoCache = {};
+function caricaFoto(box){
+  box.querySelectorAll("[data-foto]").forEach(el => {
+    const id = el.dataset.foto;
+    const metti = d => { el.outerHTML = '<img alt="" src="' + d + '" data-zoom="1">'; };
+    if (fotoCache[id]) metti(fotoCache[id]);
+    else chiama({az:"app_foto_leggi", t:T, id}).then(x => { if (x && x.ok) { fotoCache[id] = x.dati; metti(x.dati); } });
+  });
+}
+document.addEventListener("click", e => {
+  const z = e.target.closest("[data-zoom]"); if (!z) return;
+  const v = document.createElement("div"); v.className = "zoom"; v.innerHTML = '<img alt="" src="' + z.src + '">'; v.addEventListener("click", () => v.remove()); document.body.appendChild(v);
+});
+const fotoSegna = ids => ids ? '<div class="miniature">' + String(ids).split(",").filter(String).map(id => '<div class="fvuota" data-foto="' + esc(id) + '"></div>').join("") + '</div>' : '';
+function apriManut(id){
+  chiama({az:"app_manut_dettaglio", t:T, id}).then(x => {
+    if (!x || !x.ok) return;
+    const m = x.riga, lav = puo("manut","lavora"), fotoR = [];
+    const f = foglio(m.problema,
+      '<p class="piccolo" style="margin-top:0">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + ' · segnalato da ' + esc(m.da) + ' il ' + esc(it(m.creato)) + ' alle ' + esc(oraDi(m.creato)) + '</p>' +
+      (m.priorita === "Urgente" ? '<span class="etic e-no">Urgente</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.chiuso ? '<span class="etic e-neutro">chiuso da ' + esc(m.chiuso_da) + ' il ' + esc(it(m.chiuso)) + '</span>' : '') +
+      (m.note ? '<p style="white-space:pre-line">' + esc(m.note) + '</p>' : '') + fotoSegna(m.foto) +
+      (lav ? '<div class="passo" style="margin-top:12px"><b>Chi ci lavora</b><select id="dAss"><option value="">Da assegnare</option>' + MA.manutentori.map(u => '<option' + (u.nome === m.assegnato ? ' selected' : '') + '>' + esc(u.nome) + '</option>').join("") + '</select></div>'
+           : (m.assegnato ? '<p>Assegnato a <b>' + esc(m.assegnato) + '</b></p>' : '')) +
+      '<div class="passo"><b>Risposte</b>' + (x.messaggi.length ? x.messaggi.map(r => '<div class="msgM' + (r.da === IO.nome ? ' mio' : '') + '"><small>' + esc(r.da) + ' · ' + esc(it(r.quando)) + ' ' + esc(oraDi(r.quando)) + (r.stato ? ' · ' + esc(r.stato) : '') + '</small>' + (r.testo ? '<div style="white-space:pre-line">' + esc(r.testo) + '</div>' : '') + fotoSegna(r.foto) + '</div>').join("") : '<p class="piccolo">Ancora nessuna risposta.</p>') + '</div>' +
+      '<div class="passo"><b>Scrivi</b><textarea id="dTesto" placeholder="' + (lav ? 'es. riparato, cambiato il pezzo; oppure cosa manca' : 'Aggiungi un dettaglio') + '"></textarea>' + campoFoto("dFoto") +
+      (lav ? '<label class="campo">Stato</label>' + chips("dStato", [["Da fare","Da fare"],["In corso","In corso"],["Fatto","Fatto"],["Non risolto","Non risolto"]], m.stato) : '') +
+      '<div class="err" id="dErr"></div><button class="btn pieno" type="button" id="dManda" style="width:100%;margin-top:10px">Invia</button></div>');
+    caricaFoto(f);
+    gestisciFoto("dFoto", fotoR);
+    if ($("dAss")) $("dAss").addEventListener("change", () => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, assegnato:$("dAss").value}}).then(y => { $("dErr").innerHTML = y && y.ok ? '<span class="ok">Assegnazione salvata.</span>' : esc((y && y.errore) || "Non salvata."); caricaManut(); }));
+    $("dManda").addEventListener("click", () => {
+      const st = lav ? valChip(f, "dStato") : "";
+      $("dManda").disabled = true; $("dErr").textContent = fotoR.length ? "Mando le foto..." : "";
+      chiama({az:"app_manut_msg", t:T, rif:m.id, testo:$("dTesto").value.trim(), foto:fotoR, stato:st}).then(y => {
+        if (!y || !y.ok) { $("dErr").textContent = (y && y.errore) || "Non inviato."; $("dManda").disabled = false; return; }
+        chiudiFogli(); caricaManut(); apriManut(m.id);
+      });
+    });
+  });
+}
+
 /* =================== IMPOSTAZIONI =================== */
 function caricaImp(){
   $("edU").innerHTML = '<p class="piccolo">Carico...</p>';
@@ -1127,6 +1298,7 @@ function riempiImp(){
   $("iSerate").innerHTML = (IMP.risto_serate || []).slice().sort((a, b) => a.data.localeCompare(b.data)).map(rigaSerata).join("");
   $("iAddPush").checked = !!IMP.addebiti_push; $("iAddMail").value = IMP.addebiti_mail || "";
   $("iLinkChiave").checked = !!IMP.link_chiave;
+  $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
   chiama({az:"app_turni", t:T, dal:oggi(), al:oggi()}).then(x => { if (x && x.foglio) $("iTurniLink").innerHTML = '<a class="btn" href="' + esc(x.foglio) + '" target="_blank" rel="noopener">Apri la tabella App turni</a>'; });
 }
 function salvaImp(d, esito, poi){
@@ -1147,9 +1319,10 @@ const RACCOGLI = {
   risto: () => ({risto_servizi:[...document.querySelectorAll("#iRistoServ [data-serv]")].map(r => Object.assign({id:r.dataset.serv, nome:(IMP.risto_servizi.find(s => s.id === r.dataset.serv) || {}).nome}, leggiRighe('[data-serv="' + r.dataset.serv + '"]', ["dalle","alle","prezzo","menu"])[0])),
     risto_pct_ragazzi:+$("iPctR").value, risto_pct_bambini:+$("iPctB").value, risto_serate:leggiRighe("#iSerate .ed-riga", ["data","servizio","nome","prezzo"]).filter(s => s.data && s.nome)}),
   addebiti: () => ({addebiti_push:$("iAddPush").checked, addebiti_mail:$("iAddMail").value.trim()}),
+  manut: () => ({manut_zone:$("iManZone").value.split(",").map(x => x.trim()).filter(String), manut_problemi:$("iManProb").value.split("\n").map(x => x.trim()).filter(String)}),
   sicurezza: () => ({link_chiave:$("iLinkChiave").checked})
 };
-const TABS_IMP = ["utenti","gruppi","avvisi","rinunce","anim","bici","risto","addebiti","turni","sicurezza"];
+const TABS_IMP = ["utenti","gruppi","avvisi","rinunce","anim","bici","risto","addebiti","manut","turni","sicurezza"];
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-vai]"); if (v) { e.preventDefault(); vai(v.dataset.vai); return; }
   const u = e.target.closest("[data-u]"); if (u) { SELU = +u.dataset.u; disegnaU(); return; }
