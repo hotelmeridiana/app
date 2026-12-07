@@ -2214,13 +2214,15 @@ function caricaImp(){
 const nomeG = id => ((IMP.gruppi || []).find(g => g.id === id) || {nome:"senza gruppo"}).nome;
 const permG = id => id === "admin" ? Object.fromEntries(SEZ.map(s => [s.k, s.f.map(f => f[0])])) : (((IMP.gruppi || []).find(g => g.id === id) || {}).p || {});
 function disegnaU(){
-  $("elencoU").innerHTML = U.map(u => '<button class="voceU" type="button" data-u="' + u.id + '" aria-current="' + (u.id === SELU) + '"><span><b>' + esc(u.nome || "Nuovo utente") + '</b><small>' + esc(nomeG(u.gruppo)) + (u.push ? ' · notifiche su ' + u.push + (u.push === 1 ? ' telefono' : ' telefoni') : '') + '</small></span><span class="stato ' + (!u.attivo ? 'off">disattivato' : u.scaduto ? 'off">scaduto' : (u.scade && u.scade <= piuGiorni(oggi(), 14)) ? 'avv">scade il ' + it(u.scade) : (u.haPw ? 'on">attivo' : 'avv">primo accesso')) + '</span></button>').join("");
+  $("elencoU").innerHTML = U.map(u => '<button class="voceU" type="button" data-u="' + u.id + '" aria-current="' + (u.id === SELU) + '"><span><b>' + esc(u.mostra || u.nome || "Nuovo utente") + '</b><small>' + esc((u.mostra ? "entra come " + u.nome + " · " : "") + nomeG(u.gruppo)) + (u.push ? ' · notifiche su ' + u.push + (u.push === 1 ? ' telefono' : ' telefoni') : '') + '</small></span><span class="stato ' + (!u.attivo ? 'off">disattivato' : u.scaduto ? 'off">scaduto' : (u.scade && u.scade <= piuGiorni(oggi(), 14)) ? 'avv">scade il ' + it(u.scade) : (u.haPw ? 'on">attivo' : 'avv">primo accesso')) + '</span></button>').join("");
   const u = U.find(x => x.id === SELU);
   if (!u) { $("edU").innerHTML = '<p class="piccolo">Nessun utente.</p>'; return; }
   const gp = permG(u.gruppo), ex = u.extra || {};
   $("edU").innerHTML =
-    '<h2>' + esc(u.nome ? "Modifica " + u.nome : "Nuovo utente") + '</h2>' +
-    '<label class="campo" for="uNome">Nome (serve per entrare, e per i turni)</label><input type="text" id="uNome" value="' + esc(u.nome) + '">' +
+    '<h2>' + esc(u.nome ? "Modifica " + (u.mostra || u.nome) : "Nuovo utente") + '</h2>' +
+    '<div class="duecol"><div><label class="campo" for="uNome">Nome per entrare</label><input type="text" id="uNome" value="' + esc(u.nome) + '" autocapitalize="none" autocomplete="off"></div>' +
+    '<div><label class="campo" for="uMostra">Nome che si vede</label><input type="text" id="uMostra" value="' + esc(u.mostra || "") + '" placeholder="es. Ale"></div></div>' +
+    '<p class="piccolo" style="margin-top:4px">Per entrare le maiuscole non contano. Il nome che si vede compare in giro per l\'app (saluto, consegne, rinunce, messaggi); se è vuoto si usa quello per entrare. Nella tabella dei turni va bene uno dei due.</p>' +
     '<label class="campo" for="uGruppo">Gruppo</label><select id="uGruppo"><option value="">Nessun gruppo</option>' + (IMP.gruppi || []).map(g => '<option value="' + esc(g.id) + '"' + (g.id === u.gruppo ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join("") + '</select>' +
     '<label class="campo" for="uPw">Password nuova</label><input type="text" id="uPw" placeholder="' + (u.haPw ? 'lascia vuoto per non cambiarla' : 'vuoto: la sceglie lui al primo accesso') + '" autocomplete="off">' +
     (u.id && u.haPw ? '<label class="sw" style="margin-top:10px"><input type="checkbox" id="uAzzera"> Azzera la password: al prossimo accesso ne sceglie una nuova</label>' : '') +
@@ -2263,7 +2265,7 @@ function leggiPerm(sel){
 }
 function salvaU(){
   const u = U.find(x => x.id === SELU), b = $("uSalva");
-  const d = {id:u.id || 0, nome:$("uNome").value.trim(), gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
+  const d = {id:u.id || 0, nome:$("uNome").value.trim(), mostra:$("uMostra").value.trim(), gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
   if (!d.nome) { $("uEsito").textContent = "Manca il nome."; return; }
   b.disabled = true;
   chiama({az:"app_utente_salva", t:T, u:d}).then(x => {
