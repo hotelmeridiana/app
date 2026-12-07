@@ -126,6 +126,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .calG{aspect-ratio:1;border:1px solid var(--bordo);background:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
 .calG.fuori{opacity:.35}.calG.oggi{border-color:var(--salvia2);color:var(--salvia2)}
 .calG[aria-pressed=true]{background:var(--salvia2);color:#fff;border-color:var(--salvia2)}
+.voce.cliccabile{cursor:pointer}
+.rapidi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rapidi .btn{min-height:36px;padding:7px 14px;font-size:14px}
 .avat{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;object-fit:cover;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;vertical-align:-5px;margin-right:5px;flex:none}
 .avviso.rosso{background:#fde3e8;color:#9b1c3a}
 code{background:#f1eee8;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -844,7 +846,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-170005";
+const VERSIONE = "20261207-171410";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1371,6 +1373,18 @@ $("pCambia").addEventListener("click", () => {
 /* =================== ANIMAZIONE =================== */
 let AN = {tab:"presenti", pres:[], data:oggi()};
 function colori(){ return {ludoteca:IMP.anim_col_ludo || "#f2c200", nursery:IMP.anim_col_nurs || "#4aa3df"}; }
+// Bottoni rapidi sulle schede (07/12): fatto, ritirato, arrivato senza aprire la scheda.
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-qa]"); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const [az, id] = b.dataset.qa.split("|"); b.disabled = true;
+  const fine = x => { if (!x || !x.ok) { b.disabled = false; alertLocal((x && x.errore) || "Non salvato."); return; } if (az[0] === "m") caricaManut(); else caricaAnim(); };
+  if (az === "mfatto") chiama({az:"app_manut_salva", t:T, riga:{id, stato:"Fatto"}}).then(fine);
+  else if (az === "minizio") chiama({az:"app_manut_salva", t:T, riga:{id, stato:"In corso", assegnato:IO.nome}}).then(fine);
+  else if (az === "ritiro") salva("presenze", {id, ritirato:"genitore", tolto:true}).then(fine);
+  else if (az === "tolto") salva("presenze", {id, tolto:true}).then(fine);
+  else if (az === "arrivo") { const p = (AN.pren || []).find(x => x.id === id); if (!p) return; salva("presenze", {tipo:"nursery", nome:p.nome, adulto:p.adulto || "", telefono:p.telefono || "", camera:p.camera || "", nota:p.nota || "", bambino:p.bambino || "", prenotazione:p.id}).then(fine); }
+}, true);
 function caricaAnim(){
   $("anTabs").querySelector('[data-at="arch"]').classList.toggle("nascosto", !puo("anim","gestisci"));
   dati("presenze").then(x => { AN.pres = (x && x.righe) || []; disegnaAnim(); });
@@ -1385,8 +1399,9 @@ function disegnaAnim(){
   if (AN.tab === "presenti") {
     const lista = tipo => {
       const r = AN.pres.filter(p => p.tipo === tipo).sort((a, b) => String(a.arrivo).localeCompare(b.arrivo));
-      return r.length ? r.map(p => '<button class="voce" type="button" data-pres="' + esc(p.id) + '" style="border-left-color:' + col[tipo] + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">dalle ' + esc(oraDi(p.arrivo)) + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div>' +
-        (p.uscita ? '<span class="etic e-no">Ritirato: togliere il braccialetto</span>' : '') + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '</button>').join("") : '<div class="vuoto">Nessun bambino.</div>';
+      return r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-pres="' + esc(p.id) + '" style="border-left-color:' + col[tipo] + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">dalle ' + esc(oraDi(p.arrivo)) + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div>' +
+        (p.uscita ? '<span class="etic e-no">Ritirato: togliere il braccialetto</span>' : '') + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') +
+        (puo("anim","gestisci") ? '<div class="rapidi">' + (!p.uscita ? '<button class="btn pieno" type="button" data-qa="ritiro|' + esc(p.id) + '">' + (tipo === "ludoteca" ? 'Ritirato, braccialetto tolto' : 'Ritirato') + '</button>' : '<button class="btn pieno" type="button" data-qa="tolto|' + esc(p.id) + '">Braccialetto tolto</button>') + '</div>' : '') + '</div>').join("") : '<div class="vuoto">Nessun bambino.</div>';
     };
     c.innerHTML = (puo("anim","gestisci") ? '<div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="anNuovo">+ Prendi in carico un bambino</button></div>' : '') +
       '<div class="colonne2"><div><h2>Ludoteca</h2><div class="lista">' + lista("ludoteca") + '</div></div><div><h2>Nursery</h2><div class="lista">' + lista("nursery") + '</div></div></div>';
@@ -1395,7 +1410,7 @@ function disegnaAnim(){
     c.innerHTML = testaGiorni("np", AN.data, d => { AN.data = d; disegnaAnim(); }) + '<div class="lista" id="anPrenLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
     dati("nursery", {data:AN.data}).then(x => {
       const r = ((x && x.righe) || []).sort((a, b) => String(a.ora).localeCompare(b.ora));
-      $("anPrenLista").innerHTML = r.length ? r.map(p => '<button class="voce" type="button" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '</button>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
+      $("anPrenLista").innerHTML = r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + (puo("anim","gestisci") && p.stato === "Prenotato" ? '<div class="rapidi"><button class="btn pieno" type="button" data-qa="arrivo|' + esc(p.id) + '">È arrivato</button></div>' : '') + '</div>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
       AN.pren = r;
     });
   } else {
@@ -2576,9 +2591,9 @@ function disegnaManut(){
   else r = r.filter(chiuso);
   // prima quelle gia' da fare (per priorita', poi la piu' vecchia), in fondo quelle rimandate
   r = r.slice().sort((a, b) => MA.tab === "chiusi" ? String(b.chiuso).localeCompare(a.chiuso) : ((futuro(a) - futuro(b)) || ((PRIO[b.priorita] || 2) - (PRIO[a.priorita] || 2)) || quandoM(a).localeCompare(quandoM(b))));
-  $("maCorpo").innerHTML = '<div class="lista l2">' + (r.length ? r.map(m => '<button class="voce" type="button" data-manut="' + esc(m.id) + '" style="border-left-color:' + (chiuso(m) ? "#a9d49f" : futuro(m) ? "#c9bfe0" : m.priorita === "Urgente" ? "#e95770" : m.priorita === "Bassa" ? "#e9dcc9" : "#e3c56f") + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + '</span></div>' +
+  $("maCorpo").innerHTML = '<div class="lista l2">' + (r.length ? r.map(m => '<div class="voce div cliccabile" role="button" tabindex="0" data-manut="' + esc(m.id) + '" style="border-left-color:' + (chiuso(m) ? "#a9d49f" : futuro(m) ? "#c9bfe0" : m.priorita === "Urgente" ? "#e95770" : m.priorita === "Bassa" ? "#e9dcc9" : "#e3c56f") + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + '</span></div>' +
     '<div class="sub">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + '</div><div class="sub">Segnalato da ' + avatar(m.da) + esc(m.da) + (m.assegnato ? ' · a ' + esc(m.assegnato) : ' · da assegnare') + '</div>' +
-    (!chiuso(m) ? '<span class="etic ' + ({Urgente:"e-no", Normale:"e-avv", Bassa:"e-neutro"}[m.priorita] || "e-avv") + '">' + esc(m.priorita || "Normale") + '</span>' : '') + (futuro(m) && !chiuso(m) ? '<span class="etic e-tema">dal ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (+m.nmsg ? '<span class="etic e-neutro">' + m.nmsg + (+m.nmsg === 1 ? ' risposta' : ' risposte') + '</span>' : '') + '</button>').join("")
+    (!chiuso(m) ? '<span class="etic ' + ({Urgente:"e-no", Normale:"e-avv", Bassa:"e-neutro"}[m.priorita] || "e-avv") + '">' + esc(m.priorita || "Normale") + '</span>' : '') + (futuro(m) && !chiuso(m) ? '<span class="etic e-tema">dal ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (+m.nmsg ? '<span class="etic e-neutro">' + m.nmsg + (+m.nmsg === 1 ? ' risposta' : ' risposte') + '</span>' : '') + (!chiuso(m) && puo("manut","lavora") ? '<div class="rapidi">' + (m.stato === "Da fare" ? '<button class="btn" type="button" data-qa="minizio|' + esc(m.id) + '">Ci penso io</button>' : '') + '<button class="btn pieno" type="button" data-qa="mfatto|' + esc(m.id) + '">Fatto</button></div>' : '') + '</div>').join("")
     : '<div class="vuoto">' + ({aperti:"Nessun lavoro da fare.", miei:"Non hai segnalato lavori di recente.", chiusi:"Nessun lavoro chiuso negli ultimi 7 giorni."}[MA.tab]) + '</div>') + '</div>';
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-manut]"); if (b) apriManut(b.dataset.manut); });
