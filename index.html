@@ -116,6 +116,12 @@ input[type=color]{padding:4px;width:80px}
 .legenda i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
 .posti{height:10px;border-radius:5px;background:#f1eee8;overflow:hidden;margin-top:8px}
 .posti i{display:block;height:100%;background:var(--salvia2)}
+.settimana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.giornoB{height:56px;border:1px solid var(--bordo);border-radius:14px;background:var(--card);font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.giornoB small{font-size:11px;color:var(--tenue)}.giornoB[data-oggi]{border-color:var(--salvia2)}
+.giornoB[aria-pressed=true]{background:var(--salvia2);color:#fff;border-color:var(--salvia2)}.giornoB[aria-pressed=true] small{color:#e6ece2}
+.chipm{border:1.5px solid var(--bordo);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.chipm[aria-pressed=true]{background:var(--salvia2);border-color:var(--salvia2);color:#fff}
 .banda{border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:600}
 .banda.tema{background:#f0ebf7;color:#5d4a86}
 /* sezioni */
@@ -303,6 +309,13 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
   <div id="riCorpo"></div>
 </section>
 
+<!-- CONSEGNE -->
+<section id="vConsegne" class="nascosto">
+  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
+  <h1>Consegne</h1>
+  <div id="coCorpo"></div>
+</section>
+
 <!-- MASSAGGI -->
 <section id="vMassa" class="nascosto">
   <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
@@ -358,6 +371,7 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <button class="tab" role="tab" data-t="risto" aria-selected="false">Ristorante</button>
     <button class="tab" role="tab" data-t="addebiti" aria-selected="false">Addebiti</button>
     <button class="tab" role="tab" data-t="manut" aria-selected="false">Manutenzioni</button>
+    <button class="tab" role="tab" data-t="consegne" aria-selected="false">Consegne</button>
     <button class="tab" role="tab" data-t="massa" aria-selected="false">Massaggi</button>
     <button class="tab" role="tab" data-t="barca" aria-selected="false">Barca</button>
     <button class="tab" role="tab" data-t="turni" aria-selected="false">Turni</button>
@@ -413,6 +427,10 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="reg"><label class="sw"><input type="checkbox" id="iAddPush"> Notifica sul telefono a chi vede gli Addebiti</label></div>
     <div class="reg"><span class="lab">Mail per gli addebiti (facoltativa)</span><div class="val" style="max-width:420px"><input type="email" id="iAddMail" placeholder="es. reception@..."></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="addebiti">Salva</button><span class="piccolo" data-esito="addebiti"></span></div>
+  </div>
+  <div id="tConsegne" class="card nascosto">
+    <div class="reg"><span class="lab">A chi va una consegna nuova, se non si sceglie altro</span><span class="piccolo">Per esempio la Reception. Chi scrive può sempre cambiarlo, o mandarla a una persona sola.</span><div class="sw" id="iConsDest" style="flex-wrap:wrap;gap:14px"></div></div>
+    <div class="riga"><button class="btn pieno" type="button" data-salva="consegne">Salva</button><span class="piccolo" data-esito="consegne"></span></div>
   </div>
   <div id="tMassa" class="card nascosto">
     <div class="reg"><span class="lab">Massaggio Plus</span><label class="sw"><input type="checkbox" id="iPlusOn"> Attivo (gratuito per chi ha la formula Plus)</label>
@@ -483,6 +501,7 @@ const MOTORE = "https://script.google.com/macros/s/AKfycbwpf06WKj5uA_cGpVYQrpWY1
 // Sezioni e funzioni: la stessa lista sta nel motore (APP_SEZIONI in Codice.gs).
 const SEZ = [
   {k:"rinunce", t:"Rinunce", d:"Preventivi rinunciati da lavorare", f:[["vedi","Vedere l'elenco e le schede"],["lavora","Segnare reminder e proposte"],["annulla","Annullare richieste doppie o sbagliate"],["stat","Statistiche"],["statop","Statistiche degli operatori"]]},
+  {k:"consegne", t:"Consegne", d:"Il libro delle consegne della reception", v:"vConsegne", f:[["vedi","Vedere le consegne per sé e spuntarle"],["scrivi","Scrivere consegne"],["tutte","Vedere tutte le consegne, anche non per sé"]]},
   {k:"anim", t:"Animazione", d:"Ludoteca e nursery", v:"vAnim", f:[["vedi","Vedere i bambini presenti e le prenotazioni"],["gestisci","Prendere in carico, riconsegnare, prenotare"],["database","Modificare l'archivio dei bambini"]]},
   {k:"bici", t:"Biciclette", d:"Noleggio e planning", v:"vBici", f:[["vedi","Vedere planning e noleggi"],["noleggia","Fare e modificare i noleggi"],["parco","Gestire il parco bici"]]},
   {k:"risto", t:"Ristorante", d:"Prenotazioni dei tavoli", v:"vRisto", f:[["vedi","Vedere le prenotazioni"],["prenota","Prendere e modificare le prenotazioni"]]},
@@ -502,6 +521,7 @@ const ICONE = {
   addebiti:'<svg viewBox="0 0 40 40"><rect x="6" y="9" width="28" height="22" rx="4" fill="#e9dcc9"/><rect x="6" y="14" width="28" height="4" fill="#6b7b66"/><circle cx="28" cy="25" r="3" fill="#e95770"/></svg>',
   staff:'<svg viewBox="0 0 40 40"><rect x="6" y="8" width="28" height="26" rx="4" fill="#e9dcc9"/><rect x="6" y="8" width="28" height="7" rx="3" fill="#6b7b66"/><circle cx="25" cy="25" r="7" fill="#fff" stroke="#9ec617" stroke-width="2.5"/><path d="M25 21v4l3 2" stroke="#6b7b66" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   manut:'<svg viewBox="0 0 40 40"><path d="M27 6a8 8 0 0 0-9 10L7 27a3 3 0 0 0 5 5l11-11a8 8 0 0 0 10-9l-5 5-4-1-1-4z" fill="#6b7b66"/><circle cx="10" cy="29.5" r="1.6" fill="#f4eee5"/></svg>',
+  consegne:'<svg viewBox="0 0 40 40"><rect x="8" y="5" width="25" height="30" rx="4" fill="#e9dcc9"/><path d="M8 9a4 4 0 0 1 4-4h3v30h-3a4 4 0 0 1-4-4z" fill="#6b7b66"/><path d="M20 14h9M20 19h9M20 24h6" stroke="#6b7b66" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="30" r="5" fill="#9ec617"/></svg>',
   massa:'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="30" rx="15" ry="5" fill="#e9dcc9"/><circle cx="12" cy="22" r="5" fill="#6b7b66"/><path d="M17 24h17a3 3 0 0 0-3-5H17z" fill="#6b7b66"/><path d="M24 6c3 3 3 6 0 9M30 6c3 3 3 6 0 9" stroke="#9ec617" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
   barca:'<svg viewBox="0 0 40 40"><path d="M20 5v20M20 7l10 14H20z" fill="#e9dcc9" stroke="#6b7b66" stroke-width="2" stroke-linejoin="round"/><path d="M5 25h30l-5 7H10z" fill="#6b7b66"/><path d="M3 35c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2" stroke="#4aa3df" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   crm:'<svg viewBox="0 0 40 40"><circle cx="15" cy="14" r="6" fill="#6b7b66"/><path d="M4 33c1-7 6-10 11-10s10 3 11 10z" fill="#6b7b66"/><circle cx="28" cy="16" r="5" fill="#9ec617"/><path d="M22 33c1-5 3-8 7-8s7 3 8 8z" fill="#9ec617"/></svg>',
@@ -568,7 +588,7 @@ document.addEventListener("click", e => {
 const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + '">' + et + '</label><input type="' + (tipo || "text") + '" id="' + id + '" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + '>';
 
 function vai(v){
-  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca"].forEach(x => $(x).classList.add("nascosto"));
+  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
   if (!IO) { $("vAccedi").classList.remove("nascosto"); return; }
   disegnaTesta();
@@ -577,7 +597,7 @@ function vai(v){
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
   else if (v === "scorciatoie") { $("vScorc").classList.remove("nascosto"); disegnaScorc(); }
   else if (v === "profilo") { $("vProfilo").classList.remove("nascosto"); disegnaProfilo(); }
-  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca})[v](); }
+  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca, consegne:apriConsegne})[v](); }
   else if (s && vede(v)) { apriSezione(v); }
   else { $("vMenu").classList.remove("nascosto"); disegnaMenu(); }
   window.scrollTo(0, 0);
@@ -648,7 +668,9 @@ setInterval(() => { if (IO && document.visibilityState === "visible") chiama({az
 function disegnaMenu(){
   const ore = new Date().getHours();
   $("ciao").textContent = (ore < 13 ? "Buongiorno " : ore < 18 ? "Buon pomeriggio " : "Buonasera ") + IO.nome;
-  const mie = SEZ.filter(s => vede(s.k));
+  const go = (((IMP && IMP.gruppi) || []).find(g => g.id === IO.gruppo) || {}).o || [];
+  const pos = k => { const i = go.indexOf(k); return i < 0 ? 100 + SEZ.findIndex(s => s.k === k) : i; };
+  const mie = SEZ.filter(s => vede(s.k)).sort((a, b) => pos(a.k) - pos(b.k));
   $("ciaoSub").textContent = mie.length ? "Scegli dove entrare." : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
   $("tessere").innerHTML = mie.map(s => '<button class="tess" type="button" data-vai="' + s.k + '">' + ICONE[s.k] + '<b>' + esc(s.t) + '</b><span>' + esc(s.d) + '</span>' + (s.pres ? '<span class="pres">in arrivo</span>' : '') + '</button>').join("") +
     '<button class="tess" type="button" data-vai="scorciatoie"><svg viewBox="0 0 40 40"><rect x="10" y="4" width="20" height="32" rx="4" fill="none" stroke="#6b7b66" stroke-width="3"/><rect x="15" y="10" width="10" height="10" rx="2.5" fill="#9ec617"/></svg><b>Scorciatoie</b><span>Un\'icona sulla Home per ogni sezione</span></button>';
@@ -664,7 +686,7 @@ function conteggi(){
       const b = document.createElement("span");
       b.className = "contaT" + (c.testo ? " testo" : (c.fare || c.urgenti ? " fare" : ""));
       b.textContent = c.testo ? c.testo : (c.n > 99 ? "99+" : c.n);
-      b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi", massa:"massaggi di oggi", barca:"prenotazioni in barca oggi"}[k] || "";
+      b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi", massa:"massaggi di oggi", consegne:"consegne da gestire", barca:"prenotazioni in barca oggi"}[k] || "";
       t.appendChild(b);
     });
   });
@@ -1170,6 +1192,118 @@ function formRisto(box, r, fatto){
     salva("risto", x).then(y => { if (!y || !y.ok) { q("#rErr").textContent = (y && y.errore) || "Non salvata."; q("#rSalva").disabled = false; return; } RI.data = x.data; fatto(); });
   });
   if (q("#rAnn")) q("#rAnn").addEventListener("click", () => salva("risto", Object.assign(leggi(), {stato:"Annullato"})).then(y => { if (y && y.ok) fatto(); else q("#rErr").textContent = (y && y.errore) || "Non annullata."; }));
+}
+
+/* =================== CONSEGNE =================== */
+// Il libro delle consegne della reception: note per giorno, per tutti, per un reparto o per una persona.
+// Tre tipi: da fare (qualcuno la fa e la chiude), da leggere (ognuno spunta "ho letto e capito"), nota (resta finche' qualcuno la chiude).
+let CO = {data:oggi(), righe:[], persone:null, gruppi:[], tutte:false};
+const PRIO_C = {Alta:"#e5484d", Media:"#f0b429", Bassa:"#3fae6a"};
+const TIPO_N = {fare:"Da fare", leggere:"Da leggere", nota:"Nota"};
+function apriConsegne(){
+  const c = $("coCorpo");
+  const giorni = []; const lun = piuGiorni(CO.data, -((daIso(CO.data).getDay() + 6) % 7));
+  for (let i = 0; i < 7; i++) giorni.push(piuGiorni(lun, i));
+  const ng = ["L","M","M","G","V","S","D"];
+  c.innerHTML = '<div class="riga" style="margin-top:0;align-items:center"><button class="btn" type="button" data-cog="-7" aria-label="Settimana prima">&larr;</button><b style="flex:1;text-align:center">' + esc(itLungo(CO.data)) + '</b><button class="btn" type="button" data-cog="7" aria-label="Settimana dopo">&rarr;</button></div>' +
+    '<div class="settimana">' + giorni.map((g, i) => '<button type="button" class="giornoB" data-codata="' + g + '" aria-pressed="' + (g === CO.data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + ng[i] + '</small><b>' + +g.slice(8) + '</b></button>').join("") + '</div>' +
+    '<div class="riga">' + (puo("consegne","scrivi") ? '<button class="btn pieno" type="button" id="coNuova">+ Nuova consegna</button>' : '') + (CO.data !== oggi() ? '<button class="btn" type="button" data-codata="' + oggi() + '">Oggi</button>' : '') + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
+    '<div id="coLista"><div class="vuoto">Carico...</div></div>';
+  if ($("coNuova")) $("coNuova").addEventListener("click", () => formConsegna({data:CO.data, tipo:"fare", prio:"Media"}));
+  if ($("coTutte")) $("coTutte").addEventListener("change", e => { CO.tutte = e.target.checked; disegnaConsegne(); });
+  const dal = CO.data === oggi() ? piuGiorni(oggi(), -60) : CO.data;
+  dati("consegne", {}).then(x => { CO.righe = (x && x.righe) || []; disegnaConsegne(); if (ID_URL && !idAperto) { const r = CO.righe.find(y => y.id === ID_URL); if (r) { idAperto = true; apriConsegna(r); } } });
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-codata]"); if (g) { CO.data = g.dataset.codata; apriConsegne(); return; }
+  const s = e.target.closest("[data-cog]"); if (s) { CO.data = piuGiorni(CO.data, +s.dataset.cog); apriConsegne(); return; }
+  const r = e.target.closest("[data-cons]"); if (r && !e.target.closest("[data-coaz]")) { const x = CO.righe.find(y => y.id === r.dataset.cons); if (x) apriConsegna(x); return; }
+  const a = e.target.closest("[data-coaz]"); if (a) azioneConsegna(a.dataset.coid, a.dataset.coaz, a);
+});
+const prioOrd = r => ({Alta:0, Media:1, Bassa:2})[r.prio] ?? 1;
+function disegnaConsegne(){
+  const d = CO.data, oggiD = d === oggi(), mie = r => CO.tutte || r.perMe || r.da === IO.nome;
+  const vis = CO.righe.filter(mie);
+  // Da gestire: quelle del giorno ancora aperte per me; oggi anche quelle rimaste aperte dai giorni prima.
+  const aperte = vis.filter(r => r.apertaPerMe && (r.data === d || (oggiD && r.data < d))).sort((a, b) => prioOrd(a) - prioOrd(b) || a.data.localeCompare(b.data));
+  // Aperte per gli altri ma non per me (scritte da me, o da leggere che ho gia' letto ma altri no)
+  const inCorso = r => r.stato !== "Chiusa" && (r.tipo !== "leggere" || r.lette.length < r.destinatari.length);
+  const altri = vis.filter(r => !r.apertaPerMe && inCorso(r) && (r.data === d || (oggiD && r.data < d)));
+  const fatte = vis.filter(r => r.data === d && !r.apertaPerMe && !inCorso(r));
+  $("coLista").innerHTML =
+    '<h2 style="margin:18px 0 8px">Da gestire <span class="piccolo">' + aperte.length + '</span></h2>' +
+    (aperte.length ? '<div class="lista l2">' + aperte.map(cartaConsegna).join("") + '</div>' : '<div class="vuoto">Niente da gestire' + (oggiD ? ' oggi' : ' in questo giorno') + '.</div>') +
+    (altri.length ? '<h2 style="margin:18px 0 8px">Aspettano gli altri <span class="piccolo">' + altri.length + '</span></h2><div class="lista l2">' + altri.map(cartaConsegna).join("") + '</div>' : '') +
+    (fatte.length ? '<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Fatte, lette e chiuse (' + fatte.length + ')</summary><div class="lista l2" style="margin-top:8px;opacity:.8">' + fatte.map(cartaConsegna).join("") + '</div></details>' : '');
+}
+function perChi(r){
+  try { const d = JSON.parse(r.dest || "{}"); const g = (d.gruppi || []).map(id => ((CO.gruppi.find(x => x.id === id) || {}).nome) || nomeGruppoC(id)); return d.tutti ? "Tutti" : g.concat(d.persone || []).join(", "); } catch (e) { return ""; }
+}
+const nomeGruppoC = id => ({ricevimento:"Reception", admin:"Amministratori"})[id] || id;
+function cartaConsegna(r){
+  const chiusa = r.stato === "Chiusa", az = !chiusa && r.apertaPerMe ? (r.tipo === "leggere" ? '<button class="btn pieno" type="button" data-coaz="letto" data-coid="' + esc(r.id) + '">Ho letto e capito</button>' : r.tipo === "fare" ? '<button class="btn pieno" type="button" data-coaz="fatto" data-coid="' + esc(r.id) + '">Fatto</button>' : '<button class="btn" type="button" data-coaz="chiudi" data-coid="' + esc(r.id) + '">Chiudi</button>') : '';
+  const stato = chiusa ? (r.tipo === "fare" ? "Fatta da " : "Chiusa da ") + esc(r.chiusa_da) : r.tipo === "leggere" ? [r.lettaDaMe ? "Letta da te" : "", r.da === IO.nome || CO.tutte ? 'letta da ' + r.lette.length + ' su ' + r.destinatari.length : ''].filter(Boolean).join(" · ") : '';
+  return '<div class="voce" role="button" tabindex="0" data-cons="' + esc(r.id) + '" style="border-left-color:' + PRIO_C[r.prio] + '">' +
+    '<div class="su"><h3>' + esc(r.titolo) + '</h3><span class="etic e-neutro" style="white-space:nowrap;flex:none">' + TIPO_N[r.tipo] + '</span></div>' +
+    (r.testo ? '<div class="sub" style="white-space:pre-line">' + esc(r.testo.length > 180 ? r.testo.slice(0, 180) + "..." : r.testo) + '</div>' : '') +
+    '<div class="sub">' + esc([r.rif, "per " + perChi(r), "da " + r.da + " " + it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
+    (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + (az ? '<div class="riga" style="margin-top:8px">' + az + '</div>' : '') + '</div>';
+}
+function azioneConsegna(id, az, b, nota){
+  if (b) b.disabled = true;
+  return salva("consegne", {id, azione:az, nota:nota || ""}).then(y => { if (!y || !y.ok) { alertLocal((y && y.errore) || "Non salvato."); if (b) b.disabled = false; return; } chiudiFogli(); apriConsegne(); });
+}
+function apriConsegna(r){
+  const f = foglio(r.titolo, '<p class="piccolo" style="margin-top:0"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:' + PRIO_C[r.prio] + '"></span> Priorità ' + r.prio.toLowerCase() + ' · ' + TIPO_N[r.tipo] + ' · ' + esc(itLungo(r.data)) + '</p>' +
+    (r.testo ? '<p style="white-space:pre-line">' + esc(r.testo) + '</p>' : '') + (r.rif ? '<p><b>Riferimento:</b> ' + esc(r.rif) + '</p>' : '') +
+    '<p class="piccolo">Per ' + esc(perChi(r)) + ' · scritta da ' + esc(r.da) + ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) + '</p>' +
+    (r.tipo === "leggere" ? '<div class="passo"><b>Chi l\'ha letta</b>' + (r.destinatari.length ? '<div class="lista l2" style="margin-top:6px">' + r.destinatari.map(n => { const l = r.lette.find(x => x.nome === n); return '<div class="sub">' + (l ? '✓ ' : '○ ') + esc(n) + (l ? ' · ' + esc(it(l.quando)) + ' ' + esc(oraDi(l.quando)) : ' · non ancora') + '</div>'; }).join("") + '</div>' : '') + '</div>' : '') +
+    (r.stato === "Chiusa" ? '<p><b>' + (r.tipo === "fare" ? "Fatta" : "Chiusa") + ' da ' + esc(r.chiusa_da) + '</b> il ' + esc(it(r.chiusa_il)) + ' alle ' + esc(oraDi(r.chiusa_il)) + (r.nota_chiusura ? ': ' + esc(r.nota_chiusura) : '') + '</p>' : '') +
+    (r.stato !== "Chiusa" && r.apertaPerMe && r.tipo !== "leggere" ? '<label class="campo" for="coNotaCh">Nota (facoltativa)</label><input type="text" id="coNotaCh" placeholder="es. chiamato il cliente, tutto a posto">' : '') +
+    '<div class="riga" style="margin-top:12px">' +
+      (r.stato !== "Chiusa" && r.apertaPerMe ? (r.tipo === "leggere" ? '<button class="btn pieno" type="button" id="coAz1">Ho letto e capito</button>' : '<button class="btn pieno" type="button" id="coAz1">' + (r.tipo === "fare" ? "Fatto" : "Chiudi") + '</button>') : '') +
+      (r.stato === "Chiusa" && (r.da === IO.nome || puo("consegne","tutte")) ? '<button class="btn" type="button" id="coRiapri">Riapri</button>' : '') +
+      ((r.da === IO.nome || puo("consegne","tutte")) && r.stato !== "Chiusa" ? '<button class="btn" type="button" id="coMod">Modifica</button><button class="btn rosso" type="button" id="coAnn">Annulla</button>' : '') + '</div>');
+  const q = s => f.querySelector(s);
+  if (q("#coAz1")) q("#coAz1").addEventListener("click", () => azioneConsegna(r.id, r.tipo === "leggere" ? "letto" : r.tipo === "fare" ? "fatto" : "chiudi", q("#coAz1"), q("#coNotaCh") ? q("#coNotaCh").value.trim() : ""));
+  if (q("#coRiapri")) q("#coRiapri").addEventListener("click", () => azioneConsegna(r.id, "riapri", q("#coRiapri")));
+  if (q("#coAnn")) q("#coAnn").addEventListener("click", () => azioneConsegna(r.id, "annulla", q("#coAnn")));
+  if (q("#coMod")) q("#coMod").addEventListener("click", () => { chiudiFogli(); formConsegna(r); });
+}
+function personeConsegne(){
+  if (CO.persone) return Promise.resolve();
+  return chiama({az:"app_persone", t:T}).then(x => { CO.persone = (x && x.persone) || []; CO.gruppi = (x && x.gruppi) || []; });
+}
+function formConsegna(r){
+  personeConsegne().then(() => {
+    let dest = {tutti:false, gruppi:(IMP && IMP.consegne_dest) || ["ricevimento"], persone:[]};
+    try { if (r.dest) dest = JSON.parse(r.dest); } catch (e) {}
+    const gr = CO.gruppi.filter(g => g.id !== "admin"), pers = CO.persone.filter(p => p.nome !== IO.nome);
+    const f = foglio(r.id ? "Modifica consegna" : "Nuova consegna",
+      '<label class="campo">Che cos\'è</label>' + chips("ctipo", [["fare","Da fare"],["leggere","Da leggere"],["nota","Nota da tenere d\'occhio"]], r.tipo) +
+      '<p class="piccolo" id="coSpiega" style="margin:6px 0 0"></p>' +
+      '<label class="campo">Priorità</label><div class="scelte" data-chips="cprio">' + [["Alta","Rossa"],["Media","Gialla"],["Bassa","Verde"]].map(p => '<button type="button" class="chip" data-v="' + p[0] + '" aria-pressed="' + (r.prio === p[0]) + '"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:' + PRIO_C[p[0]] + ';margin-right:6px"></span>' + p[1] + '</button>').join("") + '</div>' +
+      campo("cTit", "Di cosa si tratta *", "text", r.titolo, ' placeholder="es. Corriere: pacco per Ale in ufficio"') +
+      '<label class="campo" for="cTesto">Dettagli</label><textarea id="cTesto">' + esc(r.testo || "") + '</textarea>' +
+      '<div class="duecol"><div>' + campo("cData", "Per il giorno", "date", r.data) + '</div><div>' + campo("cRif", "Riferimento (camera, prenotazione...)", "text", r.rif) + '</div></div>' +
+      '<label class="campo">Per chi</label><div class="scelte" id="cDest"><button type="button" class="chipm" data-dt="tutti" aria-pressed="' + !!dest.tutti + '">Tutti</button>' +
+        gr.map(g => '<button type="button" class="chipm" data-dg="' + esc(g.id) + '" aria-pressed="' + (dest.gruppi || []).includes(g.id) + '">' + esc(g.nome) + '</button>').join("") + '</div>' +
+      '<label class="campo">Oppure a una persona</label><div class="scelte" id="cPers">' + pers.map(p => '<button type="button" class="chipm" data-dp="' + esc(p.nome) + '" aria-pressed="' + (dest.persone || []).includes(p.nome) + '">' + esc(p.nome) + '</button>').join("") + '</div>' +
+      '<div class="err" id="cErr"></div><div class="riga"><button class="btn pieno" type="button" id="cSalva">' + (r.id ? "Salva" : "Scrivi la consegna") + '</button></div>');
+    const q = s => f.querySelector(s);
+    const spiega = () => { q("#coSpiega").textContent = {fare:"Qualcuno la fa e la segna come fatta: da lì passa tra le fatte per tutti.", leggere:"Ognuno dei destinatari la deve aprire e spuntare \"ho letto e capito\". Si vede chi l'ha letta.", nota:"Resta visibile, anche nei giorni dopo, finché qualcuno non la chiude (es. una prenotazione da tenere d'occhio)."}[valChip(f, "ctipo")] || ""; };
+    f.addEventListener("change", spiega); spiega();
+    f.addEventListener("click", e => { const m = e.target.closest(".chipm"); if (m) { m.setAttribute("aria-pressed", m.getAttribute("aria-pressed") !== "true"); if (m.dataset.dt && m.getAttribute("aria-pressed") === "true") f.querySelectorAll("[data-dg],[data-dp]").forEach(x => x.setAttribute("aria-pressed", "false")); else if (!m.dataset.dt) q('[data-dt="tutti"]').setAttribute("aria-pressed", "false"); } });
+    q("#cSalva").addEventListener("click", () => {
+      const sel = a => [...f.querySelectorAll("[" + a + "][aria-pressed=true]")].map(x => x.getAttribute(a));
+      const x = {id:r.id, tipo:valChip(f, "ctipo"), prio:valChip(f, "cprio") || "Media", titolo:q("#cTit").value.trim(), testo:q("#cTesto").value.trim(), data:q("#cData").value, rif:q("#cRif").value.trim(),
+        dest:{tutti:q('[data-dt="tutti"]').getAttribute("aria-pressed") === "true", gruppi:sel("data-dg"), persone:sel("data-dp")}};
+      if (!x.titolo) { q("#cErr").textContent = "Scrivi di cosa si tratta."; return; }
+      if (!x.dest.tutti && !x.dest.gruppi.length && !x.dest.persone.length) { q("#cErr").textContent = "Scegli a chi è rivolta."; return; }
+      q("#cSalva").disabled = true;
+      salva("consegne", x).then(y => { if (!y || !y.ok) { q("#cErr").textContent = (y && y.errore) || "Non salvata."; q("#cSalva").disabled = false; return; } chiudiFogli(); CO.data = x.data; apriConsegne(); });
+    });
+  });
 }
 
 /* =================== MASSAGGI =================== */
@@ -1680,6 +1814,15 @@ function permHtml(gp, ex, admin){
     return '<label' + (g ? ' class="dalgruppo"' : '') + '><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + (g || x ? ' checked' : '') + (g ? ' disabled' : '') + '> ' + esc(f[1]) + (g ? ' (gruppo)' : '') + '</label>';
   }).join("") + '</div>').join("");
 }
+// Ordine delle sezioni di un gruppo: quelle scelte prima, poi le altre nell'ordine normale.
+function ordineG(g){ const o = (g.o || []).filter(k => SEZ.some(s => s.k === k)); return o.concat(SEZ.map(s => s.k).filter(k => k !== "imp" && !o.includes(k))); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("#gOrd [data-su], #gOrd [data-giu]"); if (!b) return;
+  const r = b.closest("[data-ord]");
+  if (b.dataset.su && r.previousElementSibling) r.parentElement.insertBefore(r, r.previousElementSibling);
+  else if (b.dataset.giu && r.nextElementSibling) r.parentElement.insertBefore(r.nextElementSibling, r);
+});
+function leggiOrd(){ return [...document.querySelectorAll("#gOrd [data-ord]")].map(x => x.dataset.ord); }
 function leggiAvv(){ const n = {}; document.querySelectorAll("#gAvv select[data-avv]").forEach(x => { if (x.value === "numero") n[x.dataset.avv] = "numero"; }); return n; }
 function leggiPerm(sel){
   const p = {};
@@ -1714,10 +1857,12 @@ function disegnaG(){
     (g.id === "admin" ? '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese. Questo gruppo non si toglie.</p>'
       : '<div id="gPerm">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="grp"><b>' + esc(s.t) + '</b>' + s.f.map(f => '<label><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + ((g.p[s.k] || []).includes(f[0]) ? ' checked' : '') + '> ' + esc(f[1]) + '</label>').join("") + '</div>').join("") + '</div>') +
     '<label class="campo" style="margin-top:16px">Come arrivano gli avvisi</label><p class="piccolo" style="margin-top:0">"Solo il numero": la sezione mostra il numero rosso sul riquadro, ma i suoi messaggi non finiscono nella campanella e non arrivano notifiche sul telefono. I messaggi rivolti alla persona si regolano in "Promemoria e notifiche".</p>' +
+    '<label class="campo" style="margin-top:16px">Ordine delle sezioni in home</label><p class="piccolo" style="margin-top:0">Con le frecce sposti una sezione più in alto o più in basso nella home di chi è in questo gruppo.</p>' +
+    '<div id="gOrd">' + ordineG(g).map(k => { const s = SEZ.find(x => x.k === k); return '<div class="reg" data-ord="' + k + '" style="display:flex;align-items:center;gap:10px"><b style="flex:1">' + esc(s.t) + '</b><button class="btn" type="button" data-su="1" aria-label="Più su">&uarr;</button><button class="btn" type="button" data-giu="1" aria-label="Più giù">&darr;</button></div>'; }).join("") + '</div>' +
     '<div id="gAvv">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="reg" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + esc(s.t) + '</b><select data-avv="' + s.k + '" style="max-width:230px"><option value="">Campanella e notifica</option><option value="numero"' + ((g.n || {})[s.k] === "numero" ? ' selected' : '') + '>Solo il numero</option></select></div>').join("") + '</div>' +
     '<div class="riga"><button class="btn pieno" type="button" id="gSalva">Salva</button>' + (g.id !== "admin" ? '<button class="btn rosso" type="button" id="gTogli"' + (n ? ' disabled' : '') + '>Togli il gruppo</button>' : '') + '<span class="piccolo" id="gEsito"></span></div>' +
     (n && g.id !== "admin" ? '<p class="piccolo">Per toglierlo, prima sposta i suoi utenti in un altro gruppo.</p>' : '');
-  $("gSalva").addEventListener("click", () => salvaImp({gruppi:G.map(x => x.id === g.id ? {id:x.id, nome:$("gNome").value.trim() || x.nome, p:x.id === "admin" ? {} : leggiPerm("#gPerm"), n:leggiAvv()} : x)}, $("gEsito")));
+  $("gSalva").addEventListener("click", () => salvaImp({gruppi:G.map(x => x.id === g.id ? {id:x.id, nome:$("gNome").value.trim() || x.nome, p:x.id === "admin" ? {} : leggiPerm("#gPerm"), n:leggiAvv(), o:leggiOrd()} : x)}, $("gEsito")));
   if ($("gTogli")) $("gTogli").addEventListener("click", () => salvaImp({gruppi:G.filter(x => x.id !== g.id)}, $("gEsito")));
 }
 $("nuovoG").addEventListener("click", () => {
@@ -1784,6 +1929,7 @@ function riempiImp(){
   $("iBarcaCampi").innerHTML = CAMPI_BARCA.map(c => '<button type="button" class="chip" data-campo="' + c[0] + '" title="' + esc(c[1]) + '">{' + c[0] + '} <small style="font-weight:400">' + esc(c[1]) + '</small></button>').join("");
   $("iColMEst").value = IMP.massa_col_est || "#e95770"; $("iColMInt").value = IMP.massa_col_int || "#4aa3df"; $("iColMPlus").value = IMP.massa_col_plus || "#9ec617";
   $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaInfPosto").checked = !!IMP.barca_infant_posto; $("iBarcaPrivOn").checked = !!IMP.barca_privata_on; $("iBarcaPPriv").value = IMP.barca_prezzo_privata;
+  $("iConsDest").innerHTML = (IMP.gruppi || []).filter(g => g.id !== "admin").map(g => '<label class="sw"><input type="checkbox" value="' + esc(g.id) + '"' + ((IMP.consegne_dest || []).includes(g.id) ? ' checked' : '') + '> ' + esc(g.nome) + '</label>').join("");
   $("iTurniTab").value = IMP.turni_tabella || ""; $("iTurniScheda").value = IMP.turni_scheda || ""; $("iTurniAnno").value = +IMP.turni_anno || ""; $("iTurniRep").value = IMP.turni_reparto || ""; $("iTurniNotte").value = IMP.turni_notte || "";
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
   chiama({az:"app_turni", t:T, dal:oggi(), al:oggi()}).then(x => { if (x && x.foglio) $("iTurniLink").innerHTML = '<a class="btn" href="' + esc(x.foglio) + '" target="_blank" rel="noopener">Apri la tabella App turni</a>'; });
@@ -1811,11 +1957,12 @@ const RACCOGLI = {
     massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
   barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked, barca_privata_on:$("iBarcaPrivOn").checked, barca_prezzo_privata:+$("iBarcaPPriv").value,
     barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value, barca_oggetto_en:$("iBarcaOggEn").value.trim(), barca_istruzioni_en_testo:$("iBarcaTestoEn").value}),
+  consegne: () => ({consegne_dest:[...document.querySelectorAll("#iConsDest input:checked")].map(x => x.value)}),
   turni: () => ({turni_tabella:$("iTurniTab").value.trim(), turni_scheda:$("iTurniScheda").value.trim(), turni_anno:+$("iTurniAnno").value || 0, turni_reparto:$("iTurniRep").value.trim() || "Reception", turni_notte:$("iTurniNotte").value.trim() || "00-08"}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
   sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : ""}; }
 };
-const TABS_IMP = ["utenti","gruppi","avvisi","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
+const TABS_IMP = ["utenti","gruppi","avvisi","consegne","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-vai]"); if (v) { e.preventDefault(); vai(v.dataset.vai); return; }
   const u = e.target.closest("[data-u]"); if (u) { SELU = +u.dataset.u; disegnaU(); return; }
