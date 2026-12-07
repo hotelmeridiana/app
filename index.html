@@ -447,8 +447,13 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="riga"><button class="btn pieno" type="button" data-salva="manut">Salva</button><span class="piccolo" data-esito="manut"></span></div>
   </div>
   <div id="tTurni" class="card nascosto">
-    <p style="margin-top:0">I turni li prepari nella tabella <b>App turni</b> (una riga per persona e giorno: Data, Reparto, Persona, Turno, Dalle, Alle, Note). Il nome della persona deve essere uguale al nome con cui entra nell'app.</p>
-    <p id="iTurniLink" class="piccolo">Il link alla tabella compare qui dopo il primo caricamento dei turni.</p>
+    <p style="margin-top:0">L'app legge la tua tabella dei turni su Google Fogli così com'è: settimane con le date, sotto ogni giorno orario, ore e persona, poi la riga del riposo, quella della notte e i totali. I colori si spiegano con la legenda "COLORI:" del foglio. Il nome della persona deve essere uguale al nome con cui entra nell'app (maiuscole a parte).</p>
+    <div class="reg"><span class="lab">Link della tabella turni</span><input type="url" id="iTurniTab" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+    <div class="reg"><span class="lab">Dettagli</span><div class="sw" style="flex-wrap:wrap;gap:10px"><span>Scheda</span><input type="text" id="iTurniScheda" placeholder="la prima" style="max-width:160px"><span>Anno</span><input type="number" id="iTurniAnno" placeholder="automatico" style="width:110px"><span>Reparto</span><input type="text" id="iTurniRep" style="max-width:160px"><span>Notte dalle-alle</span><input type="text" id="iTurniNotte" placeholder="00-08" style="width:90px"></div><span class="piccolo">Anno vuoto: da ottobre in poi vale l'anno dopo (la stagione che si sta preparando).</span></div>
+    <div class="riga"><button class="btn pieno" type="button" data-salva="turni">Salva</button><button class="btn" type="button" id="iTurniProva">Prova a leggerla</button><span class="piccolo" data-esito="turni"></span></div>
+    <div id="iTurniEsito" class="piccolo" style="margin-top:8px"></div>
+    <p class="piccolo" style="margin-top:14px">Turni a mano o di altri reparti si possono aggiungere anche nella tabella App turni (una riga per persona e giorno).</p>
+    <p id="iTurniLink" class="piccolo"></p>
   </div>
   <div id="tTelegram" class="card nascosto">
     <p style="margin-top:0">Gli avvisi più importanti possono arrivare anche su Telegram, da un bot dell'hotel. Il bot si crea una volta con <b>@BotFather</b> (comando /newbot): ti dà un token da incollare qui. Poi aggiungi il bot al gruppo dove vuoi gli avvisi (per esempio quello della reception), scrivi un messaggio nel gruppo e premi "Trova le chat".</p>
@@ -1438,10 +1443,12 @@ function caricaTurni(){
   $("tuCorpo").innerHTML = '<div class="vuoto">Carico...</div>';
   chiama({az:"app_turni", t:T, dal:piuGiorni(oggi(), -45), al:piuGiorni(oggi(), 200)}).then(x => {
     if (!x || !x.ok) { $("tuCorpo").innerHTML = '<div class="vuoto">' + esc((x && x.errore) || "Turni non disponibili.") + '</div>'; return; }
-    TU.righe = x.righe || []; TU.tutti = x.tutti; TU.foglio = x.foglio; disegnaTurni();
+    TU.righe = x.righe || []; TU.tutti = x.tutti; TU.foglio = x.tabella || x.foglio; disegnaTurni();
   });
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-tt]"); if (b) { TU.tab = b.dataset.tt; document.querySelectorAll("[data-tt]").forEach(x => x.setAttribute("aria-selected", x === b)); disegnaTurni(); } });
+// Ore di una lista di turni (dalle-alle, anche a cavallo della mezzanotte; il riposo non conta).
+const oreTot = l => { const m = l.reduce((t, x) => { if (!x.dalle || !x.alle) return t; let a = o2m(x.dalle), b = o2m(x.alle === "24:00" ? "24:00" : x.alle); if (b <= a) b += 1440; return t + b - a; }, 0); return Math.round(m / 6) / 10; };
 const notte = t => /notte/i.test(t.turno) || (t.dalle && t.alle && t.alle < t.dalle);
 const etTurno = t => (t.turno || "Turno") + (t.dalle ? " " + t.dalle + "-" + t.alle : "");
 function disegnaTurni(){
@@ -1449,9 +1456,10 @@ function disegnaTurni(){
   if (TU.tab === "miei") {
     const futuri = miei.filter(t => t.data >= oggi());
     const giorni = [...new Set(futuri.map(t => t.data))];
-    c.innerHTML = giorni.length ? '<div class="lista">' + giorni.slice(0, 40).map(g => '<div class="voce" style="cursor:default;border-left-color:' + (futuri.some(t => t.data === g && notte(t)) ? "#2f3a4a" : "#9ec617") + '"><div class="su"><h3>' + esc(itLungo(g)) + '</h3><span class="q">' + (g === oggi() ? "oggi" : "") + '</span></div>' +
+    const lun = piuGiorni(oggi(), -((daIso(oggi()).getDay() + 6) % 7)), sett = miei.filter(t => t.data >= lun && t.data <= piuGiorni(lun, 6)), prox = miei.filter(t => t.data > piuGiorni(lun, 6) && t.data <= piuGiorni(lun, 13));
+    c.innerHTML = (miei.length ? '<div class="grandi"><div class="grande" style="background:#e8f4e4"><b>' + oreTot(sett) + '</b><span>ore questa settimana</span></div><div class="grande" style="background:#fbf1d9"><b>' + oreTot(prox) + '</b><span>ore la prossima</span></div></div>' : '') + (giorni.length ? '<div class="lista">' + giorni.slice(0, 40).map(g => '<div class="voce" style="cursor:default;border-left-color:' + (futuri.some(t => t.data === g && notte(t)) ? "#2f3a4a" : "#9ec617") + '"><div class="su"><h3>' + esc(itLungo(g)) + '</h3><span class="q">' + (g === oggi() ? "oggi" : "") + '</span></div>' +
       futuri.filter(t => t.data === g).map(t => '<div class="sub"><b>' + esc(etTurno(t)) + '</b> · ' + esc(t.reparto) + (t.note ? ' · ' + esc(t.note) : '') + '</div>').join("") + '</div>').join("") + '</div>'
-      : '<div class="vuoto">Non ci sono turni tuoi nei prossimi mesi.' + (TU.tutti ? ' I turni si inseriscono nella tabella App turni (Impostazioni, Turni).' : '') + '</div>';
+      : '<div class="vuoto">Non ci sono turni tuoi nei prossimi mesi.' + (TU.tutti ? ' La tabella dei turni si collega in Impostazioni, Turni.' : '') + '</div>');
   } else if (TU.tab === "cal") {
     const m0 = daIso(TU.mese), anno = m0.getFullYear(), mese = m0.getMonth();
     const primo = new Date(anno, mese, 1), inizio = new Date(primo); inizio.setDate(1 - ((primo.getDay() + 6) % 7));
@@ -1472,7 +1480,7 @@ function disegnaTurni(){
       '<input type="date" id="tuDa" value="' + TU.da + '" style="max-width:170px"><button class="btn" type="button" id="tuStampa">Stampa</button>' + (TU.foglio ? '<a class="btn" href="' + esc(TU.foglio) + '" target="_blank" rel="noopener">Apri la tabella dei turni</a>' : '') + '</div>' +
       '<h2 class="soloStampa" style="margin:10px 0">Turni ' + (TU.rep ? esc(TU.rep) + ' ' : '') + 'dal ' + esc(it(giorni[0])) + ' al ' + esc(it(giorni[giorni.length - 1])) + '</h2>';
     h += righeP.length ? '<div class="tabellaT"><table><thead><tr><th>Persona</th>' + giorni.map(g => { const d = daIso(g); return '<th>' + ["dom","lun","mar","mer","gio","ven","sab"][d.getDay()] + '<br>' + d.getDate() + '/' + (d.getMonth() + 1) + '</th>'; }).join("") + '</tr></thead><tbody>' +
-      righeP.map(p => '<tr><td>' + esc(p) + '</td>' + giorni.map(g => '<td>' + sel.filter(t => t.persona === p && t.data === g).map(t => '<div' + (notte(t) ? ' style="background:#2f3a4a;color:#fff;border-radius:4px;padding:1px 3px"' : '') + '>' + esc(t.turno || "") + (t.dalle ? '<br><small>' + esc(t.dalle) + '-' + esc(t.alle) + '</small>' : '') + '</div>').join("") + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>'
+      righeP.map(p => '<tr><td>' + esc(p) + '<br><small>' + oreTot(sel.filter(t => t.persona === p)) + ' ore</small></td>' + giorni.map(g => '<td>' + sel.filter(t => t.persona === p && t.data === g).map(t => '<div' + (notte(t) ? ' style="background:#2f3a4a;color:#fff;border-radius:4px;padding:1px 3px"' : '') + '>' + esc(t.turno || "") + (t.dalle ? '<br><small>' + esc(t.dalle) + '-' + esc(t.alle) + '</small>' : '') + '</div>').join("") + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>'
       : '<div class="vuoto">Nessun turno in questo periodo.</div>';
     c.innerHTML = h;
     $("tuRep").addEventListener("change", () => { TU.rep = $("tuRep").value; TU.per = ""; disegnaTurni(); });
@@ -1762,6 +1770,7 @@ function riempiImp(){
   $("iBarcaCampi").innerHTML = CAMPI_BARCA.map(c => '<button type="button" class="chip" data-campo="' + c[0] + '" title="' + esc(c[1]) + '">{' + c[0] + '} <small style="font-weight:400">' + esc(c[1]) + '</small></button>').join("");
   $("iColMEst").value = IMP.massa_col_est || "#e95770"; $("iColMInt").value = IMP.massa_col_int || "#4aa3df"; $("iColMPlus").value = IMP.massa_col_plus || "#9ec617";
   $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaInfPosto").checked = !!IMP.barca_infant_posto;
+  $("iTurniTab").value = IMP.turni_tabella || ""; $("iTurniScheda").value = IMP.turni_scheda || ""; $("iTurniAnno").value = +IMP.turni_anno || ""; $("iTurniRep").value = IMP.turni_reparto || ""; $("iTurniNotte").value = IMP.turni_notte || "";
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
   chiama({az:"app_turni", t:T, dal:oggi(), al:oggi()}).then(x => { if (x && x.foglio) $("iTurniLink").innerHTML = '<a class="btn" href="' + esc(x.foglio) + '" target="_blank" rel="noopener">Apri la tabella App turni</a>'; });
 }
@@ -1788,6 +1797,7 @@ const RACCOGLI = {
     massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
   barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked,
     barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value, barca_oggetto_en:$("iBarcaOggEn").value.trim(), barca_istruzioni_en_testo:$("iBarcaTestoEn").value}),
+  turni: () => ({turni_tabella:$("iTurniTab").value.trim(), turni_scheda:$("iTurniScheda").value.trim(), turni_anno:+$("iTurniAnno").value || 0, turni_reparto:$("iTurniRep").value.trim() || "Reception", turni_notte:$("iTurniNotte").value.trim() || "00-08"}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
   sicurezza: () => ({link_chiave:$("iLinkChiave").checked})
 };
@@ -1819,6 +1829,13 @@ $("iTgTrova").addEventListener("click", () => {
 });
 $("iTgChats").addEventListener("click", e => { const c = e.target.closest("[data-tgchat]"); if (c) $("iTgChat").value = c.dataset.tgchat; });
 $("iTgProva").addEventListener("click", () => { const es = document.querySelector('[data-esito="telegram"]'); es.textContent = "Mando..."; chiama({az:"app_tg_prova", t:T}).then(x => { es.textContent = x && x.ok ? "Mandata: guarda su Telegram." : ((x && x.errore) || "Non partita."); }); });
+$("iTurniProva").addEventListener("click", () => {
+  $("iTurniEsito").textContent = "Leggo la tabella (salvala prima, se hai cambiato il link)...";
+  chiama({az:"app_turni_prova", t:T}).then(x => {
+    if (!x || !x.ok) { $("iTurniEsito").innerHTML = '<span class="err">' + esc((x && x.errore) || "Non letta.") + '</span>'; return; }
+    $("iTurniEsito").innerHTML = x.n ? 'Letti <b>' + x.n + '</b> turni dal ' + esc(it(x.dal)) + ' al ' + esc(it(x.al)) + '. Persone: ' + esc(x.persone.join(", ")) + '.' + (x.senzaUtente.length ? '<br><span class="err">Non hanno ancora un utente nell\'app: ' + esc(x.senzaUtente.join(", ")) + '.</span>' : '') : 'Nessun turno trovato: controlla link e scheda.';
+  });
+});
 $("iPromProva").addEventListener("click", () => { const es = document.querySelector('[data-esito="avvisi"]'); es.textContent = "Mando..."; chiama({az:"app_promemoria_prova", t:T}).then(x => { es.textContent = x && x.ok ? "Mandato (mail e notifica, se ci sono rinunce da lavorare)." : "Non partito."; }); });
 $("vaiMenu").addEventListener("click", e => { if (IO) { e.preventDefault(); vai("menu"); } });
 
