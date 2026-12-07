@@ -85,12 +85,47 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .stRiga div{background:#f1eee8;border-radius:99px;height:10px;overflow:hidden}.stRiga i{display:block;height:100%;background:#7ea212;border-radius:99px}
 .barraAz{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .barraAz .btn{flex:none;width:auto}
+.ins{display:none!important}   /* si inserisce sempre col + verde in alto (Ale, 07/12) */
+.barraAz:not(:has(>:not(.ins))){display:none}
 @media (max-width:699px){
   .barraAz{gap:6px}
   .barraAz .btn{min-height:36px;padding:7px 13px;font-size:14px;border-radius:99px;font-weight:600}
   .barraAz input[type=search]{flex:1 1 100%;max-width:none!important}
-  .barraAz .ins{display:none}   /* sul telefono si inserisce col + verde in alto: niente bottoni grandi nella pagina */
+
 }
+ #stampa{display:none}
+@media print{
+  body.stampando > *:not(#stampa){display:none!important}
+  body.stampando{padding:0!important;margin:0!important;background:#fff!important}
+  body.stampando #stampa{display:block;font:12px/1.4 Inter,system-ui,sans-serif;color:#000}
+  #stampa .stTesta{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:12px;flex-wrap:wrap}
+  #stampa .stTesta b{font-size:16px}#stampa .stTesta span{font-size:16px;flex:1}#stampa .stTesta small{font-size:10px;color:#444}
+  #stampa .stTab{width:100%;border-collapse:collapse;margin:6px 0 14px}
+  #stampa .stTab th,#stampa .stTab td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+  #stampa .stTab th{background:#eee}
+  #stampa h2,#stampa h3{font-size:14px;margin:12px 0 4px;break-after:avoid}
+  #stampa .voce,#stampa .card,#stampa .grande{border:1px solid #bbb!important;box-shadow:none!important;break-inside:avoid;background:#fff!important}
+  #stampa .agenda{break-inside:avoid}
+  #stampa img{max-height:40px}
+  @page{margin:12mm}
+}
+@media (max-width:599px){#statBtn,#stampaBtn{display:none!important}.grandi.riNum{gap:6px}.grandi.riNum .grande{padding:8px 10px;border-radius:14px}.grandi.riNum .grande b{font-size:20px}.grandi.riNum .grande span{font-size:12px}}
+@media (min-width:600px){#altroBtn{display:none!important}}
+.velo.largo .foglio{width:min(1000px,96vw);max-width:none}
+.repTesta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.repTesta{margin:20px 2px 10px}.repTesta .repTit{margin:0}
+.btn.piccoloB{min-height:34px;padding:6px 12px;font-size:14px;border-radius:99px}
+.navG{display:flex;align-items:center;gap:8px;margin-top:0}
+.navG .btn{flex:none}
+.navData{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:transparent;font:inherit;font-weight:700;font-size:17px;color:inherit;padding:8px 10px;border-radius:12px;cursor:pointer}
+.navData:hover{background:#f0eee8}.navData svg{width:18px;height:18px;color:var(--tenue)}
+.tornaOggi{display:flex;justify-content:flex-end;margin-top:6px}
+.calTit{flex:1;text-align:center;font-size:17px}
+.calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.calInt{font-size:12px;font-weight:700;color:var(--tenue);text-align:center;padding:4px 0}
+.calG{aspect-ratio:1;border:1px solid var(--bordo);background:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.calG.fuori{opacity:.35}.calG.oggi{border-color:var(--salvia2);color:var(--salvia2)}
+.calG[aria-pressed=true]{background:var(--salvia2);color:#fff;border-color:var(--salvia2)}
 .avat{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;object-fit:cover;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;vertical-align:-5px;margin-right:5px;flex:none}
 .avviso.rosso{background:#fde3e8;color:#9b1c3a}
 code{background:#f1eee8;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -369,7 +404,7 @@ button,a,.chip{touch-action:manipulation}
 @media (min-width:1100px){
   #vMenu:not(.nascosto){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;align-items:start}
   #vMenu>.oggiData,#vMenu>#ciao{grid-column:1/-1}
-  #vMenu>.repTit{grid-column:1;grid-row:3;margin-top:14px}
+  #vMenu>.repTesta{grid-column:1;grid-row:3;margin-top:14px}
   #vMenu>.reparti{grid-column:1;grid-row:4}
   #vMenu>.legenda{grid-column:1;grid-row:5}
   #vMenu>#antBox{grid-column:2;grid-row:3/6;position:sticky;top:84px;margin-top:14px}
@@ -408,6 +443,7 @@ button,a,.chip{touch-action:manipulation}
 </style>
 </head>
 <body>
+<div id="stampa" aria-hidden="true"></div>
 <div class="cassVelo nascosto" id="cassVelo"></div>
 <nav class="cassetto nascosto" id="cassetto" aria-label="Sezioni">
   <div class="cTesta"><a class="logo" href="./" data-vai="menu"><img class="logoImg" alt="Meridiana Family &amp; Nature Hotel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASEAAABYBAMAAABIaVyVAAAAMFBMVEUAAACDqRJ9oRFxpAp6ewCBphGeqAT//wCBphF9ohF+ohEA/wB+/QAtfQCe2wD/AADWTqttAAAAEHRSTlMA9vYVA6AMAWFeoQECAwQB/PUF5wAAFdpJREFUeNrtmn94VNW57z979s78IIHZOxEPKQozQa+gATdOhPBLNmZKtAKdWLXWxx6HA+ZoletYeQCrlCB6BA48dyhowaP3CVeu8NS2pkf0FG9SJhIp2KTdMVTgCnQoKHALzo4EmUlmZt8/9p7JD0E4+tx7z30e118z73rXWu9e613vj++7RNCKPcKUI/S2z18sFXuyXKJJgjLMNzreSyjM+ooVl9ANLvxyxDjJV2oOwMQ7Ve0lOUsE4XKH1w0kpEZpAAlQ+coSGSHQ5V5SdgxgfqXZEsg+vmZzgArCrpZeUuMDMs7LGCoO3AdRxSDk+/oSxQGHu5cUiVnLXaplTKOfROe6i8tM0AEwvrJEEhg+KBoux2xKUcdf5cs5NDEdRG/oR3olMkIHSIlB4vGvLhFgeH35Cc47gMylR6Z4fSCpcN9ge/te/1qnBsjs2p+jNJXLlzm2tXUA4Vx57tes1sjXkEjDXNbpzJ9Tvc9MXp4WVFRctGt7RfRrSLQ+gkTq+hzlezGmUJDh/1UTKUy73GrMe6/PuiTOXzrd9+1Mz/gobwzck9Z+fLWlZounTn0P4InMtfHcbwDeLBw07LY/Udl5Uttzkr5djW71X5j0k239x4/1bMPbq/tP3DA5Kgqf2P9couLfovivsA++cG6xMrm4WM3doirrAuTveRWw2/6dN2ILrY8hUuOvV/t1zbT9QF6tWnrZ87RAv6XIIHBIay9Yb5FvVpvP6m4T2xhITYE7r+XXB/ZHotbQpki0aHLg7m0dKkyNWNriXBP4vq/nyK/22fbjunyX853AndfSc+RX6wGkG2GqFnOumTTrWt7Y/7It0FPPTZp1LT1HllbvsNYUy/x148uGFtk6qZSVDCr2q5otcKWiKIoytE4EpBpFKXW5uFlRrhYVRbnHsh3ELKZhmlrjr1ddoqIo33NZ1vZmxeoKxyDXYROHqqq9xmqL6V40QEB0erwPdG/0eqMa4HJ4vMse9ni9lu1Vh+0VZMDsGq7WIw1WEoyk4JDgdcS9XoORWhTYfpdHkIGEo3O2viy63yxUEoyMaiBJVg8J16fduNJDlAQj6ystonnu0zRA5L1DiuUVb92eAoflVNeALwKQESCatwRix17Bm8BMCEXHtgAkFNknXqXIgNmpyCEdYM3tgpxIJBJK1rJHGQxFDtUD5U8q3gSYCSW1OgxgKHLo2O2CN5FIIPSUa4BLPKSYCUgYyu/GaOBABBrGTRcsG9l4ndzVIUBYBZg2TvAai5XiZxNCtjwCGgaFjmYzgRUeyADO95rlhGfx4mhCPmZ9iIaBLw6ujijGzxVlmGYo/7QV0EyD/c80e43bF29IYLFnXhDMrmcU5d7phjw250UEyv3tDhMg4m+XCrtzLmbXECXxxBJoG39U/kQn/deyI5ybtTlR/ZFwvMx50AvAfePXma4rlyD+dJ0Y0iHFX8f/iQYg7RTMW+8FxDntPT98OcVnZX8hddWZxI+XvsbNh2XnbsDhgEcWQJt7kNB4BkQE0+Vym4ePZsvv3oN06qTr/JSDbvdoQwfHuE7X5Bem/mDSmB3Vp9L/M8OJfxsfG77NNfn1E59kTpxwuSsPxJH2/d7d9a19P4oeerU60Yy25yQn/uJ2D0vGcTgKktnh4zacHNx5Sr7FOMlfTrjd/qbzTy+pKr6hZWNzpuIICKIkvF1191TPS6P3do35BAcUYHDj75F/YFgCP/03bL2e6pO7zmgtq9a8MjZupK6PUCiBg/O/CgQ1Gt+0de0GzNs60hsmx8bGDdv9bM8poolr2o7bmzo+AF21OpKm4yf/2NTW+EjUOH/aNkl7G1etavz8SUNOazgsXzv5dZP1IXi8HGPrPgAdpF3NZrYlBtBxADmsc+7+BtLmkoltjTHuCFmz/SAkGx3TAD78wLSddCgnkUAKIPO4yYchIITQztVjNgEb9yHbjOatALMfg5APBwUPQX1obZ1w7h44FZbdrecEQLY2bKl9fSZ7WTEFQGiXFj3Z1w/JOu6OGED32AFhd6bHX1YXBTgd5cz3LaLh6NBzGxmqh3Taf/VnANJqLzo4+O87kSr4Q73R/WcKS+rM7gxpAx34RTldi3R78ojAKuuDsreE+gZYL7ab3dOs38/WDwgaMm1tFm/cEHIxl3faWGv7vmNvaHfb+1bAJRiEdCRiUOCg54DH+1b4tRc9LIjXG3N1MQYNoc3nF9hmuU2nwIqlWBDru6jpMLwLbJ/5XZf7As68sNIfN4x8MmEcj8lWDJqQdesLGkK4pgr4zuhENQkdyCB0u5Hl7JR2o6G+3t4XfYbZvTY3701GLvRu6BfRiQ5oiNZbvy8QDEsPSdF+Qan0py9EhKE3f/NyE1BDnQ8JBPlzSKn+9ic6y0NHz36oEvFz1pViX0QuyWcWWQqspLLrWLrvbN1T2ju9ms2TGTZwsUXvbxAr54J7eX6ihtmWZL3TzJxNwBmGJTIgYQgIAsgyDmTZzAqgzmjPZHClEXryua4gJ+1v7L8RkWbcts8nLRkDvt+5Wnxh7cElIMh5e3DXQKlnvlM5+2VjCQh25B9eZzqg9X23d/iuD7xrY/XEDXB3ZVAQlC/E5N0DEl5BPuvI/X70qN5fhR7cc/DpfnPAFT8cEPA637n54EGLyQQkVPuUU258f4ao9THOs3aS2ts8WQBT7up3anrf3C72eH+JHtzoEeREgj57xJMDI/DrCw4JXiMBKLl8jawAXdrcuo4fNqT2pcEHZAHDK2l9dPiXAHSmLjtkdq2f0+xNBIMvwZzNvQZsQFx90K2YRvWMl2CEnvO0gz8FDEP4fKTcBRC2h8vmI1+AGkh/iQhy/4xyQXOzt+vHS18Hxl10TFP7crPr2m3bgBH2HummIKZh33bDrZuTjRjU+REcgOEtr+2DULx8oQnVdw0xj+yoR/v1zTp8JvHY0ifOfug2fM0X28c3/6tydvj7M31/lH1nLInituI5WjzudjTdXgXEtMmP7rtk3mXmTSdsGNz3SKQqr9expnotoF00KzV/Nticsl17BxCHyIADI4QhAd1TvNB1TT2ACk5SbZqQ+fmlBIrKnM/lei6z38IOByy9aweA76IS/aIco2tqDHBZGubg2ToGnQO4KgzSnQBRHXogrOJMXzLh24uMrf/ptzv72YWxGAsta77lokl3Q1h2x2IA6bc6ARyF34VABGB4g2H2TLavdCYFcgPpqktJJGTJY0birH5dD5t4LHMqvfFlqJ0dsop3WjubxiAUAli13zQe9VlJJagQU4yi7+Svf/VF9qhH5lXb084op7+pki0zjOP7F5cnhmwZtG9fZ/FmRAHqAdI9ZWUN9eTcYgPibljx+9zKOy4C2ky7UfjczmBPRfqpiwo91h5Nvu7iEoUwLDf8saVsDjMDhp6LZnTyWUaMzBRTcIyxU8mx8/7twjMaGsnysJVLPd6vRxOM9CSAQt/FNRvDhhjFDstAODSt14wGAnmE0az4HDI+ika1PAKI5Qf+dfYFjkyKsL/BkI+9GgFp2jhAtM28KGn3H0C+SwXu/UUzBrE7LjBei9eTDISBsfZoqcnjyYOGbX2Qt3Q97HJ65N+tiVSN+mPrh3foTzXEvgBFNjbCe0VCduyGCROkjR55WV3Ghrlmh3GKsCJdS/blGj1Sx7QLQJmNuG4w5NKttbzfMYRldZlG2Liu2F83YCnJU+wv3ahCeHmZf+h6oLKm2F9SCGqNP7f/LqfiL5kXhti6Mv8wFd6sKR622V86IQyS4h82Iex6UylTVgA3Fw+9qfhbgXkgKf56+64Uioq/dELY6S4uGxoGcXlx6bqy0oAqKCjcEu8vklP0yAlGyjGnw6OYRjDQ1topJ348W0X16wl7R13pEUKC6UZMdAyWza6qTGund/LM5QnE0xZAML1BFY56O6u102vkz0YapuH+W1oaLC+rz8Eug5UE032hde1m10L5t83eZUc3JzAdioKhD7BfQreJIqvQXVmXEOTGVY2dcuLbS1U7hbYv2W8NFDkE7kemG0J6R2On3PWxgSID90dRZNi33xS8v12yRjGuNo0BYRKUW0zacUMoWrkkJnd9BIoiiySTrpP/bcDxTh9zIJlMuuMc37E4llI8Hpfh2quehGHKgbgdSzKvNJZMJpPxnulbJItnwdaPTyaTjs+Rm08mk/Fk9v7USY/H40nc+t4ZKZkUP886XMnbdNt6jW4+mUzG1Y7ji2Iej8dtLAi88kkymRTuhinxge7UJcyGj7QoxGYuWwMI1fufnQVo39Z78hGHeCdMqddBS5bGQHj82YX/vEzH/KXV1dOA5Fn5NFC9Ldbwng/x9Qx3c0OD3md8TzjU8L05MRCCb3eJz+j0ABR+iYUvDDNv06ZN8y5Ul9B6wUxx1aZNAVRyxx/Jszy8adOLBCm6wNw5prA4aeOmefmSRjA46wJVHmdLMGiLNB+AXTnEMdirc0Xzg/a/tyMA/wgumyTluubnAMZAMHjHgPE5JikMMBEK5weD2mXUrd5ch6M7don49Yfxi/As+iOjNl1qiZlZ3/0a37Rv2jftm/ZN+/+tif/+IQsHH/4/L5frIk8qFsPiRQNo8/v+6QJwxS5/pSm5vOnCcixWITj78OHD/y4vFwiEcz+DVvQpHc47dKn6S7fX3l1pXy+sIwUHnNqN7750pPEP/zR6zwUkJnTvnppxV8T7UZ972/RpFnd4+kOxLC7m/HSEbDNlv+xEIzvfH3coQ2F2zk55WC5uy/Y+6wk/WDhmv3gKjhzJ7m65QPFayp5XW44ddvd90rOwZzvJpM+Wf8Zb1/+nuCh8kh1t2DyB73x48TJ4cm79x10mpvN4XNuTm1T8hz/lAbErtx4971goXxEMyhedpWdG/yc9p6+Sq5fo+ShYvsoHCFLug7Vx//olDzzkLfY7IkHKVwdc5hu9DO/gBPwlUFPikmpr54MUiLGoVoUJtRpUBVQGFau7KgDECqvwXQoELMVTN5eVSjgLlKiGWFurQtXcoQFVDGiAOJEnArhqoXBCra3KkeXDRJA8SgiQams1cN5UHJgCWDw1JaD5S+ZUPPc9VxgI5+xBpDpnF4Z8p1ht6I2oi0S/vHteHmrYXKaomrNAeVmTAJcGc4daGtiLfIBqdQFTcxLdpSHFQNLAUZy7fRrzakqQ/nAlO1Kt8OpGo3ABojq+aE+o6LFMZWibLj2gt52LuVkRiAEzzxw4B1D9k5hzbMY+JjejBu+G4zy668HOrS0E1O0BKU1GhwBtAaSqjRu33LjR2GahJ9fk4VUf91dt7Ny6G2d5PECb2FEZGrKADCAUXvlZZzowOHAkBk8YL7qkLjfS8IJDuLrOD5EfOLbVPUKIL9PrI0f3nu7GlR4iGv+Q+fULq3VAfXxxyvUpZtFjLTuHgDRcbT/qNUoGxx2daXXuqk9q9Btn1I1kbh3ScC0KhP0bH0xhihuny1vMOTGk4cPfVuSE629NzVEYKfs63z0jAWnanHs9grZzw6emm5V1FI36HXhumzcH3y4Aee2oovVeEUip/pbyl8QR3TlV9hnXvzgdzo87Ouy62DEZBBn1qBMQTOBgM/y5TtB2HttgA6HPAB43TK2pE7zGqQ8lEOA2j6Dt/GSfz64sVFRUZQTzP/860n3fLcsydT8bbezkuR8YRmS0jXAaqV1JlzljMvD88fT/+sVWVr9mq8pB41gGOIfofEsr2F3w2NmhRX9+zCraF/2VlPQ8TzPnN5rDVsVMIBAIqFC0Z7nHX6y5V48LGf4501ax/DeRnol1AIV+v6IMFT33VVQNUuo0obgUNvtLEJUSSfTXVw0qVtXlQ0XGK6oGuDzFiqKUKSUioG4etkgZKhYoddqD9zrV8UMlffxQ0NaVOlHXlYps9ocQlSvFlgJFVYHw8rKysrKyMn9o4k1KHXiUksitxTBTuXLILQVKNFZTYldfMpx/rbUpC+dV8/n58+JcPaUJTPu7ihrSY8MhqSMGTFrpJaiZV9gAI6t9RWsB/mVbt65kpv4cFkWu6XXjxolAAaszUyXCFspjJhKJRAJSD0grNOk6zfmij8WLmpj82btZ5IiFXXlW8cbrLnN9Y1qXU4LQ0sqI1L60VvMusREAnD/oCjV0SmIGpF0fOEe9YY54KnrGXvSAZ0XD/aDt/i+xDEYKot15tzcWdxuC8Nbd0Gp749RiwPE8yFJkLS5tb1ZnldMpvHc3tDbYaNrpewDzp0ts8K9Vi+UATbutm+5aX//3jm4Lt1wSkfr6xe93toSKkHbOeZoL5McZTCeNACHLzptLLM1WGwZtAs/mHtGqtaQb++B7mdojZvPM6BXz3zgImGgxxH6Tp6cp797tWVqvwy+XH31VawHUXEX579qLVjzJ6Z9Gq2ds6uuSXQbA4M405m03IphRTQcwawFxG2Ak+9YiNv4FwUzG7drR5hRh/x8KF7s9Fyg2ARg1e/9+c72mQwyGvSVVfUS+jrbG6V4Kzqhr27ZbLdf2jnU8eq7iz3VL7EIcwCsZpAI3+uN7GmZx3fWrMqDtljixBCDcmasroutDOgKOAZiKBqIBErp63ifuiwJR1fy4Yvq7RlwGeBvITNQGy7JOZcW87+LSVZoegfSSYEez9ajKNNFvCQa+EKQZ6TtV6cmYiUz5uG5WBComEAanliv7hM4KTc/Lx6P90XgyOqQNqVpQrPKscwujWpvGYJ3PtwCmxg2MDBS9EmOv1p4e+4Jen36m8SaYAZD5EXvebWybsL+/QBPr0z/R06Nj3eYe85rWGZqjrfX9yq3QHbMlkuM9k26v48O+gGRBJaycC/fUpXvMZYMWAGSz/O7Fh49KW2JA5KE6YPUHJrIm7zl7czMrNnQIp1bsh3seOi0LD9QBtNV5Xpvwo4/U/lhn5gNeCARuZ2lVVnhuRTqevjdQeXAMOFVbookNHD/pFv5H39e1nqGQugr+mcjYKAsMS8kjPLXNzEYAjFJBsN9mnAmnPj1Uxc/Mx83kC66DQuMO4zHXWyGA1sXGo6e3MibUv5LZVJdOfBpzP/3eo9PTP9+1n3cSpwjruOMOK+yIfqAZxlOJPlptRAhpqlWvJRo16q2+1mc0kK62i1xmtwSHFhpc9TyGdAyE7msEkg9PN41bGzqtC9s1+hozwa1btZyi2yH6j7WEIf1dxbk1JwSovMZMGN9eHFUFGQLzACLiyhVMCKgzAxGYFwDEgEogoBKYMDGy8KbcwztUceVK1bZI8wIqUCgGVKhcqRIIIBEIgLhyBc5AwCprFFG5coUNOk4IYE9NWFy5UnXaxQ/R5hEDat8XvxfMWVyAM7y8NJfYSVrfl4yFffI+qTD/qFHrV/wKDsyp8k8sRQ0szLUKqLDB0qBdHKqdyMKglatIdwBSUEMKRghWiWGnUtKb/0yYlwspn7ZgTlcL8EStRrAaWKiBVDufwqCWm7uqdqI9YrtVrbEA0dxE26uBqtoKe9HLSHsfHLZcqQv/B0rEtfGKMnT7fyhs4LY7/XX/91b73++g/GduJzA2AAAAAElFTkSuQmCC"></a><button class="chiudi" type="button" id="cassChiudi" aria-label="Chiudi il menu">&times;</button></div>
@@ -422,6 +458,8 @@ button,a,.chip{touch-action:manipulation}
     <span class="tTit nascosto" id="tTit"></span>
   </div>
   <div class="destra nascosto" id="io">
+    <button class="tondo nascosto" type="button" id="altroBtn" aria-label="Statistiche e stampa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="tondo nascosto" type="button" id="stampaBtn" aria-label="Stampa o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
     <button class="tondo nascosto" type="button" id="statBtn" aria-label="Statistiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></button>
     <button class="tondo piuT nascosto" type="button" id="piuBtn" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="tondo" type="button" id="campBtn" aria-label="Messaggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="pallino nascosto" id="campN"></span></button>
@@ -456,10 +494,10 @@ button,a,.chip{touch-action:manipulation}
   <p class="oggiData" id="ciaoSub"></p>
   <h1 id="ciao" style="margin-top:2px"></h1>
   <div class="ant" id="antBox">
-    <div class="antTesta"><h2>Anteprima</h2><button class="mini nascosto" type="button" id="antScegli" aria-label="Scegli cosa vedere in anteprima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Scegli</button></div>
+    <div class="antTesta"><h2>In evidenza</h2><button class="mini nascosto" type="button" id="antScegli" aria-label="Scegli cosa mettere in evidenza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Scegli</button></div>
     <div class="antLista" id="antLista"><div class="vuoto">Carico...</div></div>
   </div>
-  <h2 class="repTit">Reparti</h2>
+  <div class="repTesta"><h2 class="repTit">Reparti</h2><button class="btn piccoloB nascosto" type="button" id="homeStat" data-statall="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistiche</button></div>
   <div class="reparti" id="tessere"></div>
   <div class="legenda"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Solo da tenere d'occhio</span></div>
 
@@ -523,7 +561,7 @@ button,a,.chip{touch-action:manipulation}
 <section id="vBici" class="nascosto">
   <h1>Biciclette</h1>
   <div class="grandi g4" id="biConti"></div>
-  <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Oggi</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Storico</button><button class="tab2" data-bt="parco" aria-selected="false">Le bici</button></div>
+  <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Giorno</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Storico</button><button class="tab2" data-bt="parco" aria-selected="false">Le bici</button></div>
   <div id="biCorpo"></div>
 </section>
 
@@ -549,7 +587,7 @@ button,a,.chip{touch-action:manipulation}
 <!-- MASSAGGI -->
 <section id="vMassa" class="nascosto">
   <h1>Massaggi</h1>
-  <div class="tabs2"><button class="tab2" data-mst="agenda" aria-selected="true">Agenda</button><button class="tab2" data-mst="nuova" aria-selected="false">Nuova prenotazione</button><button class="tab2" data-mst="disp" aria-selected="false">Disponibilità</button></div>
+  <div class="tabs2"><button class="tab2" data-mst="agenda" aria-selected="true">Agenda</button><button class="tab2" data-mst="disp" aria-selected="false">Disponibilità</button></div>
   <div id="msCorpo"></div>
 </section>
 
@@ -806,7 +844,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-163021";
+const VERSIONE = "20261207-170005";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -975,6 +1013,7 @@ function disegnaMenu(){
   $("tessere").innerHTML = mie.map(s => '<button class="rep" type="button" data-vai="' + s.k + '" title="' + esc(s.d) + '">' + icoSez(s.k) + '<b>' + esc(s.t) + '</b></button>').join("") +
     '<button class="rep" type="button" data-vai="scorciatoie" title="Un\'icona sulla Home per ogni sezione">' + icoSez("scorciatoie") + '<b>Scorciatoie</b></button>';
   $("antScegli").classList.toggle("nascosto", !puo("imp","tutto"));
+  $("homeStat").classList.toggle("nascosto", !sezStat().length);
   disegnaNumeri(); conteggi(true);
 }
 // Numeri sulle tessere: rosso = cose da fare, grigio = attive adesso
@@ -1038,6 +1077,8 @@ function aggiornaTesta(v){
   if (!su) return;
   $("piuBtn").classList.toggle("nascosto", !azioniPiu().length);
   $("statBtn").classList.toggle("nascosto", !su || !STAT_SEZ[v] || !vede(v));
+  $("stampaBtn").classList.toggle("nascosto", !su || !STAMPA_SEZ[v] || !vede(v));
+  $("altroBtn").classList.toggle("nascosto", $("statBtn").classList.contains("nascosto") && $("stampaBtn").classList.contains("nascosto"));
   disegnaCassetto();
 }
 function mieSezioni(){
@@ -1054,7 +1095,7 @@ function disegnaCassetto(){
   const voce = (k, t, ico) => '<button class="cVoce" type="button" data-vai="' + k + '"' + (VISTA === k ? ' aria-current="page"' : '') + '>' + ico + '<span class="nm">' + esc(t) + '</span>' + contaHtml(k, "cn") + '</button>';
   const casa = '<span class="ico" style="background:#eef3e1;color:#4d5b47"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>';
   $("cassLista").innerHTML = voce("menu", "Oggi", casa) + mieSezioni().map(s => voce(s.k, s.t, icoSez(s.k, "ico"))).join("") +
-    '<div class="cSep"></div>' + voce("scorciatoie", "Scorciatoie", icoSez("scorciatoie", "ico")) +
+    '<div class="cSep"></div>' + (sezStat().length ? '<button class="cVoce" type="button" data-statall="1"><span class="ico" style="background:#eef3e1;color:#4d5b47"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></span><span class="nm">Statistiche</span></button>' : '') + voce("scorciatoie", "Scorciatoie", icoSez("scorciatoie", "ico")) +
     (puo("imp","tutto") ? voce("imp", "Impostazioni", icoSez("imp", "ico")) : "") +
     '<button class="cVoce" type="button" data-esci="1"><span class="ico" style="background:#f4f2ec;color:#5f665b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span class="nm">Esci (' + esc(IO.nome) + ')</span></button>' +
     '<div class="cLeg"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Da tenere d\'occhio</span></div>';
@@ -1078,14 +1119,72 @@ document.addEventListener("keydown", e => {
   chiudiCassetto(); $("campana").classList.add("nascosto");
 });
 window.addEventListener("scroll", () => $("testa").classList.toggle("ombra", window.scrollY > 4), {passive:true});
+/* ---------- stampa e PDF (07/12 sera): per chi preferisce la carta ----------
+ * Tasto stampante in alto nelle sotto app. Si apre la stampa del dispositivo: da li' si stampa o si salva in PDF. */
+const STAMPA_SEZ = {consegne:1, anim:1, bici:1, risto:1, addebiti:1, staff:1, manut:1, massa:1, barca:1};
+function stampa(titolo, html){
+  const adesso = oraIT();
+  $("stampa").innerHTML = '<div class="stTesta"><b>Hotel Meridiana</b><span>' + esc(titolo) + '</span><small>Stampato il ' + esc(it(isoDi(adesso))) + '/' + adesso.getFullYear() + ' alle ' + pad(adesso.getHours()) + ':' + pad(adesso.getMinutes()) + (IO ? ' da ' + esc(IO.nome) : '') + '</small></div>' + html;
+  document.body.classList.add("stampando");
+  const fine = () => { document.body.classList.remove("stampando"); window.removeEventListener("afterprint", fine); };
+  window.addEventListener("afterprint", fine);
+  setTimeout(() => { window.print(); setTimeout(fine, 1500); }, 60);
+}
+const tabSt = (int, righe) => '<table class="stTab"><thead><tr>' + int.map(x => '<th>' + esc(x) + '</th>').join("") + '</tr></thead><tbody>' + (righe.length ? righe.map(r => '<tr>' + r.map(x => '<td>' + esc(x == null ? "" : x) + '</td>').join("") + '</tr>').join("") : '<tr><td colspan="' + int.length + '">Niente da stampare.</td></tr>') + '</tbody></table>';
+$("stampaBtn").addEventListener("click", () => stampaSez(VISTA));
+// Sul telefono statistiche e stampa stanno sotto i tre puntini, per lasciare spazio al titolo.
+$("altroBtn").addEventListener("click", () => {
+  const v = VISTA, f = foglio(titoloVista(v), (!$("statBtn").classList.contains("nascosto") ? '<button class="antRiga" type="button" id="alSt"><span class="ico" style="background:#eef3e1;color:#4d5b47"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></span><span class="tx"><b>Statistiche</b></span></button>' : '') +
+    (!$("stampaBtn").classList.contains("nascosto") ? '<button class="antRiga" type="button" id="alPr"><span class="ico" style="background:#f4f2ec;color:#5f665b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></span><span class="tx"><b>Stampa o PDF</b></span></button>' : ''));
+  if (f.querySelector("#alSt")) f.querySelector("#alSt").addEventListener("click", () => { chiudiFogli(); apriStat(v); });
+  if (f.querySelector("#alPr")) f.querySelector("#alPr").addEventListener("click", () => { chiudiFogli(); stampaSez(v); });
+});
+function stampaSez(sez){
+  if (sez === "manut") {
+    const r = (MA.righe || []).filter(m => m.stato === "Da fare" || m.stato === "In corso").sort((a, b) => (a.priorita === "Urgente" ? 0 : 1) - (b.priorita === "Urgente" ? 0 : 1) || String(a.quando || a.creato).localeCompare(String(b.quando || b.creato)));
+    stampa("Manutenzioni da fare", tabSt(["Priorità","Lavoro","Dove","A chi","Dal","Note","Fatto"], r.map(m => [m.priorita, m.problema, [m.zona, m.luogo].filter(String).join(", "), m.assegnato || "da assegnare", it(String(m.quando || m.creato).slice(0, 10)), m.note || "", "☐"])));
+    return;
+  }
+  if (sez === "barca") {
+    const h = (BA.uscite || []).filter(u => u.stato !== "Annullata").map(u => { const p = (BA.pren || []).filter(x => x.uscita === u.id);
+      return '<h3>' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + esc(u.nome) + ' <small>(' + p.reduce((t, x) => t + postiPren(x), 0) + ' posti su ' + esc(u.posti) + ')</small></h3>' +
+        tabSt(["Ospite","Camera","Cellulare","Adulti","Ragazzi","Infant","Pagamento","Note"], p.map(x => [x.nome + " " + x.cognome, x.camera || "esterno", x.cel, x.adulti, x.ragazzi, x.infant, x.pagamento + (+x.importo ? " " + euro(x.importo) : ""), x.nota || ""])); }).join("");
+    stampa("Escursioni in barca", h || '<p>Nessuna uscita.</p>');
+    return;
+  }
+  // Le altre: si stampa quello che c'e' sullo schermo, senza bottoni.
+  const s = SEZ.find(x => x.k === sez), v = s && $(s.v);
+  if (!v) return;
+  const c = v.cloneNode(true);
+  c.querySelectorAll("h1, .btn, .tondo, .chip, .mini, .navG, .tabs2, .barraAz, input, select, .noprint, .settimana, .tornaOggi, .agLibero, .ins").forEach(x => x.remove());
+  c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+  stampa(titoloVista(sez) + (NAVG[{risto:"ri", consegne:"co", massa:"ms", bici:"bi"}[sez]] ? " · " + itLungo(NAVG[{risto:"ri", consegne:"co", massa:"ms", bici:"bi"}[sez]].data) : ""), c.innerHTML);
+}
+// Istruzioni mandate a mano con WhatsApp o Telegram: si segna, cosi' il numerino della barca non resta acceso.
+document.addEventListener("click", e => { const a = e.target.closest("[data-segna]"); if (a) { const [t, id] = a.dataset.segna.split("|"); salva(t, {id, azione:"segna_istruzioni"}); } });
+// Una prenotazione in barca da sola (per il barcaiolo o per l'ospite).
+function stampaPrenBarca(r, u){
+  stampa("Prenotazione in barca", '<h3>' + esc(u.nome) + ' · ' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + '</h3>' +
+    tabSt(["Ospite","Camera","Cellulare","Adulti","Ragazzi","Infant","Totale","Pagamento"], [[r.nome + " " + r.cognome, r.camera || "esterno", r.cel, r.adulti, r.ragazzi, r.infant, euro(r.importo), r.pagamento]]) + (r.nota ? '<p>Note: ' + esc(r.nota) + '</p>' : '') +
+    (u.nota ? '<p>' + esc(u.nota) + '</p>' : ''));
+}
+
 /* ---------- statistiche di ogni sotto app ---------- */
-const STAT_SEZ = {risto:"Ristorante", massa:"Massaggi", barca:"Barca", bici:"Biciclette", anim:"Animazione", manut:"Manutenzioni", consegne:"Consegne", addebiti:"Addebiti"};
+const STAT_SEZ = {rinunce:"Rinunce", risto:"Ristorante", massa:"Massaggi", barca:"Barca", bici:"Biciclette", anim:"Animazione", manut:"Manutenzioni", consegne:"Consegne", addebiti:"Addebiti"};
 const STAT_ET = {coperti:"Coperti", incasso:"Incasso", extra:"Extra", massaggi:"Massaggi", minuti:"Minuti", persone:"Persone", prenotazioni:"Prenotazioni", noleggi:"Noleggi", ludoteca:"Ludoteca", nursery:"Nursery", segnalati:"Segnalati", chiusi:"Chiusi", consegne:"Consegne", addebiti:"Addebiti", importo:"Importo"};
 const STAT_EURO = ["incasso","extra","importo"];
 const STAT_PER = {servizio:"Per servizio", tipo:"Per tipo", pagamento:"Per pagamento", extra:"Extra per categoria", cliente:"Per cliente", eta:"Per età", formula:"Per formula", zona:"Per zona", priorita:"Per priorità", da:"Per chi scrive", origine:"Per origine"};
 let ST = {per:"7"};
 $("statBtn").addEventListener("click", () => apriStat(VISTA));
+// Statistiche generali: da qui si apre quella di ogni sotto app (menu a sinistra e home).
+const sezStat = () => Object.keys(STAT_SEZ).filter(k => vede(k));
+function tutteStat(){
+  const f = foglio("Statistiche", '<p class="piccolo" style="margin-top:0">Scegli la sotto app.</p>' + sezStat().map(k => '<button class="antRiga" type="button" data-stsez="' + k + '">' + icoSez(k, "ico") + '<span class="tx"><b>' + esc(STAT_SEZ[k]) + '</b></span></button>').join(""));
+  f.addEventListener("click", e => { const b = e.target.closest("[data-stsez]"); if (b) { chiudiFogli(); apriStat(b.dataset.stsez); } });
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-statall]")) { chiudiCassetto(); tutteStat(); } });
 function apriStat(sez){
+  if (sez === "rinunce") { foglio("Statistiche · Rinunce", '<iframe class="frameIn" title="Statistiche delle rinunce" src="/preventivo/statistiche.html?in=app" style="min-height:70vh"></iframe>').closest(".velo").classList.add("largo"); return; }
   const f = foglio("Statistiche · " + (STAT_SEZ[sez] || ""), '<div class="scelte" id="stPer">' + [["7","7 giorni"],["30","30 giorni"],["anno","Da inizio anno"],["libero","Scegli"]].map(p => '<button type="button" class="chip" data-stp="' + p[0] + '" aria-pressed="' + (ST.per === p[0]) + '">' + p[1] + '</button>').join("") + '</div>' +
     '<div class="duecol nascosto" id="stLib"><div>' + campo("stDal", "Dal", "date", piuGiorni(oggi(), -29)) + '</div><div>' + campo("stAl", "Al", "date", oggi()) + '</div></div><div id="stCorpo" style="margin-top:12px"><div class="vuoto">Carico...</div></div>');
   const giro = () => {
@@ -1123,12 +1222,14 @@ function azioniPiu(){
   const az = [];
   if (puo("consegne","scrivi")) az.push(["consegne", "Nuova consegna", () => { vai("consegne"); setTimeout(() => formConsegna({data:oggi(), tipo:"fare", prio:"Media"}), 300); }]);
   if (puo("manut","segnala") || puo("manut","lavora")) az.push(["manut", "Segnala un lavoro", () => { vai("manut"); setTimeout(() => formManut({}), 300); }]);
-  if (puo("massa","prenota")) az.push(["massa", "Prenota un massaggio", () => { MS.tab = "nuova"; vai("massa"); }]);
+  if (puo("massa","prenota")) az.push(["massa", "Prenota un massaggio", () => { vai("massa"); setTimeout(() => nuovoMassaggio(VISTA === "massa" ? MS.data : oggi(), ""), 300); }]);
+  if (puo("massa","agenda")) az.push(["massa", "Aggiungi disponibilità della massaggiatrice", () => { vai("massa"); setTimeout(formDispM, 300); }]);
   if (puo("barca","prenota")) az.push(["barca", "Prenota la barca", () => vai("barca")]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito pasto (senza prenotazione)", () => { vai("risto"); setTimeout(nuovoAddebitoRisto, 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito extra (vino, prodotti tipici...)", () => { vai("risto"); setTimeout(() => formExtra({data:oggi(), tipo:"interno", categoria:"vino", quantita:1}), 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Prenota al ristorante", () => { vai("risto"); setTimeout(() => nuovaRisto(""), 300); }]);
-  if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => { vai("bici"); setTimeout(() => formNoleggio({dal:oggi(), al:oggi()}), 300); }]);
+  if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => { const g = VISTA === "bici" && BI.giorno ? BI.giorno : oggi(); vai("bici"); setTimeout(() => formNoleggio({dal:g, al:g}), 300); }]);
+  if (puo("anim","gestisci")) az.push(["anim", "Prenota la nursery", () => { const g = VISTA === "anim" ? AN.data : oggi(); vai("anim"); setTimeout(() => formNursery({data:g}), 300); }]);
   if (puo("anim","gestisci")) az.push(["anim", "Prendi in carico un bambino", () => { vai("anim"); setTimeout(() => formPresenza({tipo:"ludoteca"}), 300); }]);
   if (puo("barca","uscite")) az.push(["barca", "Nuova uscita in barca", () => { vai("barca"); setTimeout(() => { const b = $("xBaNuova"); if (b) b.click(); }, 900); }]);
   // Dentro una sotto app le sue azioni vengono per prime.
@@ -1291,9 +1392,7 @@ function disegnaAnim(){
       '<div class="colonne2"><div><h2>Ludoteca</h2><div class="lista">' + lista("ludoteca") + '</div></div><div><h2>Nursery</h2><div class="lista">' + lista("nursery") + '</div></div></div>';
     if ($("anNuovo")) $("anNuovo").addEventListener("click", () => formPresenza({tipo:"ludoteca"}));
   } else if (AN.tab === "pren") {
-    c.innerHTML = '<div class="riga" style="margin-top:0"><input type="date" id="anData" value="' + AN.data + '" style="max-width:200px">' + (puo("anim","gestisci") ? '<button class="btn pieno" type="button" id="anPren">+ Prenotazione</button>' : '') + '</div><div class="lista" id="anPrenLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
-    $("anData").addEventListener("change", () => { AN.data = $("anData").value || oggi(); disegnaAnim(); });
-    if ($("anPren")) $("anPren").addEventListener("click", () => formNursery({data:AN.data}));
+    c.innerHTML = testaGiorni("np", AN.data, d => { AN.data = d; disegnaAnim(); }) + '<div class="lista" id="anPrenLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
     dati("nursery", {data:AN.data}).then(x => {
       const r = ((x && x.righe) || []).sort((a, b) => String(a.ora).localeCompare(b.ora));
       $("anPrenLista").innerHTML = r.length ? r.map(p => '<button class="voce" type="button" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '</button>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
@@ -1302,12 +1401,12 @@ function disegnaAnim(){
   } else {
     // Archivio (07/12): i bambini passati giorno per giorno, anche quelli gia' riconsegnati; sotto la ricerca per nome.
     AN.giornoA = AN.giornoA || oggi();
-    c.innerHTML = '<div class="riga" style="margin-top:0"><button class="btn" type="button" data-angiorno="-1" aria-label="Giorno prima">&larr;</button><input type="date" id="anGiornoA" value="' + AN.giornoA + '" style="max-width:180px"><button class="btn" type="button" data-angiorno="1" aria-label="Giorno dopo">&rarr;</button><b>' + esc(itLungo(AN.giornoA)) + '</b></div>' +
+    c.innerHTML = testaGiorni("aa", AN.giornoA, d => { AN.giornoA = d; disegnaAnim(); }) +
       '<div class="lista" id="anGiorno" style="margin-top:10px"><div class="vuoto">Carico...</div></div>' +
       '<h2 style="margin-top:18px">Cerca un bambino</h2><input type="search" id="anCerca" placeholder="Cerca per nome, adulto, camera o telefono"><div class="lista" id="anArch" style="margin-top:12px"><div class="vuoto">Scrivi almeno due lettere.</div></div>';
-    $("anGiornoA").addEventListener("change", () => { AN.giornoA = $("anGiornoA").value || oggi(); disegnaAnim(); });
     dati("presenze", {dal:AN.giornoA, al:AN.giornoA}).then(x => {
       const r = ((x && x.righe) || []).sort((a, b) => String(a.arrivo).localeCompare(b.arrivo)), col = colori();
+      contaGiorni("aa", g => g === AN.giornoA && r.length ? r.length + " bimbi" : "");
       $("anGiorno").innerHTML = r.length ? '<p class="piccolo" style="margin:0 0 6px">' + r.filter(p => p.tipo === "ludoteca").length + ' in ludoteca, ' + r.filter(p => p.tipo === "nursery").length + ' in nursery.</p>' + r.map(p => '<div class="voce" style="cursor:default;border-left-color:' + (col[p.tipo] || "#e9dcc9") + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(oraDi(p.arrivo)) + (p.uscita ? '-' + esc(oraDi(p.uscita)) : ' · ancora dentro') + '</span></div>' +
         '<div class="sub">' + esc([p.tipo === "nursery" ? "Nursery" : "Ludoteca", p.camera ? "camera " + p.camera : "", p.adulto, p.ritirato ? "ritirato da " + p.ritirato : ""].filter(Boolean).join(" · ")) + '</div>' + (p.da ? '<div class="sub">' + avatar(p.da) + esc(p.da) + '</div>' : '') + '</div>').join("") : '<div class="vuoto">Nessun bambino in questo giorno.</div>';
     });
@@ -1457,7 +1556,7 @@ function disegnaConti(){
   const box = (k, n, et, col) => '<button class="grande" type="button" data-bfil="' + k + '" aria-pressed="' + (BI.tab === "oggi" && BI.filtro === k) + '" style="background:' + col + '"><b>' + n + '</b><span>' + et + '</span></button>';
   $("biConti").innerHTML = box("fare", fare, "da fare oggi", fare ? "#fde3e8" : "#f1eee8") + box("fuori", fuori, "fuori adesso", "#e2ead9") + box("libere", libereOggi().length, "disponibili", "#fff") + box("prenotate", cl.filter(c => c === "futura").length, "prenotate", "#fbf1d9");
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-bfil]"); if (b) { BI.filtro = b.dataset.bfil; BI.tab = "oggi"; document.querySelectorAll("[data-bt]").forEach(x => x.setAttribute("aria-selected", x.dataset.bt === "oggi")); disegnaBici(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-bfil]"); if (b) { BI.filtro = b.dataset.bfil; BI.tab = "oggi"; BI.giorno = oggi(); document.querySelectorAll("[data-bt]").forEach(x => x.setAttribute("aria-selected", x.dataset.bt === "oggi")); disegnaBici(); } });
 function cartaNoleggio(n){
   const b = BI.bici.find(x => x.id === n.bici), k = statoOggi(n), et = ET_OGGI[k] || [n.stato, "e-neutro"], mod = puo("bici","noleggia");
   let az = "";
@@ -1468,15 +1567,25 @@ function cartaNoleggio(n){
     '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') +
     '<div class="azioniV">' + az + '<button class="btn" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div>';
 }
+const vaiGiornoBici = g => { BI.giorno = g; BI.tab = "oggi"; if (g < piuGiorni(oggi(), -60) || g > piuGiorni(BI.da, BI.giorni + 59)) { BI.da = lunediDi(g); caricaBici(); } else disegnaBici(); };
+const contaBici = () => contaGiorni("bi", g => { const n = BI.nol.filter(x => x.stato !== "Annullato" && x.stato !== "Restituito" && x.dal <= g && x.al >= g).length; return n ? n + " fuori" : ""; });
 function disegnaBici(){
   disegnaConti();
   const c = $("biCorpo"), attive = BI.bici.filter(b => b.attiva === "si" && (!BI.tipo || b.tipo === BI.tipo));
   const nuovo = puo("bici","noleggia") ? '<button class="ins btn pieno" type="button" id="biNuovo">+ Nuovo noleggio</button>' : '';
   const filtro = '<select id="biTipo" style="max-width:200px"><option value="">Tutti i tipi</option>' + (IMP.bici_tipi || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === BI.tipo ? ' selected' : '') + '>' + esc(t.nome) + '</option>').join("") + '</select>';
-  if (BI.tab === "oggi") {
+  if (BI.tab === "oggi" && BI.giorno && BI.giorno !== oggi()) {
+    // Un altro giorno: chi parte, chi rientra, chi e' fuori.
+    const g = BI.giorno, nomeB = n => { const b = BI.bici.find(x => x.id === n.bici); return b ? b.numero : "?"; };
+    const vivi = BI.nol.filter(n => n.stato !== "Annullato" && n.dal <= g && n.al >= g);
+    const parte = vivi.filter(n => n.dal === g), rientra = vivi.filter(n => n.al === g && n.dal !== g), fuori = vivi.filter(n => n.dal < g && n.al > g);
+    const el = (t, l) => '<h2 style="margin-top:14px">' + t + ' <span class="piccolo">' + l.length + '</span></h2><div class="lista l2">' + (l.length ? l.map(cartaNoleggio).join("") : '<div class="vuoto">Nessuna.</div>') + '</div>';
+    c.innerHTML = testaGiorni("bi", g, vaiGiornoBici) + '<p class="piccolo">' + (BI.bici.filter(b => b.attiva === "si" && !b.manut).length - vivi.length) + ' bici libere quel giorno.</p>' + el("Partono", parte) + el("Rientrano", rientra) + el("Fuori tutto il giorno", fuori);
+    contaBici();
+  } else if (BI.tab === "oggi") {
     const q = BI.cerca.toLowerCase();
     const trova = n => { const b = BI.bici.find(x => x.id === n.bici); return !q || (n.camera + " " + n.cognome).toLowerCase().includes(q) || String(b && b.numero) === q; };
-    let h = '<div class="riga barraAz" style="margin-top:0">' + nuovo + '<input type="search" id="biCerca" placeholder="Camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="max-width:280px"></div>';
+    let h = testaGiorni("bi", oggi(), vaiGiornoBici) + '<div class="riga barraAz" style="margin-top:12px"><input type="search" id="biCerca" placeholder="Camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="max-width:280px"></div>';
     if (BI.filtro === "libere") {
       const l = libereOggi().filter(b => (!BI.tipo || b.tipo === BI.tipo) && (!q || String(b.numero) === q));
       h += '<div class="riga">' + filtro + '</div><div class="lista l2" style="margin-top:12px">' + (l.length ? l.map(b => '<div class="voce div"><div class="su"><h3>Bici ' + b.numero + '</h3><span class="q">' + esc(tipoBici(b.tipo).nome) + '</span></div><div class="sub">' + esc(String(b.accessori || "").split("|").filter(String).join(", ") || "Nessun accessorio") + '</div>' + (puo("bici","noleggia") ? '<div class="azioniV"><button class="btn pieno" type="button" data-libera="' + esc(b.id) + '|' + oggi() + '">Noleggia</button></div>' : '') + '</div>').join("") : '<div class="vuoto">Nessuna bici libera.</div>') + '</div>';
@@ -1486,7 +1595,7 @@ function disegnaBici(){
       const r = BI.nol.filter(n => scegli.includes(statoOggi(n)) && trova(n)).sort((a, b) => ordine.indexOf(statoOggi(a)) - ordine.indexOf(statoOggi(b)) || a.al.localeCompare(b.al));
       h += '<div class="lista l2" style="margin-top:12px">' + (r.length ? r.map(cartaNoleggio).join("") : '<div class="vuoto">' + ({fare:"Niente da fare adesso.", fuori:"Nessuna bici fuori.", prenotate:"Nessuna prenotazione."}[BI.filtro] || "Niente qui.") + '</div>') + '</div>';
     }
-    c.innerHTML = h;
+    c.innerHTML = h; contaBici();
     $("biCerca").addEventListener("input", () => { BI.cerca = $("biCerca").value.trim(); const p = $("biCerca").selectionStart; disegnaBici(); $("biCerca").focus(); try { $("biCerca").setSelectionRange(p, p); } catch (e) {} });
   } else if (BI.tab === "planning") {
     const giorni = Array.from({length:BI.giorni}, (_, i) => piuGiorni(BI.da, i)), oggiS = oggi();
@@ -1658,7 +1767,7 @@ function disegnaRinunce(){
   const f = RN.cerca.trim().toLowerCase();
   const per = {aperte:[], fatte:[]};
   RN.righe.forEach(r => { if (r.st.eliminata) return; if (f && (r.n + " " + r.cg + " " + r.c).toLowerCase().indexOf(f) < 0) return; per[r.st.chiusa ? "fatte" : "aperte"].push(r); });
-  const tabs = '<div class="tabs2"><button class="tab2" type="button" data-rnt="aperte" aria-selected="' + (RN.tab === "aperte") + '">Da lavorare ' + per.aperte.length + '</button><button class="tab2" type="button" data-rnt="fatte" aria-selected="' + (RN.tab === "fatte") + '">Fatte ' + per.fatte.length + '</button>' + (RN.stat ? '<button class="tab2" type="button" data-rnt="stat" aria-selected="' + (RN.tab === "stat") + '">Statistiche</button>' : '') + '</div>';
+  const tabs = '<div class="tabs2"><button class="tab2" type="button" data-rnt="aperte" aria-selected="' + (RN.tab === "aperte") + '">Da lavorare ' + per.aperte.length + '</button><button class="tab2" type="button" data-rnt="fatte" aria-selected="' + (RN.tab === "fatte") + '">Fatte ' + per.fatte.length + '</button>' + '</div>';   // le statistiche si aprono dal tasto in alto, come nelle altre sotto app
   if (RN.tab === "stat") { $("rnCorpo").innerHTML = tabs + '<iframe class="frameIn" title="Statistiche delle rinunce" src="/preventivo/statistiche.html?in=app"></iframe>'; return; }
   const corta = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
   const tasto = (testo, az, r, tardi) => RN.lavora ? '<button class="rnB ' + (tardi ? "tardi" : "attesa") + '" type="button" data-rnaz="' + az + '" data-rnr="' + esc(r.r) + '">' + testo + '</button>' : '<span class="rnB vuoto2">' + testo + '</span>';
@@ -1689,6 +1798,44 @@ document.addEventListener("click", e => {
   }
 });
 
+/* ---------- intestazione del giorno, uguale in tutte le sotto app (07/12 sera) ----------
+ * frecce di una settimana, la data (toccandola si apre il calendario), "Oggi", e la striscia dei 7 giorni con un numerino. */
+const NAVG = {};
+function testaGiorni(k, data, vaiA){
+  NAVG[k] = {data, vaiA};
+  const lun = lunediDi(data), ng = ["L","M","M","G","V","S","D"];
+  return '<div class="navG"><button class="btn" type="button" data-ngs="' + k + '|-7" aria-label="Settimana prima">&larr;</button>' +
+    '<button class="navData" type="button" data-ngcal="' + k + '">' + esc(itLungo(data)) + (data.slice(0, 4) !== oggi().slice(0, 4) ? ' ' + data.slice(0, 4) : '') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>' +
+    '<button class="btn" type="button" data-ngs="' + k + '|7" aria-label="Settimana dopo">&rarr;</button></div>' +
+    '<div class="settimana">' + ng.map((x, i) => { const g = piuGiorni(lun, i); return '<button type="button" class="giornoB" data-ngg="' + k + '|' + g + '" aria-pressed="' + (g === data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + x + '</small><b>' + +g.slice(8) + '</b><small class="gCop" data-gc="' + k + '|' + g + '"></small></button>'; }).join("") + '</div>' +
+    (data !== oggi() ? '<div class="tornaOggi"><button class="btn piccoloB" type="button" data-ngg="' + k + '|' + oggi() + '">Torna a oggi</button></div>' : '');
+}
+function contaGiorni(k, f){ document.querySelectorAll('[data-gc^="' + k + '|"]').forEach(el => { el.textContent = f(el.dataset.gc.split("|")[1]) || ""; }); }
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-ngs]"); if (s) { const [k, n] = s.dataset.ngs.split("|"); if (NAVG[k]) NAVG[k].vaiA(piuGiorni(NAVG[k].data, +n)); return; }
+  const g = e.target.closest("[data-ngg]"); if (g) { const [k, d] = g.dataset.ngg.split("|"); if (NAVG[k]) NAVG[k].vaiA(d); return; }
+  const c = e.target.closest("[data-ngcal]"); if (c) { const k = c.dataset.ngcal; if (NAVG[k]) calendario(NAVG[k].data).then(d => { if (d) NAVG[k].vaiA(d); }); }
+});
+// Calendario classico in una finestra: si sceglie un giorno anche fra mesi.
+function calendario(sel){
+  return new Promise(ok => {
+    let mese = sel.slice(0, 7);
+    const f = foglio("Scegli il giorno", '<div id="calBox"></div>'), v = f.closest(".velo");
+    const disegna = () => {
+      const a = +mese.slice(0, 4), m = +mese.slice(5, 7), ini = mese + "-01", ult = isoDi(new Date(a, m, 0)), celle = [];
+      for (let g = lunediDi(ini); g <= ult || celle.length % 7; g = piuGiorni(g, 1)) celle.push(g);
+      f.querySelector("#calBox").innerHTML = '<div class="navG" style="margin-top:0"><button class="btn" type="button" data-calm="-1" aria-label="Mese prima">&larr;</button><b class="calTit">' + MESI[m - 1] + ' ' + a + '</b><button class="btn" type="button" data-calm="1" aria-label="Mese dopo">&rarr;</button></div>' +
+        '<div class="calGrid">' + ["L","M","M","G","V","S","D"].map(x => '<span class="calInt">' + x + '</span>').join("") + celle.map(g => '<button type="button" class="calG' + (g.slice(0, 7) !== mese ? ' fuori' : '') + (g === oggi() ? ' oggi' : '') + '" data-calg="' + g + '" aria-pressed="' + (g === sel) + '">' + +g.slice(8) + '</button>').join("") + '</div>' +
+        '<div class="riga"><button class="btn" type="button" data-calg="' + oggi() + '">Oggi</button></div>';
+    };
+    f.addEventListener("click", e => {
+      const m = e.target.closest("[data-calm]"); if (m) { const d = new Date(+mese.slice(0, 4), +mese.slice(5, 7) - 1 + +m.dataset.calm, 1); mese = isoDi(d).slice(0, 7); disegna(); return; }
+      const g = e.target.closest("[data-calg]"); if (g) { v.remove(); ok(g.dataset.calg); }
+    });
+    disegna();
+  });
+}
+
 /* =================== RISTORANTE =================== */
 let RI = {data:oggi(), righe:[], extra:[]};
 const servizio = id => (IMP.risto_servizi || []).find(s => s.id === id) || {};
@@ -1706,14 +1853,12 @@ function apriRisto(){
   const lun = piuGiorni(RI.data, -((daIso(RI.data).getDay() + 6) % 7)), giorni = [];
   for (let i = 0; i < 7; i++) giorni.push(piuGiorni(lun, i));
   const ng = ["L","M","M","G","V","S","D"];
-  c.innerHTML = '<div class="riga" style="margin-top:0;align-items:center"><button class="btn" type="button" data-rgiorno="-7" aria-label="Settimana prima">&larr;</button><b style="flex:1;text-align:center">' + esc(itLungo(RI.data)) + '</b><button class="btn" type="button" data-rgiorno="7" aria-label="Settimana dopo">&rarr;</button></div>' +
-    '<div class="settimana">' + giorni.map((g, i) => '<button type="button" class="giornoB" data-rdata="' + g + '" aria-pressed="' + (g === RI.data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + ng[i] + '</small><b>' + +g.slice(8) + '</b><small class="gCop" data-gcop="' + g + '"></small></button>').join("") + '</div>' +
-    '<div class="riga barraAz">' + (puo("risto","prenota") ? '<button class="ins btn pieno" type="button" data-rnuova="">+ Nuova prenotazione</button><button class="ins btn" type="button" id="riAdd">+ Addebito pasto</button><button class="ins btn" type="button" id="riExtra">+ Addebito extra</button>' : '') + (RI.data !== oggi() ? '<button class="btn" type="button" data-rdata="' + oggi() + '">Oggi</button>' : '') + '</div>' +
+  c.innerHTML = testaGiorni("ri", RI.data, d => { RI.data = d; apriRisto(); }) +
     '<div id="riElenco"><div class="vuoto">Carico...</div></div>';
   Promise.all([dati("risto", {dal:giorni[0], al:giorni[6]}), dati("risto_extra", {dal:RI.data, al:RI.data})]).then(([x, xe]) => {
     const tutte = ((x && x.righe) || []).filter(r => r.stato !== "Annullato");
     RI.extra = ((xe && xe.righe) || []).filter(r => r.stato !== "Annullato");
-    giorni.forEach(g => { const n = tutte.filter(r => r.data === g).reduce((t, p) => t + persR(p), 0), el = document.querySelector('[data-gcop="' + g + '"]'); if (el) el.textContent = n ? n + " cop." : ""; });
+    contaGiorni("ri", g => { const n = tutte.filter(r => r.data === g).reduce((t, p) => t + persR(p), 0); return n ? n + " cop." : ""; });
     RI.righe = tutte.filter(r => r.data === RI.data);
     disegnaRisto();
     if ($("riAdd")) $("riAdd").addEventListener("click", nuovoAddebitoRisto);
@@ -1887,14 +2032,13 @@ function apriConsegne(){
   const giorni = []; const lun = piuGiorni(CO.data, -((daIso(CO.data).getDay() + 6) % 7));
   for (let i = 0; i < 7; i++) giorni.push(piuGiorni(lun, i));
   const ng = ["L","M","M","G","V","S","D"];
-  c.innerHTML = '<div class="riga" style="margin-top:0;align-items:center"><button class="btn" type="button" data-cog="-7" aria-label="Settimana prima">&larr;</button><b style="flex:1;text-align:center">' + esc(itLungo(CO.data)) + '</b><button class="btn" type="button" data-cog="7" aria-label="Settimana dopo">&rarr;</button></div>' +
-    '<div class="settimana">' + giorni.map((g, i) => '<button type="button" class="giornoB" data-codata="' + g + '" aria-pressed="' + (g === CO.data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + ng[i] + '</small><b>' + +g.slice(8) + '</b></button>').join("") + '</div>' +
-    '<div class="riga barraAz">' + (puo("consegne","scrivi") ? '<button class="ins btn pieno" type="button" id="coNuova">+ Nuova consegna</button>' : '') + (CO.data !== oggi() ? '<button class="btn" type="button" data-codata="' + oggi() + '">Oggi</button>' : '') + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
+  c.innerHTML = testaGiorni("co", CO.data, d => { CO.data = d; apriConsegne(); }) +
+    '<div class="riga barraAz">' + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
     '<div id="coLista"><div class="vuoto">Carico...</div></div>';
   if ($("coNuova")) $("coNuova").addEventListener("click", () => formConsegna({data:CO.data, tipo:"fare", prio:"Media"}));
   if ($("coTutte")) $("coTutte").addEventListener("change", e => { CO.tutte = e.target.checked; disegnaConsegne(); });
   const dal = CO.data === oggi() ? piuGiorni(oggi(), -60) : CO.data;
-  dati("consegne", {}).then(x => { CO.righe = (x && x.righe) || []; disegnaConsegne(); if (ID_URL && !idAperto) { const r = CO.righe.find(y => y.id === ID_URL); if (r) { idAperto = true; apriConsegna(r); } } });
+  dati("consegne", {}).then(x => { CO.righe = (x && x.righe) || []; disegnaConsegne(); contaGiorni("co", g => { const n = CO.righe.filter(r => r.data === g && r.stato !== "Chiusa").length; return n ? n + "" : ""; }); if (ID_URL && !idAperto) { const r = CO.righe.find(y => y.id === ID_URL); if (r) { idAperto = true; apriConsegna(r); } } });
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-codata]"); if (g) { CO.data = g.dataset.codata; apriConsegne(); return; }
@@ -1999,9 +2143,8 @@ const NOMI_CL = {interno:"Interno", esterno:"Esterno", plus:"Plus"};
 const m2o = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60), o2m = o => { const p = String(o).split(":"); return +p[0] * 60 + +p[1]; };
 const trattM = id => (IMP.massa_tratt || []).find(t => t.id === id) || {};
 function apriMassa(){
-  document.querySelector('[data-mst="nuova"]').classList.toggle("nascosto", !puo("massa","prenota"));
   document.querySelector('[data-mst="disp"]').classList.toggle("nascosto", !puo("massa","agenda"));
-  if ((MS.tab === "nuova" && !puo("massa","prenota")) || (MS.tab === "disp" && !puo("massa","agenda"))) MS.tab = "agenda";
+  if (MS.tab === "nuova" || (MS.tab === "disp" && !puo("massa","agenda"))) MS.tab = "agenda";
   document.querySelectorAll("[data-mst]").forEach(x => x.setAttribute("aria-selected", x.dataset.mst === MS.tab));
   disegnaMassa();
 }
@@ -2051,18 +2194,23 @@ function settimanaListaM(giorni){
 function disegnaMassa(){
   const c = $("msCorpo");
   if (MS.tab === "disp") { disegnaDispM(); return; }
-  c.innerHTML = navGiornoM() + '<div id="xMaDentro" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
-  $("xMaData").addEventListener("change", () => { MS.data = $("xMaData").value || oggi(); disegnaMassa(); });
-  const vista = MS.tab === "agenda" ? (MS.vista || "giorno") : "giorno";
-  if (vista === "mese") { disegnaMeseM(); return; }
+  // Come il ristorante: intestazione del giorno con la settimana, i numeri del giorno, poi l'agenda.
+  c.innerHTML = testaGiorni("ms", MS.data, d => { MS.data = d; disegnaMassa(); }) + '<div id="msNum"></div><div id="xMaDentro" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
+  const vista = "giorno";
   // Giorno: sul computer tre giorni affiancati, sul telefono uno. Settimana: da lunedì a domenica.
   const sett = vista === "settimana", nG = sett ? 7 : (MS.tab !== "nuova" && window.innerWidth >= 1100) ? 3 : 1, giorni = [], g0 = sett ? lunediDi(MS.data) : MS.data;
   for (let k = 0; k < nG; k++) giorni.push(piuGiorni(g0, k));
-  Promise.all([dati("massa_disp", {dal:giorni[0], al:giorni[nG - 1]}), dati("massa", {dal:giorni[0], al:giorni[nG - 1]})]).then(([d, p]) => {
+  const lunM = lunediDi(MS.data), dalF = giorni[0] < lunM ? giorni[0] : lunM, alF = giorni[nG - 1] > piuGiorni(lunM, 6) ? giorni[nG - 1] : piuGiorni(lunM, 6);
+  Promise.all([dati("massa_disp", {dal:dalF, al:alF}), dati("massa", {dal:dalF, al:alF})]).then(([d, p]) => {
     const tutteD = ((d && d.righe) || []).sort((a, b) => a.dalle.localeCompare(b.dalle));
     const tutteP = ((p && p.righe) || []).filter(r => r.stato !== "Annullato").sort((a, b) => a.ora.localeCompare(b.ora));
     MS.giorni = {}; giorni.forEach(g => { MS.giorni[g] = {disp:tutteD.filter(w => w.data === g), pren:tutteP.filter(r => r.data === g)}; });
     MS.disp = MS.giorni[MS.data].disp; MS.pren = MS.giorni[MS.data].pren; MS.tutte = tutteP;
+    contaGiorni("ms", g => { const n = tutteP.filter(r => r.data === g).length; return n ? n + (n === 1 ? " mass." : " mass.") : (tutteD.some(w => w.data === g) ? "libera" : ""); });
+    const P = MS.pren, dp = P.filter(r => r.pagamento === "Da pagare"), tile = (n, et, cl) => '<div class="grande" style="background:' + (cl ? colM(cl) + '22' : '#f4f2ec') + (cl ? ';box-shadow:inset 4px 0 0 ' + colM(cl) : '') + '"><b>' + n + '</b><span>' + et + '</span></div>';
+    $("msNum").innerHTML = '<div class="grandi riNum">' + tile(P.length, P.length === 1 ? "massaggio" : "massaggi") + tile(P.filter(r => r.cliente === "interno").length, "interni", "interno") + tile(P.filter(r => r.cliente === "esterno").length, "esterni", "esterno") +
+      (IMP.massa_plus_on || P.some(r => r.cliente === "plus") ? tile(P.filter(r => r.cliente === "plus").length, "plus", "plus") : '') +
+      '<div class="grande" style="background:' + (dp.length ? '#fbf1d9' : '#f4f2ec') + '"><b>' + dp.length + '</b><span>da pagare' + (dp.length ? ' · ' + euro(dp.reduce((t, r) => t + (+r.importo || 0), 0)) : '') + '</span></div></div>';
     if (sett && window.innerWidth < 900) { $("xMaDentro").innerHTML = settimanaListaM(giorni); return; }
     if (MS.tab === "nuova") { $("xMaDentro").innerHTML = '<div class="card" id="xMaForm"></div>'; formMassa($("xMaForm"), {data:MS.data, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { MS.tab = "agenda"; apriMassa(); }); return; }
     const conDisp = giorni.filter(g => MS.giorni[g].disp.length);
@@ -2104,7 +2252,7 @@ document.addEventListener("click", e => {
     else MS.data = piuGiorni(MS.data, v === "settimana" ? 7 * p : p);
     disegnaMassa(); return; }
   const l = e.target.closest("[data-mlibero]"); if (l && puo("massa","prenota") && l.dataset.mdata && MS.giorni && MS.giorni[l.dataset.mdata]) { MS.data = l.dataset.mdata; MS.disp = MS.giorni[MS.data].disp; MS.pren = MS.giorni[MS.data].pren; }
-  if (l && puo("massa","prenota")) { const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), {data:MS.data, ora:l.dataset.mlibero, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); disegnaMassa(); }); return; }
+  if (l && puo("massa","prenota")) { nuovoMassaggio(MS.data, l.dataset.mlibero); return; }
   const m = e.target.closest("[data-massa]"); if (m) { const p = (MS.tutte || MS.pren).find(x => x.id === m.dataset.massa); if (p && MS.giorni && MS.giorni[p.data]) { MS.data = p.data; MS.disp = MS.giorni[p.data].disp; MS.pren = MS.giorni[p.data].pren; } if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), p, () => { chiudiFogli(); disegnaMassa(); }); } }
 });
 // Scelta di un trattamento come scheda con foto e descrizione.
@@ -2131,7 +2279,7 @@ function formMassa(box, r, fatto){
     '<div class="passo" id="xMPagBox"><b>5. Pagamento</b>' + pagaBox("m", IMP.massa_avviso_testo, r) + '</div>' +
     '<div class="totale"><span>Totale</span><b id="xMTot"></b></div>' +
     (!nuovo ? '<div class="passo"><b>Promemoria per l\'ospite</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xMInvia">Manda per mail</button>' +
-      (r.cel ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoMassa(r)) + '">WhatsApp</a>' : '') + '</div></div>' : '') +
+      (r.cel ? '<a class="btn" target="_blank" rel="noopener" data-segna="massa|' + esc(r.id) + '" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoMassa(r)) + '">WhatsApp</a>' : '') + '</div></div>' : '') +
     (r.id && r.da ? '<p class="piccolo">Inserita da ' + avatar(r.da) + esc(r.da) + (r.creato ? ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) : '') + '</p>' : '') +
     '<div class="err" id="xMErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xMSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' +
       (!nuovo && r.stato === "Prenotato" ? '<button class="btn" type="button" data-maz="fatto">Fatto</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-maz="annulla">Annulla</button>' : '') + '</div>');
@@ -2178,16 +2326,27 @@ function formMassa(box, r, fatto){
   });
   box.querySelectorAll("[data-maz]").forEach(b => b.addEventListener("click", () => salva("massa", {id:r.id, azione:b.dataset.maz}).then(y => { if (y && y.ok) fatto(); else q("#xMErr").textContent = (y && y.errore) || "Non salvato."; })));
 }
-// Disponibilità: la massaggiatrice mette le fasce orarie, anche ripetute ogni settimana.
-function disegnaDispM(){
-  const c = $("msCorpo");
-  c.innerHTML = '<div class="card"><b>Aggiungi disponibilità</b><div class="duecol"><div>' + campo("xDGiorno", "Giorno", "date", MS.data) + '</div><div><label class="campo" for="xDRip">Ripeti ogni settimana</label><select id="xDRip">' + [0,1,2,3,4,6,8,12,16,20].map(n => '<option value="' + n + '">' + (n ? "per altre " + n + " settimane" : "solo quel giorno") + '</option>').join("") + '</select></div></div><div class="duecol"><div>' + campo("xDDalle", "Dalle", "time", "15:00") + '</div><div>' + campo("xDAlle", "Alle", "time", "19:00") + '</div></div><div class="err" id="xDErr"></div><div class="riga"><button class="btn pieno" type="button" id="xDAgg">Aggiungi</button></div></div><h2 style="margin-top:16px">Le prossime disponibilità</h2><div id="xDElenco"><div class="vuoto">Carico...</div></div>';
+// Disponibilità: la massaggiatrice mette le fasce orarie (dal +), qui c'è l'elenco delle prossime.
+function formDispM(){
+  const f = foglio("Disponibilità della massaggiatrice", '<div class="duecol"><div>' + campo("xDGiorno", "Giorno", "date", MS.data) + '</div><div><label class="campo" for="xDRip">Ripeti ogni settimana</label><select id="xDRip">' + [0,1,2,3,4,6,8,12,16,20].map(n => '<option value="' + n + '">' + (n ? "per altre " + n + " settimane" : "solo quel giorno") + '</option>').join("") + '</select></div></div><div class="duecol"><div>' + campo("xDDalle", "Dalle", "time", "15:00") + '</div><div>' + campo("xDAlle", "Alle", "time", "19:00") + '</div></div><div class="err" id="xDErr"></div><button class="btn pieno" type="button" id="xDAgg" style="width:100%">Aggiungi</button>');
   $("xDAgg").addEventListener("click", () => {
     const x = {data:$("xDGiorno").value, dalle:$("xDDalle").value, alle:$("xDAlle").value, ripeti:+$("xDRip").value};
     if (!x.data || !x.dalle || !x.alle || x.alle <= x.dalle) { $("xDErr").textContent = "Controlla giorno e orari."; return; }
     $("xDAgg").disabled = true;
-    salva("massa_disp", x).then(y => { $("xDAgg").disabled = false; if (!y || !y.ok) { $("xDErr").textContent = (y && y.errore) || "Non salvata."; return; } disegnaDispM(); });
+    salva("massa_disp", x).then(y => { if (!y || !y.ok) { $("xDAgg").disabled = false; $("xDErr").textContent = (y && y.errore) || "Non salvata."; return; } chiudiFogli(); disegnaMassa(); });
   });
+}
+// Nuovo massaggio in una finestra (dal + o da uno spazio libero dell'agenda).
+function nuovoMassaggio(data, ora){
+  caricaGiornoM(data).then(() => {
+    MS.data = data;
+    const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>');
+    formMassa(f.querySelector("#xMaMod"), {data, ora, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); if (VISTA === "massa") disegnaMassa(); });
+  });
+}
+function disegnaDispM(){
+  const c = $("msCorpo");
+  c.innerHTML = '<h2 style="margin-top:0">Le prossime disponibilità</h2><div id="xDElenco"><div class="vuoto">Carico...</div></div>';
   Promise.all([dati("massa_disp", {dal:oggi(), al:piuGiorni(oggi(), 180)}), dati("massa", {dal:oggi(), al:piuGiorni(oggi(), 180)})]).then(([d, p]) => {
     const w = ((d && d.righe) || []).sort((a, b) => (a.data + a.dalle).localeCompare(b.data + b.dalle)), pr = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
     $("xDElenco").innerHTML = w.length ? '<div class="lista l2">' + w.map(x => { const n = pr.filter(m => m.data === x.data && m.ora < x.alle && m.fine > x.dalle).length;
@@ -2272,13 +2431,14 @@ function formBarca(u, r){
     '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label>' + pagaBox("b", IMP.barca_avviso_testo, r) + '</div>' +
     '<div class="totale"><span>Totale</span><b id="xBTot"></b></div><p class="piccolo" id="xBPosti"></p>' +
     (nuovo ? '<label class="sw" style="margin-top:8px"><input type="checkbox" id="xBSubito" checked> Manda subito le istruzioni per mail (se c\'è la mail)</label>' : '') +
-    (!nuovo ? '<div class="passo"><b>Istruzioni per il molo</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xBInvia">Manda per mail</button>' +
-      (r.cel ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoBarca(r, u)) + '">WhatsApp</a>' : '') +
-      '<a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(IMP.barca_mappa || "https://www.hotelmeridiana.net") + '&text=' + encodeURIComponent(testoBarca(r, u)) + '">Telegram</a></div></div>' : '') +
+    (!nuovo ? '<div class="passo"><b>Istruzioni per il molo</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xBInvia">Manda per mail</button><button class="btn" type="button" id="xBStampa">Stampa</button>' +
+      (r.cel ? '<a class="btn" target="_blank" rel="noopener" data-segna="barca|' + esc(r.id) + '" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoBarca(r, u)) + '">WhatsApp</a>' : '') +
+      '<a class="btn" target="_blank" rel="noopener" data-segna="barca|' + esc(r.id) + '" href="https://t.me/share/url?url=' + encodeURIComponent(IMP.barca_mappa || "https://www.hotelmeridiana.net") + '&text=' + encodeURIComponent(testoBarca(r, u)) + '">Telegram</a></div></div>' : '') +
     (r.id && r.da ? '<p class="piccolo">Inserita da ' + avatar(r.da) + esc(r.da) + (r.creato ? ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) : '') + '</p>' : '') +
     '<div class="err" id="xBErr"></div>' +
     (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
   const q = s => f.querySelector(s);
+  if (q("#xBStampa")) q("#xBStampa").addEventListener("click", () => stampaPrenBarca(r, u));
   const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim() === "+39" ? "" : q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), lingua:valChip(f, "blin"), privata:valChip(f, "bpriv") === "si", adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
   const agg = () => { const x = leggi(), tot = x.privata ? +IMP.barca_prezzo_privata || 0 : x.adulti * (+IMP.barca_prezzo_adulti || 0) + x.ragazzi * (+IMP.barca_prezzo_ragazzi || 0) + x.infant * (+IMP.barca_prezzo_infant || 0), serve = postiPren(x);
     q("#xBTot").textContent = tot ? euro(tot) : "Gratis"; q("#xBPagBox").classList.toggle("nascosto", !tot);
@@ -2661,7 +2821,7 @@ function disegnaG(){
     (g.id === "admin" ? '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese. Questo gruppo non si toglie.</p>'
       : '<div id="gPerm">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="grp"><b>' + esc(s.t) + '</b>' + s.f.map(f => '<label><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + ((g.p[s.k] || []).includes(f[0]) ? ' checked' : '') + '> ' + esc(f[1]) + '</label>').join("") + '</div>').join("") + '</div>') +
     '<label class="campo" style="margin-top:16px">Come arrivano gli avvisi</label><p class="piccolo" style="margin-top:0">"Solo il numero": la sezione mostra il numero rosso sul riquadro, ma i suoi messaggi non finiscono nella campanella e non arrivano notifiche sul telefono. I messaggi rivolti alla persona si regolano in "Promemoria e notifiche".</p>' +
-    '<label class="campo" style="margin-top:16px">Cosa va nell\'anteprima della home</label><p class="piccolo" style="margin-top:0">Nessuna spuntata: tutte quelle che il gruppo vede.</p><div class="sw" id="gAnt" style="flex-wrap:wrap;gap:12px">' + SEZ.filter(s => !["imp","crm","staff","anim"].includes(s.k)).map(s => '<label class="sw"><input type="checkbox" value="' + s.k + '"' + ((g.a || []).includes(s.k) ? ' checked' : '') + '> ' + esc(s.t) + '</label>').join("") + '</div>' +
+    '<label class="campo" style="margin-top:16px">Cosa va in evidenza nella home</label><p class="piccolo" style="margin-top:0">Nessuna spuntata: tutte quelle che il gruppo vede.</p><div class="sw" id="gAnt" style="flex-wrap:wrap;gap:12px">' + SEZ.filter(s => !["imp","crm","staff","anim"].includes(s.k)).map(s => '<label class="sw"><input type="checkbox" value="' + s.k + '"' + ((g.a || []).includes(s.k) ? ' checked' : '') + '> ' + esc(s.t) + '</label>').join("") + '</div>' +
     '<label class="campo" style="margin-top:16px">Ordine delle sezioni in home</label><p class="piccolo" style="margin-top:0">Con le frecce sposti una sezione più in alto o più in basso nella home di chi è in questo gruppo.</p>' +
     '<div id="gOrd">' + ordineG(g).map(k => { const s = SEZ.find(x => x.k === k); return '<div class="reg" data-ord="' + k + '" style="display:flex;align-items:center;gap:10px"><b style="flex:1">' + esc(s.t) + '</b><button class="btn" type="button" data-su="1" aria-label="Più su">&uarr;</button><button class="btn" type="button" data-giu="1" aria-label="Più giù">&darr;</button></div>'; }).join("") + '</div>' +
     '<div id="gAvv">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="reg" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + esc(s.t) + '</b><select data-avv="' + s.k + '" style="max-width:230px"><option value="">Campanella e notifica</option><option value="numero"' + ((g.n || {})[s.k] === "numero" ? ' selected' : '') + '>Solo il numero</option></select></div>').join("") + '</div>' +
