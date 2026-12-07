@@ -165,6 +165,12 @@ input[type=color]{padding:4px;width:80px}
 .tabellaT th:first-child,.tabellaT td:first-child{text-align:left;position:sticky;left:0;background:#fbf8f3}
 .foto-grande{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#e9dcc9;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:var(--salvia2);overflow:hidden}
 .foto-grande img{width:100%;height:100%;object-fit:cover}
+.voceM{border:1.5px solid var(--bordo);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.voceM .fotoM{display:flex;align-items:center;gap:10px;margin-top:8px}
+.voceM .fotoM img,.trattC img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.chip.trattC{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--bordo);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.chip.trattC[aria-pressed=true]{color:inherit;border-color:var(--salvia2);background:#eef3ea}
+.trattC b{display:block}.trattC small{display:block;color:var(--tenue)}
 .ed-riga{display:grid;gap:8px;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;align-items:center;margin-bottom:8px}
 .ed-riga button{min-height:44px}
 @media print{.testa,.tabs2,.noprint,#vMenu,.velo{display:none!important}body{background:#fff;padding:0}.tabellaT{box-shadow:none;overflow:visible}.tabellaT table{font-size:10px}}
@@ -409,9 +415,12 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="riga"><button class="btn pieno" type="button" data-salva="addebiti">Salva</button><span class="piccolo" data-esito="addebiti"></span></div>
   </div>
   <div id="tMassa" class="card nascosto">
-    <div class="reg"><span class="lab">Massaggi a pagamento</span><span class="piccolo">Nome, durata in minuti e prezzo.</span><div id="iMassaTratt"></div><div><button class="btn" type="button" id="iMassaTrattNuovo">+ Aggiungi massaggio</button></div></div>
-    <div class="reg"><span class="lab">Formula Plus</span><div class="sw" style="flex-wrap:wrap"><span>Massaggio gratuito di</span><input type="number" min="5" max="120" step="5" id="iMassaPlusMin" style="width:90px"><span>minuti</span></div>
-      <div class="sw" style="flex-wrap:wrap;margin-top:8px"><span>Upgrade a</span><select id="iMassaUpgTratt" style="max-width:230px"></select><span>al prezzo di</span><input type="number" min="0" step="0.5" id="iMassaUpg" style="width:100px"><span>€</span></div></div>
+    <div class="reg"><span class="lab">Massaggio Plus</span><label class="sw"><input type="checkbox" id="iPlusOn"> Attivo (gratuito per chi ha la formula Plus)</label>
+      <div class="sw" style="flex-wrap:wrap;margin-top:8px"><span>Nome</span><input type="text" id="iPlusNome" style="max-width:240px"><span>Durata</span><input type="number" min="5" max="120" step="5" id="iMassaPlusMin" style="width:90px"><span>minuti</span></div></div>
+    <div class="reg"><span class="lab">Trattamenti</span><span class="piccolo">Nome, durata, prezzo, descrizione e foto: chi prenota li vede così.</span><div id="iMassaTratt"></div><div><button class="btn" type="button" data-nuovavoce="iMassaTratt">+ Aggiungi trattamento</button></div></div>
+    <div class="reg"><span class="lab">Upgrade del Plus</span><span class="piccolo">Durata totale del massaggio con l'upgrade e prezzo dell'upgrade.</span><div id="iMassaUpgr"></div><div><button class="btn" type="button" data-nuovavoce="iMassaUpgr">+ Aggiungi upgrade</button></div></div>
+    <div class="reg"><span class="lab">Modalità di pagamento</span><span class="piccolo">Separate da virgola. Si paga alla massaggiatrice, che fattura lei.</span><input type="text" id="iMassaPag"></div>
+    <div class="reg"><span class="lab">Avviso per chi prenota</span><textarea id="iMassaAvviso"></textarea></div>
     <div class="reg"><span class="lab">Colori in agenda</span><div class="sw" style="flex-wrap:wrap;gap:14px"><label class="sw"><input type="color" id="iColMEst"> Esterni</label><label class="sw"><input type="color" id="iColMInt"> Interni</label><label class="sw"><input type="color" id="iColMPlus"> Plus</label></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="massa">Salva</button><span class="piccolo" data-esito="massa"></span></div>
   </div>
@@ -419,6 +428,13 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="reg"><span class="lab">Posti sulla barca (proposti per ogni uscita nuova)</span><div class="val" style="max-width:140px"><input type="number" min="1" max="200" id="iBarcaPosti"></div></div>
     <div class="reg"><span class="lab">Prezzi a persona (€)</span><div class="sw" style="flex-wrap:wrap;gap:10px"><span>Adulti (14+)</span><input type="number" min="0" step="0.5" id="iBarcaPA" style="width:90px"><span>Bambini e ragazzi (2-13)</span><input type="number" min="0" step="0.5" id="iBarcaPR" style="width:90px"><span>Infant (0-1)</span><input type="number" min="0" step="0.5" id="iBarcaPI" style="width:90px"></div></div>
     <div class="reg"><label class="sw"><input type="checkbox" id="iBarcaInfPosto"> Anche gli infant occupano un posto</label></div>
+    <div class="reg"><span class="lab">Modalità di pagamento</span><span class="piccolo">Separate da virgola. Si paga al barcaiolo, che fattura lui.</span><input type="text" id="iBarcaPag"></div>
+    <div class="reg"><span class="lab">Avviso per chi prenota</span><textarea id="iBarcaAvviso"></textarea></div>
+    <div class="reg"><span class="lab">Istruzioni per raggiungere il molo</span><span class="piccolo">Si mandano all'ospite per mail, oppure si copiano in WhatsApp o Telegram. Si possono usare {nome} {uscita} {giorno} {ora} {persone} {note} {mappa}; {note} sono le note dell'uscita (ritrovo, cosa portare).</span>
+      <label class="campo" for="iBarcaMappa">Link della posizione del molo (Google Maps)</label><input type="url" id="iBarcaMappa" placeholder="https://maps.app.goo.gl/...">
+      <label class="campo" for="iBarcaRisp">Le risposte degli ospiti vanno a (mail, facoltativa)</label><input type="email" id="iBarcaRisp">
+      <label class="campo" for="iBarcaOgg">Oggetto della mail</label><input type="text" id="iBarcaOgg">
+      <label class="campo" for="iBarcaTesto">Testo</label><textarea id="iBarcaTesto" style="min-height:220px"></textarea></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="barca">Salva</button><span class="piccolo" data-esito="barca"></span></div>
   </div>
   <div id="tManut" class="card nascosto">
@@ -1193,7 +1209,7 @@ function disegnaMassa(){
       dentro.forEach(p => {
         if (o2m(p.ora) > t) h += '<button class="ma-libero" type="button" data-mlibero="' + m2o(t) + '">Libero ' + m2o(t) + '-' + esc(p.ora) + '</button>';
         h += '<button class="voce" type="button" data-massa="' + esc(p.id) + '" style="border-left-color:' + colM(p.cliente) + '"><div class="su"><h3>' + esc(p.ora) + '-' + esc(p.fine) + ' · ' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + esc(p.min) + "'" + '</span></div><div class="sub">' + esc([p.camera ? "Camera " + p.camera : "", p.cel, p.nota].filter(String).join(" · ")) + '</div>' +
-          '<span class="etic" style="background:' + colM(p.cliente) + ';color:#fff">' + NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade === "si" ? ' + upgrade' : '') + '</span><span class="etic ' + ({Fatto:"e-ok", Prenotato:"e-avv"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + '</span>' : '') + '</button>';
+          '<span class="etic" style="background:' + colM(p.cliente) + ';color:#fff">' + NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? ' + upgrade' : '') + '</span><span class="etic ' + ({Fatto:"e-ok", Prenotato:"e-avv"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + '</button>';
         t = Math.max(t, o2m(p.fine));
       });
       if (t < o2m(w.alle)) h += '<button class="ma-libero" type="button" data-mlibero="' + m2o(t) + '">Libero ' + m2o(t) + '-' + esc(w.alle) + '</button>';
@@ -1205,45 +1221,54 @@ function disegnaMassa(){
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-mgiorno]"); if (g) { MS.data = piuGiorni(MS.data, +g.dataset.mgiorno); disegnaMassa(); return; }
   const l = e.target.closest("[data-mlibero]"); if (l && puo("massa","prenota")) { const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), {data:MS.data, ora:l.dataset.mlibero, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); disegnaMassa(); }); return; }
-  const m = e.target.closest("[data-massa]"); if (m) { const p = MS.pren.find(x => x.id === m.dataset.massa); if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), Object.assign({}, p, {upgrade:p.upgrade === "si"}), () => { chiudiFogli(); disegnaMassa(); }); } }
+  const m = e.target.closest("[data-massa]"); if (m) { const p = MS.pren.find(x => x.id === m.dataset.massa); if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), p, () => { chiudiFogli(); disegnaMassa(); }); } }
 });
+// Scelta di un trattamento come scheda con foto e descrizione.
+function schedeM(nome, voci, val, nessuna){
+  return '<div data-chips="' + nome + '">' + (nessuna ? '<button type="button" class="trattC chip" data-v="" aria-pressed="' + !val + '"><span><b>' + esc(nessuna) + '</b></span></button>' : '') +
+    voci.map(t => '<button type="button" class="trattC chip" data-v="' + esc(t.id) + '" aria-pressed="' + (t.id === val) + '">' + (t.foto ? '<span data-foto="' + esc(t.foto) + '"></span>' : '') + '<span><b>' + esc(t.nome) + '</b><small>' + esc(t.min) + ' minuti · ' + euro(t.prezzo) + '</small>' + (t.desc ? '<small style="white-space:pre-line">' + esc(t.desc) + '</small>' : '') + '</span></button>').join("") + '</div>';
+}
+const pagaBox = (chiave, avviso, r) => '<div class="banda" style="background:#fbf1d9;color:#8a5a00">' + esc(avviso || "") + '</div>' + chips(chiave + "pag", [["Da pagare","Da pagare"],["Pagato","Già pagato"]], r.pagamento === "Pagato" ? "Pagato" : "Da pagare") +
+  ((IMP[chiave === "m" ? "massa_pagamenti" : "barca_pagamenti"] || []).length ? '<label class="campo">Come paga</label>' + chips(chiave + "modo", (IMP[chiave === "m" ? "massa_pagamenti" : "barca_pagamenti"] || []).map(x => [x, x]), r.modo || "") : '');
 function formMassa(box, r, fatto){
   const ro = !puo("massa","prenota") && !puo("massa","agenda"), nuovo = !r.id;
-  const tratt = IMP.massa_tratt || [], up = trattM(IMP.massa_upgrade_tratt);
+  const tratt = IMP.massa_tratt || [], upgr = IMP.massa_upgr || [];
+  const clienti = [["interno","Interno"],["esterno","Esterno"]].concat(IMP.massa_plus_on || r.cliente === "plus" ? [["plus","Plus"]] : []);
   box.innerHTML =
-    '<div class="passo" style="border-top:0;padding-top:0"><b>1. Chi è</b>' + chips("cl", [["interno","Interno"],["esterno","Esterno"],["plus","Plus"]], r.cliente) + '</div>' +
+    '<div class="passo" style="border-top:0;padding-top:0"><b>1. Chi è</b>' + chips("cl", clienti, r.cliente) + '</div>' +
     '<div class="passo"><b>2. Quale massaggio</b><div id="xMTr"></div></div>' +
     '<div class="passo"><b>3. Giorno e ora</b>' + campo("xMData", "Giorno", "date", r.data) + '<div id="xMOre" style="margin-top:10px"></div></div>' +
     '<div class="passo"><b>4. Dati dell\'ospite</b><div class="duecol"><div>' + campo("xMNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xMCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xMCamBox">' + campo("xMCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xMCel", "Cellulare *", "tel", r.cel) + '</div></div><label class="campo" for="xMNota">Note</label><textarea id="xMNota">' + esc(r.nota || "") + '</textarea></div>' +
-    '<div class="passo" id="xMPagBox"><b>5. Pagamento</b><div id="xMPag"></div></div>' +
-    '<div class="totale"><span>Totale</span><b id="xMTot"></b></div>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') +
+    '<div class="passo" id="xMPagBox"><b>5. Pagamento</b>' + pagaBox("m", IMP.massa_avviso_testo, r) + '</div>' +
+    '<div class="totale"><span>Totale</span><b id="xMTot"></b></div>' +
     '<div class="err" id="xMErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xMSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' +
-      (!nuovo && r.stato === "Prenotato" ? '<button class="btn" type="button" data-maz="fatto">Fatto</button>' : '') + (!nuovo && r.pagamento === "Da pagare" ? '<button class="btn" type="button" data-maz="pagato">Pagato</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-maz="annulla">Annulla</button>' : '') + '</div>');
+      (!nuovo && r.stato === "Prenotato" ? '<button class="btn" type="button" data-maz="fatto">Fatto</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-maz="annulla">Annulla</button>' : '') + '</div>');
   const q = sel => box.querySelector(sel);
-  const durata = () => { const cl = valChip(box, "cl"); if (cl === "plus") return q("#xMUpg") && q("#xMUpg").checked ? (+up.min || 60) : (+IMP.massa_plus_min || 15); return +trattM(valChip(box, "tr")).min || 30; };
-  const prezzo = () => { const cl = valChip(box, "cl"); if (cl === "plus") return q("#xMUpg") && q("#xMUpg").checked ? +IMP.massa_upgrade || 0 : 0; return +trattM(valChip(box, "tr")).prezzo || 0; };
+  const scelta = () => { const cl = valChip(box, "cl"); return cl === "plus" ? upgr.find(u => u.id === valChip(box, "up")) : tratt.find(t => t.id === valChip(box, "tr")); };
+  const durata = () => { const cl = valChip(box, "cl"), t = scelta(); if (cl === "plus" && !t) return +IMP.massa_plus_min || 15; return t ? (+t.min || 30) : 30; };
+  const prezzo = () => { const t = scelta(); return t ? +t.prezzo || 0 : 0; };
   const disTr = () => {
     const cl = valChip(box, "cl");
-    q("#xMTr").innerHTML = cl === "plus" ? '<p style="margin:0">Massaggio Plus di ' + esc(IMP.massa_plus_min) + ' minuti, gratuito.</p>' + (up.id ? '<label class="sw" style="margin-top:8px"><input type="checkbox" id="xMUpg"' + (r.upgrade ? ' checked' : '') + '> Upgrade a ' + esc(up.nome) + ' (' + euro(IMP.massa_upgrade) + ')</label>' : '')
-      : chips("tr", tratt.map(t => [t.id, t.nome + " · " + t.min + "' · " + euro(t.prezzo)]), r.tratt || (tratt[0] || {}).id);
+    q("#xMTr").innerHTML = cl === "plus" ? '<p style="margin:0 0 8px">' + esc(IMP.massa_plus_nome || "Massaggio Plus") + ' di ' + esc(IMP.massa_plus_min) + ' minuti, gratuito.</p>' + (upgr.length ? '<label class="campo">Upgrade</label>' + schedeM("up", upgr, r.upgrade && r.upgrade !== "si" ? r.upgrade : "", "Nessun upgrade") : '')
+      : (tratt.length ? schedeM("tr", tratt, r.tratt || tratt[0].id) : '<p class="piccolo">Nessun trattamento: si aggiungono in Impostazioni, Massaggi.</p>');
+    caricaFoto(q("#xMTr"));
     q("#xMCamBox").querySelector("label").textContent = cl === "esterno" ? "Camera" : "Camera *";
   };
-  const disPag = () => { const cl = valChip(box, "cl"), att = valChip(box, "pag") || r.pagamento; const sc = [["Da pagare","Da pagare"],["Pagato","Pagato"]].concat(cl !== "esterno" ? [["In camera","Addebito in camera"]] : []); q("#xMPag").innerHTML = chips("pag", sc, sc.some(s => s[0] === att) ? att : "Da pagare"); };
   const disOre = () => {
     const d = q("#xMData").value, att = valChip(box, "ora") || r.ora;
-    const fai = () => { const lib = liberiM(durata(), r.id); if (r.id && d === r.data && att && !lib.includes(att) && lib.length >= 0 && att === r.ora && durata() === +r.min) lib.unshift(att);
+    const fai = () => { const lib = liberiM(durata(), r.id); if (r.id && d === r.data && att === r.ora && durata() === +r.min && !lib.includes(att)) lib.unshift(att);
       q("#xMOre").innerHTML = lib.length ? chips("ora", [...new Set(lib)].sort().map(o => [o, o]), lib.includes(att) ? att : "") + '<p class="piccolo">Durata ' + durata() + ' minuti.</p>' : '<p class="piccolo">Nessun orario libero per ' + durata() + ' minuti in questo giorno.</p>'; };
     if (d !== MS.data) { MS.data = d; caricaGiornoM(d).then(fai); } else fai();
   };
   const agg = () => { const p = prezzo(); q("#xMTot").textContent = p ? euro(p) : "Gratis"; q("#xMPagBox").classList.toggle("nascosto", !p); };
   box.addEventListener("change", e => {
-    if (e.target.closest('[data-chips="cl"]')) { disTr(); disPag(); disOre(); }
-    else if (e.target.closest('[data-chips="tr"]') || e.target.id === "xMUpg" || e.target.id === "xMData") disOre();
+    if (e.target.closest('[data-chips="cl"]')) { disTr(); disOre(); }
+    else if (e.target.closest('[data-chips="tr"]') || e.target.closest('[data-chips="up"]') || e.target.id === "xMData") disOre();
     agg();
   });
-  disTr(); disPag(); disOre(); agg();
+  disTr(); disOre(); agg();
   if (ro) box.querySelectorAll("input,textarea,button.chip").forEach(x => x.disabled = true);
-  const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:!!(q("#xMUpg") && q("#xMUpg").checked), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim(), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "pag") || "Da pagare"});
+  const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:valChip(box, "up"), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim(), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "mpag"), modo:valChip(box, "mmodo")});
   if (q("#xMSalva")) q("#xMSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.ora) { q("#xMErr").textContent = "Scegli l'orario."; return; }
@@ -1312,7 +1337,7 @@ function apriUscita(id){
     '<p style="margin:6px 0">' + tot("adulti") + ' adulti, ' + tot("ragazzi") + ' bambini e ragazzi, ' + tot("infant") + ' infant</p>' +
     '<div class="lista l2">' + (pr.length ? pr.map(p => '<button class="voce" type="button" data-bmod="' + esc(p.id) + '" style="border-left-color:' + (p.cliente === "esterno" ? colM("esterno") : colM("interno")) + '"><div class="su"><h3>' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + persone(p) + ' pers.</span></div>' +
       (dati_ ? '<div class="sub">' + esc([p.camera ? "Camera " + p.camera : "esterno", p.cel].filter(String).join(" · ")) + '</div>' : '') + '<div class="sub">' + (+p.adulti) + ' ad. · ' + (+p.ragazzi) + ' bamb./rag. · ' + (+p.infant) + ' inf.' + (p.nota ? ' · ' + esc(p.nota) : '') + '</div>' +
-      (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + '</span>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
+      (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + (p.istruzioni ? '<span class="etic e-ok">istruzioni mandate</span>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
     (puo("barca","uscite") && pr.length ? '<p class="piccolo">Per chiamare un ospite tocca il suo numero qui sotto.</p><div class="riga">' + pr.filter(p => p.cel).map(p => '<a class="btn" href="tel:' + esc(String(p.cel).replace(/[^\d+]/g, "")) + '">' + esc(p.cognome) + ' ' + esc(p.cel) + '</a>').join("") + '</div>' : '') +
     '<div class="riga" style="margin-top:14px">' + (u.stato !== "Annullata" && puo("barca","prenota") && occ < +u.posti ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + (puo("barca","uscite") ? '<button class="btn" type="button" id="xUsMod">Modifica uscita</button>' : '') + '</div>');
   if (f.querySelector("#xUsMod")) f.querySelector("#xUsMod").addEventListener("click", () => { chiudiFogli(); formUscita(u); });
@@ -1324,28 +1349,46 @@ function formUscita(u){
   q("#xUSalvaE").addEventListener("click", () => manda(u.stato === "Annullata" ? "Annullata" : "Aperta"));
   if (q("#xUAnnE")) q("#xUAnnE").addEventListener("click", () => manda("Annullata"));
 }
+// Testo delle istruzioni per il molo (lo stesso del motore), per WhatsApp e Telegram.
+function testoBarca(p, u){
+  const np = persone(p), val = {nome:p.nome + " " + p.cognome, uscita:u.nome, giorno:it(u.data) + "/" + u.data.slice(0, 4), ora:u.ora || "", persone:np + (np === 1 ? " persona" : " persone"), note:u.nota || "", mappa:IMP.barca_mappa || ""};
+  return String(IMP.barca_istruzioni_testo || "").replace(/\{(\w+)\}/g, (m, k) => k in val ? val[k] : m).replace(/\n{3,}/g, "\n\n");
+}
+const numeroWa = c => { let n = String(c || "").replace(/[^\d+]/g, ""); if (n.startsWith("+")) n = n.slice(1); else if (n.startsWith("00")) n = n.slice(2); else if (n.startsWith("3")) n = "39" + n; return n; };
 function formBarca(u, r){
   if (!u) return;
   const nuovo = !r.id, ro = !puo("barca","prenota") && !puo("barca","uscite");
   const occ = BA.pren.filter(p => p.uscita === u.id && p.id !== r.id).reduce((t, p) => t + postiPren(p), 0), lib = +u.posti - occ;
   const cont = (k, et, sub) => '<div class="cont"><small>' + et + '</small><small>' + sub + '</small><div class="pm"><button type="button" data-meno="' + k + '">−</button><b id="b_' + k + '">' + (+r[k] || 0) + '</b><button type="button" data-piu="' + k + '">+</button></div></div>';
-  const f = foglio(nuovo ? "Prenota: " + u.nome : "Prenotazione in barca", '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + lib + ' posti disponibili</p>' +
+  const f = foglio(nuovo ? "Prenota: " + u.nome : "Prenotazione in barca", '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + lib + (lib === 1 ? ' posto disponibile' : ' posti disponibili') + '</p>' +
     chips("bcl", [["interno","Ospite dell'hotel"],["esterno","Ospite esterno"]], r.cliente) +
     '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xBCel", "Cellulare *", "tel", r.cel) + '</div></div>' +
+    campo("xBMail", "Mail (per mandare le istruzioni)", "email", r.email) +
     '<div class="contatori" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">' + cont("adulti", "Adulti", "14+") + cont("ragazzi", "Bambini e ragazzi", "2-13") + cont("infant", "Infant", "0-1") + '</div>' +
-    '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label><div id="xBPag"></div></div>' +
-    '<div class="totale"><span>Totale</span><b id="xBTot"></b></div><p class="piccolo" id="xBPosti"></p>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') + '<div class="err" id="xBErr"></div>' +
-    (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo && r.pagamento === "Da pagare" ? '<button class="btn" type="button" data-baz="pagato">Pagato</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
+    '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label>' + pagaBox("b", IMP.barca_avviso_testo, r) + '</div>' +
+    '<div class="totale"><span>Totale</span><b id="xBTot"></b></div><p class="piccolo" id="xBPosti"></p>' +
+    (nuovo ? '<label class="sw" style="margin-top:8px"><input type="checkbox" id="xBSubito" checked> Manda subito le istruzioni per mail (se c\'è la mail)</label>' : '') +
+    (!nuovo ? '<div class="passo"><b>Istruzioni per il molo</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xBInvia">Manda per mail</button>' +
+      (r.cel ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoBarca(r, u)) + '">WhatsApp</a>' : '') +
+      '<a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(IMP.barca_mappa || "https://www.hotelmeridiana.net") + '&text=' + encodeURIComponent(testoBarca(r, u)) + '">Telegram</a></div></div>' : '') +
+    '<div class="err" id="xBErr"></div>' +
+    (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
   const q = s => f.querySelector(s);
-  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim(), adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag") || "Da pagare"});
-  const disPag = () => { const cl = valChip(f, "bcl"), att = valChip(f, "bpag") || r.pagamento; const sc = [["Da pagare","Da pagare"],["Pagato","Pagato"]].concat(cl !== "esterno" ? [["In camera","Addebito in camera"]] : []); q("#xBPag").innerHTML = chips("bpag", sc, sc.some(s => s[0] === att) ? att : "Da pagare"); q("#xBCamBox").querySelector("label").textContent = cl === "esterno" ? "Camera" : "Camera *"; };
+  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
   const agg = () => { const x = leggi(), tot = x.adulti * (+IMP.barca_prezzo_adulti || 0) + x.ragazzi * (+IMP.barca_prezzo_ragazzi || 0) + x.infant * (+IMP.barca_prezzo_infant || 0), serve = postiPren(x);
     q("#xBTot").textContent = tot ? euro(tot) : "Gratis"; q("#xBPagBox").classList.toggle("nascosto", !tot);
+    q("#xBCamBox").querySelector("label").textContent = x.cliente === "esterno" ? "Camera" : "Camera *";
     q("#xBPosti").textContent = serve > lib ? "Troppe persone: restano " + lib + (lib === 1 ? " posto." : " posti.") : "Occupa " + serve + (serve === 1 ? " posto" : " posti") + (IMP.barca_infant_posto ? "" : " (gli infant non contano)") + "."; };
   f.addEventListener("click", e => { const m = e.target.closest("[data-meno]"), p = e.target.closest("[data-piu]"); if (m || p) { const k = (m || p).dataset[m ? "meno" : "piu"], el = q("#b_" + k); el.textContent = Math.max(0, +el.textContent + (m ? -1 : 1)); agg(); } });
-  f.addEventListener("change", e => { if (e.target.closest('[data-chips="bcl"]')) disPag(); agg(); });
-  disPag(); agg();
+  f.addEventListener("change", agg);
+  agg();
   if (ro) f.querySelectorAll("input,textarea,button.chip,.pm button").forEach(x => x.disabled = true);
+  const invia = (id, email) => salva("barca", {id, azione:"istruzioni", email});
+  if (q("#xBInvia")) q("#xBInvia").addEventListener("click", () => {
+    const em = q("#xBMail").value.trim(); if (!em) { q("#xBErr").textContent = "Scrivi la mail dell'ospite."; return; }
+    q("#xBInvia").disabled = true; q("#xBErr").textContent = "";
+    invia(r.id, em).then(y => { q("#xBInvia").disabled = false; if (y && y.ok) { r.istruzioni = y.riga.istruzioni; r.email = em; q("#xBInvia").textContent = "Mandata"; } else q("#xBErr").textContent = (y && y.errore) || "Mail non partita."; });
+  });
   if (q("#xBSalva")) q("#xBSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.nome || !x.cognome) { q("#xBErr").textContent = "Servono nome e cognome."; return; }
@@ -1354,7 +1397,12 @@ function formBarca(u, r){
     if (!persone(x)) { q("#xBErr").textContent = "Quante persone?"; return; }
     if (postiPren(x) > lib) { q("#xBErr").textContent = "Restano solo " + lib + (lib === 1 ? " posto." : " posti."); return; }
     q("#xBSalva").disabled = true;
-    salva("barca", x).then(y => { if (!y || !y.ok) { q("#xBErr").textContent = (y && y.errore) || "Non salvata."; q("#xBSalva").disabled = false; return; } chiudiFogli(); caricaBarca(); });
+    salva("barca", x).then(y => {
+      if (!y || !y.ok) { q("#xBErr").textContent = (y && y.errore) || "Non salvata."; q("#xBSalva").disabled = false; return; }
+      const fine = () => { chiudiFogli(); caricaBarca(); };
+      if (nuovo && x.email && q("#xBSubito") && q("#xBSubito").checked) invia(y.riga.id, x.email).then(z => { if (!z || !z.ok) alertLocal("Prenotazione salvata, ma la mail non è partita: " + ((z && z.errore) || "riprova da Apri.")); fine(); });
+      else fine();
+    });
   });
   f.querySelectorAll("[data-baz]").forEach(b => b.addEventListener("click", () => salva("barca", {id:r.id, azione:b.dataset.baz}).then(y => { if (y && y.ok) { chiudiFogli(); caricaBarca(); } else q("#xBErr").textContent = (y && y.errore) || "Non salvato."; })));
 }
@@ -1657,8 +1705,23 @@ function rigaServ(s){ return '<div class="grp" data-serv="' + esc(s.id) + '"><b>
 function rigaSerata(s){ return '<div class="ed-riga" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto"><input type="date" value="' + esc(s.data || "") + '" data-c="data"><select data-c="servizio">' + (IMP.risto_servizi || []).map(v => '<option value="' + esc(v.id) + '"' + (v.id === (s.servizio || "cena") ? ' selected' : '') + '>' + esc(v.nome) + '</option>').join("") + '</select><input type="text" placeholder="es. Cena di pesce" value="' + esc(s.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(s.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 document.addEventListener("click", e => { const t = e.target.closest("[data-togli-riga]"); if (t) t.closest(".ed-riga").remove(); });
 $("iBiciTipoNuovo").addEventListener("click", () => $("iBiciTipi").insertAdjacentHTML("beforeend", rigaTipo({})));
-function rigaTratt(t){ return '<div class="ed-riga" data-id="' + esc(t.id || "") + '"><input type="hidden" data-c="id" value="' + esc(t.id || "") + '"><input type="text" placeholder="es. Massaggio 1 ora" value="' + esc(t.nome || "") + '" data-c="nome"><input type="number" min="5" step="5" placeholder="minuti" value="' + esc(t.min || "") + '" data-c="min"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(t.prezzo === undefined ? "" : t.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
-$("iMassaTrattNuovo").addEventListener("click", () => $("iMassaTratt").insertAdjacentHTML("beforeend", rigaTratt({})));
+// Voce del listino massaggi (trattamento o upgrade): nome, durata, prezzo, descrizione, foto.
+function voceM(t){
+  return '<div class="voceM"><input type="hidden" data-c="id" value="' + esc(t.id || "") + '"><input type="hidden" data-c="foto" value="' + esc(t.foto || "") + '">' +
+    '<div class="ed-riga" style="margin-bottom:6px"><input type="text" placeholder="Nome (es. Massaggio 1 ora)" value="' + esc(t.nome || "") + '" data-c="nome"><input type="number" min="5" step="5" placeholder="minuti" value="' + esc(t.min || "") + '" data-c="min"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(t.prezzo === undefined ? "" : t.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-voce aria-label="Togli">&times;</button></div>' +
+    '<textarea data-c="desc" placeholder="Descrizione per l\'ospite" style="min-height:60px">' + esc(t.desc || "") + '</textarea>' +
+    '<div class="fotoM">' + (t.foto ? '<span data-foto="' + esc(t.foto) + '"></span>' : '') + '<label class="btn" style="cursor:pointer">' + (t.foto ? 'Cambia foto' : 'Aggiungi foto') + '<input type="file" accept="image/*" data-fotovoce style="display:none"></label><span class="piccolo" data-fotoes></span></div></div>';
+}
+document.addEventListener("click", e => { const t = e.target.closest("[data-togli-voce]"); if (t) t.closest(".voceM").remove(); const n = e.target.closest("[data-nuovavoce]"); if (n) $(n.dataset.nuovavoce).insertAdjacentHTML("beforeend", voceM({})); });
+document.addEventListener("change", e => {
+  const inp = e.target.closest("[data-fotovoce]"); if (!inp || !inp.files[0]) return;
+  const v = inp.closest(".voceM"), es = v.querySelector("[data-fotoes]"); es.textContent = "Carico la foto...";
+  fotoPiccola(inp.files[0]).then(d => chiama({az:"app_foto_nuova", t:T, foto:d}).then(x => {
+    if (!x || !x.ok) { es.textContent = (x && x.errore) || "Foto non salvata."; return; }
+    fotoCache[x.id] = d; v.querySelector('[data-c="foto"]').value = x.id; const vec = v.querySelector(".fotoM img, .fotoM [data-foto]"); if (vec) vec.remove();
+    v.querySelector(".fotoM").insertAdjacentHTML("afterbegin", '<img alt="" src="' + d + '">'); es.textContent = "Ricordati di salvare.";
+  })).catch(() => { es.textContent = "Immagine non leggibile."; });
+});
 $("iSerataNuova").addEventListener("click", () => $("iSerate").insertAdjacentHTML("beforeend", rigaSerata({})));
 function riempiImp(){
   $("iPromOn").checked = !!IMP.prom_on;
@@ -1678,9 +1741,10 @@ function riempiImp(){
   $("iLinkChiave").checked = !!IMP.link_chiave;
   $("iTgChat").value = IMP.tg_chat || ""; $("iTgAdd").checked = !!IMP.tg_addebiti; $("iTgManU").checked = !!IMP.tg_manut_urgenti; $("iTgManT").checked = !!IMP.tg_manut_tutte; $("iTgRin").checked = !!IMP.tg_rinunce; $("iTgProm").checked = !!IMP.tg_promemoria;
   chiama({az:"app_tg_stato", t:T}).then(x => { $("iTgStato").textContent = x && x.token ? "Bot collegato." : "Nessun bot collegato."; });
-  $("iMassaTratt").innerHTML = (IMP.massa_tratt || []).map(rigaTratt).join("");
-  $("iMassaPlusMin").value = IMP.massa_plus_min; $("iMassaUpg").value = IMP.massa_upgrade;
-  $("iMassaUpgTratt").innerHTML = (IMP.massa_tratt || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === IMP.massa_upgrade_tratt ? ' selected' : '') + '>' + esc(t.nome) + '</option>').join("");
+  $("iMassaTratt").innerHTML = (IMP.massa_tratt || []).map(voceM).join(""); $("iMassaUpgr").innerHTML = (IMP.massa_upgr || []).map(voceM).join(""); caricaFoto($("iMassaTratt")); caricaFoto($("iMassaUpgr"));
+  $("iPlusOn").checked = !!IMP.massa_plus_on; $("iPlusNome").value = IMP.massa_plus_nome || ""; $("iMassaPlusMin").value = IMP.massa_plus_min;
+  $("iMassaPag").value = (IMP.massa_pagamenti || []).join(", "); $("iMassaAvviso").value = IMP.massa_avviso_testo || "";
+  $("iBarcaPag").value = (IMP.barca_pagamenti || []).join(", "); $("iBarcaAvviso").value = IMP.barca_avviso_testo || ""; $("iBarcaMappa").value = IMP.barca_mappa || ""; $("iBarcaRisp").value = IMP.barca_mail_risposta || ""; $("iBarcaOgg").value = IMP.barca_oggetto || ""; $("iBarcaTesto").value = IMP.barca_istruzioni_testo || "";
   $("iColMEst").value = IMP.massa_col_est || "#e95770"; $("iColMInt").value = IMP.massa_col_int || "#4aa3df"; $("iColMPlus").value = IMP.massa_col_plus || "#9ec617";
   $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaInfPosto").checked = !!IMP.barca_infant_posto;
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
@@ -1705,8 +1769,10 @@ const RACCOGLI = {
     risto_pct_ragazzi:+$("iPctR").value, risto_pct_bambini:+$("iPctB").value, risto_serate:leggiRighe("#iSerate .ed-riga", ["data","servizio","nome","prezzo"]).filter(s => s.data && s.nome)}),
   addebiti: () => ({addebiti_push:$("iAddPush").checked, addebiti_mail:$("iAddMail").value.trim()}),
   manut: () => ({manut_zone:$("iManZone").value.split(",").map(x => x.trim()).filter(String), manut_problemi:$("iManProb").value.split("\n").map(x => x.trim()).filter(String)}),
-  massa: () => ({massa_tratt:leggiRighe("#iMassaTratt .ed-riga", ["id","nome","min","prezzo"]).filter(t => t.nome), massa_plus_min:+$("iMassaPlusMin").value, massa_upgrade:+$("iMassaUpg").value, massa_upgrade_tratt:$("iMassaUpgTratt").value, massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
-  barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked}),
+  massa: () => ({massa_tratt:leggiRighe("#iMassaTratt .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome), massa_upgr:leggiRighe("#iMassaUpgr .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome),
+    massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
+  barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked,
+    barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
   sicurezza: () => ({link_chiave:$("iLinkChiave").checked})
 };
