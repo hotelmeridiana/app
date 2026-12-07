@@ -1,5 +1,5 @@
 {
- "name": "Meridiana Hotel App",
+ "name": "Hotel Meridiana App",
  "short_name": "Meridiana",
  "start_url": "./",
  "id": "/app/",
@@ -28,12 +28,24 @@
  ],
  "shortcuts": [
   {
-   "name": "Rinunce",
-   "url": "./?s=rinunce"
+   "name": "Animazione",
+   "url": "./?s=anim"
   },
   {
-   "name": "Impostazioni",
-   "url": "./?s=imp"
+   "name": "Biciclette",
+   "url": "./?s=bici"
+  },
+  {
+   "name": "Ristorante",
+   "url": "./?s=risto"
+  },
+  {
+   "name": "Addebiti",
+   "url": "./?s=addebiti"
+  },
+  {
+   "name": "Turni",
+   "url": "./?s=staff"
   }
  ]
 }
