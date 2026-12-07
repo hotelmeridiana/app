@@ -352,6 +352,7 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="reg"><label class="sw"><input type="checkbox" id="iPromVuoto"> Manda la mail anche quando non c'è niente da fare</label></div>
     <div class="reg"><label class="sw"><input type="checkbox" id="iPromPush"> Promemoria anche come notifica sul telefono</label><span class="piccolo">Arriva a chi può lavorare le rinunce e ha attivato le notifiche.</span></div>
     <div class="reg"><label class="sw"><input type="checkbox" id="iPushNuove"> Notifica a ogni rinuncia nuova</label></div>
+    <div class="reg"><label class="sw"><input type="checkbox" id="iAvvDiretti"> I messaggi rivolti a una persona (un lavoro assegnato a lei, la risposta a una sua segnalazione) le arrivano sempre, anche se il suo gruppo ha "Solo il numero" per quella sezione</label></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="avvisi">Salva</button><button class="btn" type="button" id="iPromProva">Manda il promemoria adesso</button><span class="piccolo" data-esito="avvisi"></span></div>
   </div>
 
@@ -1383,7 +1384,7 @@ function disegnaG(){
     '<label class="campo" style="margin-top:16px">Cosa possono fare</label>' +
     (g.id === "admin" ? '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese. Questo gruppo non si toglie.</p>'
       : '<div id="gPerm">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="grp"><b>' + esc(s.t) + '</b>' + s.f.map(f => '<label><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + ((g.p[s.k] || []).includes(f[0]) ? ' checked' : '') + '> ' + esc(f[1]) + '</label>').join("") + '</div>').join("") + '</div>') +
-    '<label class="campo" style="margin-top:16px">Come arrivano gli avvisi</label><p class="piccolo" style="margin-top:0">"Solo il numero": la sezione mostra il numero rosso sul riquadro, ma i suoi messaggi non finiscono nella campanella e non arrivano notifiche sul telefono.</p>' +
+    '<label class="campo" style="margin-top:16px">Come arrivano gli avvisi</label><p class="piccolo" style="margin-top:0">"Solo il numero": la sezione mostra il numero rosso sul riquadro, ma i suoi messaggi non finiscono nella campanella e non arrivano notifiche sul telefono. I messaggi rivolti alla persona si regolano in "Promemoria e notifiche".</p>' +
     '<div id="gAvv">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="reg" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + esc(s.t) + '</b><select data-avv="' + s.k + '" style="max-width:230px"><option value="">Campanella e notifica</option><option value="numero"' + ((g.n || {})[s.k] === "numero" ? ' selected' : '') + '>Solo il numero</option></select></div>').join("") + '</div>' +
     '<div class="riga"><button class="btn pieno" type="button" id="gSalva">Salva</button>' + (g.id !== "admin" ? '<button class="btn rosso" type="button" id="gTogli"' + (n ? ' disabled' : '') + '>Togli il gruppo</button>' : '') + '<span class="piccolo" id="gEsito"></span></div>' +
     (n && g.id !== "admin" ? '<p class="piccolo">Per toglierlo, prima sposta i suoi utenti in un altro gruppo.</p>' : '');
@@ -1406,7 +1407,7 @@ function riempiImp(){
   $("iPromOra").innerHTML = Array.from({length:24}, (_, h) => '<option value="' + h + '"' + (h === Number(IMP.prom_ora) ? ' selected' : '') + '>' + pad(h) + ':00</option>').join("");
   $("iGiorni").innerHTML = GIORNI.map((g, i) => '<label><input type="checkbox" data-gg="' + (i + 1) + '"' + ((IMP.prom_giorni || []).map(Number).includes(i + 1) ? ' checked' : '') + '> ' + g + '</label>').join("");
   $("iPromMail").value = IMP.prom_mail || "";
-  $("iPromVuoto").checked = !!IMP.prom_vuoto; $("iPromPush").checked = !!IMP.prom_push; $("iPushNuove").checked = !!IMP.push_nuove;
+  $("iPromVuoto").checked = !!IMP.prom_vuoto; $("iPromPush").checked = !!IMP.prom_push; $("iPushNuove").checked = !!IMP.push_nuove; $("iAvvDiretti").checked = IMP.avv_diretti !== false;
   $("iOreRosso").value = IMP.ore_rosso; $("iGgRem").value = IMP.giorni_reminder;
   $("iMotivi").innerHTML = MOTIVI.map(m => '<label class="sw" style="padding:6px 0"><input type="checkbox" data-mot="' + m[0] + '"' + ((IMP.motivi_proposta || []).includes(m[0]) ? ' checked' : '') + '> ' + m[1] + '</label>').join("");
   $("iColLudo").value = IMP.anim_col_ludo || "#f2c200"; $("iColNurs").value = IMP.anim_col_nurs || "#4aa3df";
@@ -1432,7 +1433,7 @@ function salvaImp(d, esito, poi){
 }
 const leggiRighe = (sel, campi) => [...document.querySelectorAll(sel)].map(r => { const o = {}; campi.forEach(c => { const el = r.querySelector('[data-c="' + c + '"]'); o[c] = el ? el.value.trim() : ""; }); return o; });
 const RACCOGLI = {
-  avvisi: () => ({prom_on:$("iPromOn").checked, prom_ora:+$("iPromOra").value, prom_giorni:[...document.querySelectorAll("#iGiorni input:checked")].map(c => +c.dataset.gg), prom_mail:$("iPromMail").value.trim(), prom_vuoto:$("iPromVuoto").checked, prom_push:$("iPromPush").checked, push_nuove:$("iPushNuove").checked}),
+  avvisi: () => ({prom_on:$("iPromOn").checked, prom_ora:+$("iPromOra").value, prom_giorni:[...document.querySelectorAll("#iGiorni input:checked")].map(c => +c.dataset.gg), prom_mail:$("iPromMail").value.trim(), prom_vuoto:$("iPromVuoto").checked, prom_push:$("iPromPush").checked, push_nuove:$("iPushNuove").checked, avv_diretti:$("iAvvDiretti").checked}),
   rinunce: () => ({ore_rosso:+$("iOreRosso").value, giorni_reminder:+$("iGgRem").value, motivi_proposta:[...document.querySelectorAll("#iMotivi input:checked")].map(c => c.dataset.mot)}),
   anim: () => ({anim_col_ludo:$("iColLudo").value, anim_col_nurs:$("iColNurs").value}),
   bici: () => ({bici_tipi:[...document.querySelectorAll("#iBiciTipi .ed-riga")].map(r => ({id:r.dataset.tipo, nome:r.querySelector('[data-c="nome"]').value.trim(), giorno:r.querySelector('[data-c="giorno"]').value, settimana:r.querySelector('[data-c="settimana"]').value})).filter(t => t.nome),
