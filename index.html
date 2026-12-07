@@ -76,6 +76,23 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .giorni{display:flex;flex-wrap:wrap;gap:4px 14px}
 .giorni label{display:flex;align-items:center;gap:6px}
 .avviso{background:var(--avvbg);color:var(--avv);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.stKpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stKpi .grande{background:#f4f2ec;cursor:default}
+.stBarre{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--bordo,#e5e1d8)}
+.stB{flex:1;height:100%;display:flex;align-items:flex-end}.stB i{display:block;width:100%;background:#7ea212;border-radius:3px 3px 0 0;min-height:1px}
+.stAsse{display:flex;justify-content:space-between;font-size:12px;color:#6b7b66;margin-top:4px}
+.stRiga{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.stRiga div{background:#f1eee8;border-radius:99px;height:10px;overflow:hidden}.stRiga i{display:block;height:100%;background:#7ea212;border-radius:99px}
+.barraAz{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barraAz .btn{flex:none;width:auto}
+@media (max-width:699px){
+  .barraAz{gap:6px}
+  .barraAz .btn{min-height:36px;padding:7px 13px;font-size:14px;border-radius:99px;font-weight:600}
+  .barraAz input[type=search]{flex:1 1 100%;max-width:none!important}
+  .barraAz .ins{display:none}   /* sul telefono si inserisce col + verde in alto: niente bottoni grandi nella pagina */
+}
+.avat{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;object-fit:cover;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;vertical-align:-5px;margin-right:5px;flex:none}
+.avviso.rosso{background:#fde3e8;color:#9b1c3a}
 code{background:#f1eee8;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
 /* intestazione: campanella e profilo */
 .destra{display:flex;align-items:center;gap:8px}
@@ -248,7 +265,23 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .agOra{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;pointer-events:none}.agOra span{width:40px;font-size:11px;color:var(--tenue);text-align:right}.agOra i{flex:1;height:1px;background:#e7e4dd}
 .agBlocco{position:absolute;left:48px;right:0;border:0;border-radius:12px;text-align:left;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:pointer;font:inherit;color:var(--ink)}
 .agBlocco.basso{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;white-space:nowrap}
-.agGiorni{display:grid;gap:14px}.agTit{font-size:14px;font-weight:700;margin:4px 0 6px 48px}.agTit.oggi{color:#7ea212}
+.agGiorni{display:grid;gap:14px}
+.agGiorni.sett{gap:4px}
+.agGiorni.sett>div:not(:first-child) .agOra span{display:none}
+.agGiorni.sett>div:not(:first-child) :is(.agBlocco,.agLibero,.agPausa){left:0}
+.agGiorni.sett>div:not(:first-child) .agTit{margin-left:0}
+.agGiorni.sett .agTit{font-size:12px}
+.agGiorni.sett .agBlocco{padding:3px 6px;border-radius:8px;gap:3px}
+.agGiorni.sett .agBlocco b,.agGiorni.sett .agBlocco small,.agGiorni.sett .agLibero,.agGiorni.sett .agPausa{font-size:10.5px}
+.agGiorni.sett .agBlocco small{display:none}
+.vistaM{margin-right:8px}.vistaM .chip{padding:6px 12px;min-height:34px}
+.meseM{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.meseInt{font-size:12px;font-weight:700;color:var(--mute,#6b7b66);text-align:center;padding:4px 0}
+.meseG{border:1px solid var(--bordo,#e5e1d8);background:#fff;border-radius:10px;min-height:62px;padding:4px 5px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;cursor:pointer;text-align:left}
+.meseG span{font-weight:700;font-size:14px}.meseG.fuori{opacity:.4}.meseG.disp{border:2px solid #7ea212}.meseG.oggi span{color:#fff;background:#7ea212;border-radius:99px;padding:0 6px}
+.meseG .pallini{display:flex;flex-wrap:wrap;gap:2px;font-style:normal}.meseG .pallini em{width:8px;height:8px;border-radius:50%;display:block}
+.meseG small{font-size:11px;color:#5f665b}.meseG small.lib{color:#7ea212}
+@media (min-width:760px){.meseG{min-height:84px;padding:6px 8px}}.agTit{font-size:14px;font-weight:700;margin:4px 0 6px 48px}.agTit.oggi{color:#7ea212}
 .agBlocco b{font-size:13px}.agBlocco small{font-size:12px;opacity:.85}
 .agLibero{position:absolute;left:48px;right:0;border:1.5px dashed #d5d2ca;border-radius:12px;background:transparent;color:var(--tenue);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .agPausa{position:absolute;left:48px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,#efede7 0 8px,#f6f4ef 8px 16px);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tenue)}
@@ -268,8 +301,10 @@ section:not(#vMenu)>h1{display:none}
 @media print{section>h1{display:block!important}}
 .cassetto{transition:transform .22s ease}
 .cassetto:not(.aperto){transform:translateX(-105%);visibility:hidden}
-.cassVelo{position:fixed;inset:0;background:rgba(40,40,30,.35);z-index:60}
-.cassetto{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:#fff;z-index:61;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(0,0,0,.18);overflow-y:auto}
+.cassVelo{position:fixed;inset:0;background:rgba(40,40,30,.35);z-index:80;-webkit-tap-highlight-color:transparent;touch-action:none}
+.cassetto{-webkit-tap-highlight-color:transparent;will-change:transform}
+button,a,.chip{touch-action:manipulation}
+.cassetto{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:#fff;z-index:81;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(0,0,0,.18);overflow-y:auto}
 .cTesta{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px}
 .cLista{display:flex;flex-direction:column;gap:2px}
 .cVoce{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:14px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
@@ -387,6 +422,7 @@ section:not(#vMenu)>h1{display:none}
     <span class="tTit nascosto" id="tTit"></span>
   </div>
   <div class="destra nascosto" id="io">
+    <button class="tondo nascosto" type="button" id="statBtn" aria-label="Statistiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></button>
     <button class="tondo piuT nascosto" type="button" id="piuBtn" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="tondo" type="button" id="campBtn" aria-label="Messaggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="pallino nascosto" id="campN"></span></button>
     <button class="tondo" type="button" id="profBtn" aria-label="Il mio profilo"></button>
@@ -408,6 +444,7 @@ section:not(#vMenu)>h1{display:none}
       <label class="campo" for="lPw">Password</label>
       <input type="password" id="lPw" autocomplete="current-password">
       <div class="nascosto" id="lBis"><label class="campo" for="lPw2">Ripeti la password</label><input type="password" id="lPw2" autocomplete="new-password"></div>
+      <label class="sw" style="margin-top:10px"><input type="checkbox" id="lCond"> Computer condiviso (resto dentro solo per il turno)</label>
       <div class="err" id="lErr"></div>
       <button class="btn pieno" type="submit" id="lVai" style="width:100%;margin-top:6px">Entra</button>
     </form>
@@ -478,7 +515,7 @@ section:not(#vMenu)>h1{display:none}
 <section id="vAnim" class="nascosto">
   <h1>Animazione</h1>
   <div class="grandi" id="anConti"></div>
-  <div class="tabs2" id="anTabs"><button class="tab2" data-at="presenti" aria-selected="true">Presenti</button><button class="tab2" data-at="pren" aria-selected="false">Prenotazioni nursery</button><button class="tab2" data-at="arch" aria-selected="false">Archivio bambini</button></div>
+  <div class="tabs2" id="anTabs"><button class="tab2" data-at="presenti" aria-selected="true">Presenti</button><button class="tab2" data-at="pren" aria-selected="false">Prenotazioni nursery</button><button class="tab2" data-at="arch" aria-selected="false">Archivio</button></div>
   <div id="anCorpo"></div>
 </section>
 
@@ -486,7 +523,7 @@ section:not(#vMenu)>h1{display:none}
 <section id="vBici" class="nascosto">
   <h1>Biciclette</h1>
   <div class="grandi g4" id="biConti"></div>
-  <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Oggi</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Storico</button><button class="tab2" data-bt="parco" aria-selected="false">Parco bici</button></div>
+  <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Oggi</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Storico</button><button class="tab2" data-bt="parco" aria-selected="false">Le bici</button></div>
   <div id="biCorpo"></div>
 </section>
 
@@ -533,7 +570,7 @@ section:not(#vMenu)>h1{display:none}
 <!-- MANUTENZIONI -->
 <section id="vManut" class="nascosto">
   <h1>Manutenzioni</h1>
-  <div class="riga" style="margin-top:0"><button class="btn pieno" type="button" id="maNuovo">+ Segnala un lavoro</button></div>
+  <div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="maNuovo">+ Segnala un lavoro</button></div>
   <div class="tabs2" id="maTabs" style="margin-top:12px"><button class="tab2" data-mt="aperti" aria-selected="true">Da fare</button><button class="tab2" data-mt="miei" aria-selected="false">Segnalati da me</button><button class="tab2" data-mt="chiusi" aria-selected="false">Chiusi</button></div>
   <div id="maCorpo"></div>
 </section>
@@ -602,6 +639,7 @@ section:not(#vMenu)>h1{display:none}
   <div id="tBici" class="card nascosto">
     <div class="reg"><span class="lab">Tipi di bici e prezzi</span><span class="piccolo">Prezzo al giorno e alla settimana (7 giorni). Con la formula Plus il noleggio è gratis.</span><div id="iBiciTipi"></div><div><button class="btn" type="button" id="iBiciTipoNuovo">+ Aggiungi tipo</button></div></div>
     <div class="reg"><span class="lab">Accessori</span><span class="piccolo">Separati da virgola.</span><input type="text" id="iBiciAcc"></div>
+    <div class="reg"><span class="lab">Le bici</span><span class="piccolo">Tocca una bici per modificarla o toglierla dal servizio. Quelle in rosso sono in manutenzione.</span><div class="scelte" id="iBiciElenco"></div><div><button class="btn" type="button" id="iBiciAgg">+ Aggiungi bici</button></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="bici">Salva</button><span class="piccolo" data-esito="bici"></span></div>
   </div>
   <div id="tRisto" class="card nascosto">
@@ -626,13 +664,20 @@ section:not(#vMenu)>h1{display:none}
     <div class="reg"><span class="lab">Upgrade del Plus</span><span class="piccolo">Durata totale del massaggio con l'upgrade e prezzo dell'upgrade.</span><div id="iMassaUpgr"></div><div><button class="btn" type="button" data-nuovavoce="iMassaUpgr">+ Aggiungi upgrade</button></div></div>
     <div class="reg"><span class="lab">Modalità di pagamento</span><span class="piccolo">Separate da virgola. Si paga alla massaggiatrice, che fattura lei.</span><input type="text" id="iMassaPag"></div>
     <div class="reg"><span class="lab">Avviso per chi prenota</span><textarea id="iMassaAvviso"></textarea></div>
-    <div class="reg"><span class="lab">Colori in agenda</span><div class="sw" style="flex-wrap:wrap;gap:14px"><label class="sw"><input type="color" id="iColMEst"> Esterni</label><label class="sw"><input type="color" id="iColMInt"> Interni</label><label class="sw"><input type="color" id="iColMPlus"> Plus</label></div></div>
+    <div class="reg"><span class="lab">Colori in agenda</span><span class="piccolo">Di base: Plus rosso, All inclusive (interni) verde, esterni azzurro.</span><div class="sw" style="flex-wrap:wrap;gap:14px"><label class="sw"><input type="color" id="iColMEst"> Esterni</label><label class="sw"><input type="color" id="iColMInt"> Interni</label><label class="sw"><input type="color" id="iColMPlus"> Plus</label></div></div>
+    <div class="reg"><span class="lab">Promemoria per l'ospite</span><span class="piccolo">Si manda per mail o si copia in WhatsApp, nella lingua scelta nella prenotazione. Campi: {nome} {massaggio} {durata} {giorno} {ora} {prezzo}. Testi da far approvare ad Ale prima di usarli.</span>
+      <label class="campo" for="iMassaRisp">Le risposte degli ospiti vanno a (mail, facoltativa)</label><input type="email" id="iMassaRisp">
+      <div data-lingbox="it"><label class="campo" for="iMassaOgg">Oggetto della mail</label><input type="text" id="iMassaOgg" data-campi>
+      <label class="campo" for="iMassaTesto">Testo</label><textarea id="iMassaTesto" data-campi style="min-height:180px"></textarea></div>
+      <div data-lingbox="en" class="nascosto"><label class="campo" for="iMassaOggEn">Subject</label><input type="text" id="iMassaOggEn" data-campi>
+      <label class="campo" for="iMassaTestoEn">Text</label><textarea id="iMassaTestoEn" data-campi style="min-height:180px"></textarea></div>
+      <div class="tabs2" style="margin-top:10px"><button class="tab2" type="button" data-lingtesto="it" aria-selected="true">Italiano</button><button class="tab2" type="button" data-lingtesto="en" aria-selected="false">English</button></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="massa">Salva</button><span class="piccolo" data-esito="massa"></span></div>
   </div>
   <div id="tBarca" class="card nascosto">
     <div class="reg"><span class="lab">Posti sulla barca (proposti per ogni uscita nuova)</span><div class="val" style="max-width:140px"><input type="number" min="1" max="200" id="iBarcaPosti"></div></div>
     <div class="reg"><span class="lab">Prezzi a persona (€)</span><div class="sw" style="flex-wrap:wrap;gap:10px"><span>Adulti (14+)</span><input type="number" min="0" step="0.5" id="iBarcaPA" style="width:90px"><span>Bambini e ragazzi (2-13)</span><input type="number" min="0" step="0.5" id="iBarcaPR" style="width:90px"><span>Infant (0-1)</span><input type="number" min="0" step="0.5" id="iBarcaPI" style="width:90px"></div></div>
-    <div class="reg"><label class="sw"><input type="checkbox" id="iBarcaInfPosto"> Anche gli infant occupano un posto</label></div>
+    <div class="reg"><span class="piccolo">Gli infant (0-1) non occupano mai un posto.</span></div>
     <div class="reg"><span class="lab">Barca privata</span><label class="sw"><input type="checkbox" id="iBarcaPrivOn"> Una famiglia può prendere tutta l'uscita</label><div class="sw" style="margin-top:8px"><span>Prezzo della barca privata (€)</span><input type="number" min="0" step="1" id="iBarcaPPriv" style="width:110px"></div></div>
     <div class="reg"><span class="lab">Modalità di pagamento</span><span class="piccolo">Separate da virgola. Si paga al barcaiolo, che fattura lui.</span><input type="text" id="iBarcaPag"></div>
     <div class="reg"><span class="lab">Avviso per chi prenota</span><textarea id="iBarcaAvviso"></textarea></div>
@@ -676,6 +721,8 @@ section:not(#vMenu)>h1{display:none}
   <div id="tSicurezza" class="card nascosto">
     <div class="reg"><label class="sw"><input type="checkbox" id="iLinkChiave"> <b>Lasciare aperti i vecchi link delle rinunce</b></label><span class="piccolo">Il pannello, le statistiche e le schede aperti dai link delle mail funzionano anche senza login finché questa casella è spuntata. Quando tutti hanno il loro accesso, toglila: da lì in poi serve sempre nome e password.</span></div>
     <div class="reg"><span class="lab">Scadenza degli utenti nuovi</span><span class="piccolo">Quando crei un utente gli propongo questa scadenza (giorno/mese, nella stagione in corso), così gli stagionali non restano dentro dopo la fine. Per chi lavora tutto l'anno premi "Nessuna scadenza". Lascia vuoto per non proporla.</span><div class="val" style="max-width:120px"><input type="text" id="iScadBase" placeholder="30/09" inputmode="numeric"></div></div>
+    <div class="reg"><span class="lab">Quanto si resta dentro</span><span class="piccolo">Dopo questo tempo l'app chiede di nuovo nome e password. Sui computer della reception usati da più persone si spunta "Computer condiviso" all'accesso: così ognuno entra col suo nome e dopo il turno l'app esce da sola.</span>
+      <div class="sw" style="flex-wrap:wrap;gap:10px"><span>Di base</span><input type="number" min="1" max="365" id="iSessGiorni" style="width:90px"><span>giorni</span><span style="margin-left:12px">Computer condiviso</span><input type="number" min="1" max="24" id="iSessOre" style="width:90px"><span>ore</span></div></div>
     <div class="reg"><span class="lab">Cosa protegge l'app</span><span class="piccolo">Senza nome e password non si vede nessun dato: le pagine contengono solo la grafica. Dopo 5 password sbagliate lo stesso nome resta bloccato 15 minuti. Le password sono salvate cifrate, l'accesso dura 30 giorni e si annulla disattivando l'utente o cambiando la password.</span></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="sicurezza">Salva</button><span class="piccolo" data-esito="sicurezza"></span></div>
   </div>
@@ -722,7 +769,9 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp
 const euro = n => (Number(n) || 0).toLocaleString("it-IT", {minimumFractionDigits:2, maximumFractionDigits:2}) + " €";
 const pad = n => String(n).padStart(2, "0");
 const isoDi = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const oggi = () => isoDi(new Date());
+// L'hotel e' in Italia: data e ora sono sempre quelle italiane, anche se il telefono e' in un altro fuso (Ale in Thailandia).
+const oraIT = () => { try { const p = {}; new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Rome", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"}).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; }); return new Date(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second); } catch (e) { return new Date(); } };
+const oggi = () => isoDi(oraIT());
 const daIso = s => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
 const piuGiorni = (s, n) => { const d = daIso(s); d.setDate(d.getDate() + n); return isoDi(d); };
 const it = s => { if (!s) return ""; const p = String(s).slice(0, 10).split("-"); return p[2] + "/" + p[1]; };
@@ -757,7 +806,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-153605";
+const VERSIONE = "20261207-163021";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -829,9 +878,9 @@ $("fLogin").addEventListener("submit", e => {
   if (!nome || !pw) { $("lErr").textContent = "Scrivi nome e password."; return; }
   if (primo && pw !== $("lPw2").value) { $("lErr").textContent = "Le due password non sono uguali."; return; }
   $("lVai").disabled = true; $("lErr").textContent = "";
-  chiama({az:"app_entra", nome, pw, nuova:primo}).then(x => {
+  chiama({az:"app_entra", nome, pw, nuova:primo, condiviso:$("lCond").checked}).then(x => {
     $("lVai").disabled = false;
-    if (x && x.ok) { salvaT(x.t); IO = x.io; IMP = x.io.imp; primo = false; $("lPw").value = ""; $("lPw2").value = ""; vai(SEZ_URL || "menu"); return; }
+    if (x && x.ok) { salvaT(x.t); IO = x.io; IMP = x.io.imp; primo = false; $("lPw").value = ""; $("lPw2").value = ""; vai(SEZ_URL || "menu"); dopoAccesso(); return; }
     if (x && x.primo) {
       primo = true; $("lTit").textContent = "Benvenuto " + nome; $("lPrimo").classList.remove("nascosto"); $("lBis").classList.remove("nascosto");
       $("lVai").textContent = "Salva la password ed entra"; $("lErr").textContent = x.errore || ""; return;
@@ -852,6 +901,10 @@ function nomeSezLink(link){
   } catch (e) {}
   return "App";
 }
+// Fotine dello staff accanto ai nomi (chi ha scritto una consegna, segnalato un lavoro, prenotato...).
+let AV = {};
+const avatar = n => n ? (AV[n] ? '<img class="avat" alt="" src="' + esc(AV[n]) + '">' : '<span class="avat">' + iniziale(n) + '</span>') : '';
+function caricaAvatar(){ chiama({az:"app_avatar", t:T}).then(x => { if (x && x.ok) AV = x.av || {}; }).catch(() => {}); }
 const iniziale = n => esc(String(n || "?").trim().charAt(0).toUpperCase());
 function disegnaTesta(){
   $("profBtn").innerHTML = IO.foto ? '<img alt="" src="' + esc(IO.foto) + '">' : iniziale(IO.nome);
@@ -915,10 +968,10 @@ const icoSez = (k, s) => { const v = ICO2[k] || ICO2.imp; return '<span class="'
 // Chi del gruppo vede questa sezione solo come numero (grigio) e chi la gestisce (rosso)
 const mioGruppo = () => (((IMP && IMP.gruppi) || []).find(g => g.id === IO.gruppo) || {});
 function disegnaMenu(){
-  const ore = new Date().getHours();
+  const ore = oraIT().getHours();
   $("ciao").textContent = (ore < 13 ? "Buongiorno, " : ore < 18 ? "Buon pomeriggio, " : "Buonasera, ") + IO.nome;
   const mie = mieSezioni();
-  $("ciaoSub").textContent = mie.length ? new Date().toLocaleDateString("it-IT", {weekday:"long", day:"numeric", month:"long"}).replace(/^./, c => c.toUpperCase()) : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
+  $("ciaoSub").textContent = mie.length ? oraIT().toLocaleDateString("it-IT", {weekday:"long", day:"numeric", month:"long"}).replace(/^./, c => c.toUpperCase()) : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
   $("tessere").innerHTML = mie.map(s => '<button class="rep" type="button" data-vai="' + s.k + '" title="' + esc(s.d) + '">' + icoSez(s.k) + '<b>' + esc(s.t) + '</b></button>').join("") +
     '<button class="rep" type="button" data-vai="scorciatoie" title="Un\'icona sulla Home per ogni sezione">' + icoSez("scorciatoie") + '<b>Scorciatoie</b></button>';
   $("antScegli").classList.toggle("nascosto", !puo("imp","tutto"));
@@ -984,6 +1037,7 @@ function aggiornaTesta(v){
   $("vaiMenu").classList.toggle("nascosto", su && v !== "menu");
   if (!su) return;
   $("piuBtn").classList.toggle("nascosto", !azioniPiu().length);
+  $("statBtn").classList.toggle("nascosto", !su || !STAT_SEZ[v] || !vede(v));
   disegnaCassetto();
 }
 function mieSezioni(){
@@ -1005,11 +1059,12 @@ function disegnaCassetto(){
     '<button class="cVoce" type="button" data-esci="1"><span class="ico" style="background:#f4f2ec;color:#5f665b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span class="nm">Esci (' + esc(IO.nome) + ')</span></button>' +
     '<div class="cLeg"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Da tenere d\'occhio</span></div>';
 }
-function apriCassetto(){ $("cassetto").classList.add("aperto"); $("cassVelo").classList.remove("nascosto"); $("menuBtn").setAttribute("aria-expanded", "true"); }
+let CASS_APERTO = 0;
+function apriCassetto(){ CASS_APERTO = Date.now(); $("cassetto").classList.add("aperto"); $("cassVelo").classList.remove("nascosto"); $("menuBtn").setAttribute("aria-expanded", "true"); }
 function chiudiCassetto(){ $("cassetto").classList.remove("aperto"); $("cassVelo").classList.add("nascosto"); $("menuBtn").setAttribute("aria-expanded", "false"); }
-$("menuBtn").addEventListener("click", () => $("cassetto").classList.contains("aperto") ? chiudiCassetto() : apriCassetto());
+$("menuBtn").addEventListener("click", () => { if ($("cassetto").classList.contains("aperto")) { if (Date.now() - CASS_APERTO > 400) chiudiCassetto(); } else apriCassetto(); });
 $("cassChiudi").addEventListener("click", chiudiCassetto);
-$("cassVelo").addEventListener("click", chiudiCassetto);
+$("cassVelo").addEventListener("click", () => { if (Date.now() - CASS_APERTO > 400) chiudiCassetto(); });   // un doppio tocco sul menu non lo richiude subito
 $("indBtn").addEventListener("click", () => { if (history.state && history.length > 1) history.back(); else vai("menu"); });
 window.addEventListener("popstate", e => {
   if ($("fogli").children.length) { chiudiFogli(); try { history.pushState({v:VISTA}, "", location.href); } catch (x) {} return; }
@@ -1023,6 +1078,47 @@ document.addEventListener("keydown", e => {
   chiudiCassetto(); $("campana").classList.add("nascosto");
 });
 window.addEventListener("scroll", () => $("testa").classList.toggle("ombra", window.scrollY > 4), {passive:true});
+/* ---------- statistiche di ogni sotto app ---------- */
+const STAT_SEZ = {risto:"Ristorante", massa:"Massaggi", barca:"Barca", bici:"Biciclette", anim:"Animazione", manut:"Manutenzioni", consegne:"Consegne", addebiti:"Addebiti"};
+const STAT_ET = {coperti:"Coperti", incasso:"Incasso", extra:"Extra", massaggi:"Massaggi", minuti:"Minuti", persone:"Persone", prenotazioni:"Prenotazioni", noleggi:"Noleggi", ludoteca:"Ludoteca", nursery:"Nursery", segnalati:"Segnalati", chiusi:"Chiusi", consegne:"Consegne", addebiti:"Addebiti", importo:"Importo"};
+const STAT_EURO = ["incasso","extra","importo"];
+const STAT_PER = {servizio:"Per servizio", tipo:"Per tipo", pagamento:"Per pagamento", extra:"Extra per categoria", cliente:"Per cliente", eta:"Per età", formula:"Per formula", zona:"Per zona", priorita:"Per priorità", da:"Per chi scrive", origine:"Per origine"};
+let ST = {per:"7"};
+$("statBtn").addEventListener("click", () => apriStat(VISTA));
+function apriStat(sez){
+  const f = foglio("Statistiche · " + (STAT_SEZ[sez] || ""), '<div class="scelte" id="stPer">' + [["7","7 giorni"],["30","30 giorni"],["anno","Da inizio anno"],["libero","Scegli"]].map(p => '<button type="button" class="chip" data-stp="' + p[0] + '" aria-pressed="' + (ST.per === p[0]) + '">' + p[1] + '</button>').join("") + '</div>' +
+    '<div class="duecol nascosto" id="stLib"><div>' + campo("stDal", "Dal", "date", piuGiorni(oggi(), -29)) + '</div><div>' + campo("stAl", "Al", "date", oggi()) + '</div></div><div id="stCorpo" style="margin-top:12px"><div class="vuoto">Carico...</div></div>');
+  const giro = () => {
+    let dal, al = oggi();
+    if (ST.per === "libero") { dal = $("stDal").value; al = $("stAl").value || oggi(); } else if (ST.per === "anno") dal = oggi().slice(0, 4) + "-01-01"; else dal = piuGiorni(oggi(), -(+ST.per - 1));
+    $("stLib").classList.toggle("nascosto", ST.per !== "libero");
+    $("stCorpo").innerHTML = '<div class="vuoto">Carico...</div>';
+    chiama({az:"app_stat", t:T, sez, dal, al}).then(x => {
+      if (!x || !x.ok) { $("stCorpo").innerHTML = '<div class="vuoto">' + esc((x && x.errore) || "Statistiche non disponibili.") + '</div>'; return; }
+      const val = (kk, n) => STAT_EURO.includes(kk) ? euro(n) : (Math.round(n * 10) / 10).toLocaleString("it-IT");
+      const chiavi = Object.keys(x.tot);
+      if (!chiavi.length) { $("stCorpo").innerHTML = '<div class="vuoto">Nessun dato in questo periodo.</div>'; return; }
+      const prima = chiavi[0], giorni = [];
+      for (let g = x.dal; g <= x.al; g = piuGiorni(g, 1)) giorni.push(g);
+      const sett = giorni.length > 62;   // periodi lunghi: una barra per settimana
+      let barre;
+      if (sett) { const m = {}; giorni.forEach(g => { const l = lunediDi(g); m[l] = (m[l] || 0) + ((x.giorno[g] || {})[prima] || 0); }); barre = Object.keys(m).sort().map(l => ({g:l, v:m[l]})); }
+      else barre = giorni.map(g => ({g, v:(x.giorno[g] || {})[prima] || 0}));
+      const maxB = Math.max(1, ...barre.map(b => b.v));
+      let h = '<div class="stKpi">' + chiavi.map(kk => '<div class="grande"><b>' + val(kk, x.tot[kk]) + '</b><span>' + esc(STAT_ET[kk] || kk) + '</span></div>').join("") + '</div>' +
+        '<h2 style="margin-top:16px">' + esc(STAT_ET[prima] || prima) + (sett ? ' per settimana' : ' giorno per giorno') + '</h2><div class="stBarre">' + barre.map(b => '<div class="stB" title="' + esc(it(b.g) + ": " + val(prima, b.v)) + '"><i style="height:' + Math.round(b.v / maxB * 100) + '%"></i></div>').join("") + '</div>' +
+        '<div class="stAsse"><span>' + esc(it(x.dal)) + '</span><span>' + esc(it(barre[barre.length - 1].g)) + '</span></div>';
+      Object.keys(x.per).forEach(p => {
+        const v = x.per[p], ks = Object.keys(v).sort((a, b) => v[b] - v[a]), mx = Math.max(1, ...ks.map(q => v[q])), eu = p === "extra" || p === "origine";
+        h += '<h2 style="margin-top:16px">' + esc(STAT_PER[p] || p) + '</h2>' + ks.map(q => '<div class="stRiga"><span>' + esc(q || "?") + '</span><div><i style="width:' + Math.round(v[q] / mx * 100) + '%"></i></div><b>' + (eu ? euro(v[q]) : v[q]) + '</b></div>').join("");
+      });
+      $("stCorpo").innerHTML = h;
+    });
+  };
+  f.addEventListener("click", e => { const b = e.target.closest("[data-stp]"); if (!b) return; ST.per = b.dataset.stp; f.querySelectorAll("[data-stp]").forEach(y => y.setAttribute("aria-pressed", y === b)); giro(); });
+  $("stDal").addEventListener("change", giro); $("stAl").addEventListener("change", giro);
+  giro();
+}
 function azioniPiu(){
   const az = [];
   if (puo("consegne","scrivi")) az.push(["consegne", "Nuova consegna", () => { vai("consegne"); setTimeout(() => formConsegna({data:oggi(), tipo:"fare", prio:"Media"}), 300); }]);
@@ -1032,12 +1128,15 @@ function azioniPiu(){
   if (puo("risto","prenota")) az.push(["risto", "Addebito pasto (senza prenotazione)", () => { vai("risto"); setTimeout(nuovoAddebitoRisto, 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito extra (vino, prodotti tipici...)", () => { vai("risto"); setTimeout(() => formExtra({data:oggi(), tipo:"interno", categoria:"vino", quantita:1}), 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Prenota al ristorante", () => { vai("risto"); setTimeout(() => nuovaRisto(""), 300); }]);
-  if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => vai("bici")]);
-  return az;
+  if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => { vai("bici"); setTimeout(() => formNoleggio({dal:oggi(), al:oggi()}), 300); }]);
+  if (puo("anim","gestisci")) az.push(["anim", "Prendi in carico un bambino", () => { vai("anim"); setTimeout(() => formPresenza({tipo:"ludoteca"}), 300); }]);
+  if (puo("barca","uscite")) az.push(["barca", "Nuova uscita in barca", () => { vai("barca"); setTimeout(() => { const b = $("xBaNuova"); if (b) b.click(); }, 900); }]);
+  // Dentro una sotto app le sue azioni vengono per prime.
+  return az.filter(a => a[0] === VISTA).concat(az.filter(a => a[0] !== VISTA));
 }
 $("piuBtn").addEventListener("click", () => {
   const az = azioniPiu();
-  const f = foglio("Nuovo", az.length ? az.map((a, i) => '<button class="antRiga" type="button" data-piu="' + i + '">' + icoSez(a[0], "ico") + '<span class="tx"><b>' + esc(a[1]) + '</b></span></button>').join("") : '<p class="piccolo">Niente da creare con i tuoi permessi.</p>');
+  const f = foglio("Nuovo", az.length ? az.map((a, i) => (i > 0 && az[i - 1][0] === VISTA && a[0] !== VISTA ? '<p class="piccolo" style="margin:14px 0 6px">Altro</p>' : '') + '<button class="antRiga" type="button" data-piu="' + i + '">' + icoSez(a[0], "ico") + '<span class="tx"><b>' + esc(a[1]) + '</b></span></button>').join("") : '<p class="piccolo">Niente da creare con i tuoi permessi.</p>');
   f.addEventListener("click", e => { const b = e.target.closest("[data-piu]"); if (b) { chiudiFogli(); az[+b.dataset.piu][2](); } });
 });
 function apriSezione(k){
@@ -1118,6 +1217,29 @@ async function statoNotifiche(){
     else { st.textContent = "Spente su questo dispositivo."; $("nAttiva").classList.remove("nascosto"); }
   } catch (e) { st.textContent = "Notifiche non disponibili qui."; }
 }
+// Notifiche: appena si entra (o si installa) l'app le chiede, senza aspettare che uno vada nel profilo.
+function dopoAccesso(){ caricaAvatar(); setTimeout(chiediNotifiche, 1200); }
+function chiediNotifiche(){
+  try {
+    if (!IO || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window) || Notification.permission !== "default") return;
+    const dopo = +(localStorage.getItem("notifDopo") || 0); if (Date.now() < dopo) return;
+  } catch (e) { return; }
+  const f = foglio("Attivi le notifiche?", '<p style="margin-top:0">Così ti arrivano subito le consegne, i lavori assegnati e le prenotazioni nuove, anche con l\'app chiusa.</p>' +
+    '<div class="err" id="ntErr"></div><div class="riga"><button class="btn pieno" type="button" id="ntSi" style="flex:1">Attiva</button><button class="btn" type="button" id="ntNo">Più tardi</button></div>');
+  $("ntNo").addEventListener("click", () => { try { localStorage.setItem("notifDopo", String(Date.now() + 3 * 86400000)); } catch (e) {} chiudiFogli(); });
+  $("ntSi").addEventListener("click", async () => {
+    $("ntSi").disabled = true;
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") throw new Error("permesso non dato");
+      const reg = REG || await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64(IO.vapid)});
+      const x = await chiama({az:"app_push_iscrivi", t:T, sub:sub.toJSON()});
+      if (!x || !x.ok) throw new Error((x && x.errore) || "non salvata");
+      chiudiFogli();
+    } catch (e) { $("ntErr").textContent = "Non attivate: " + (e.message || e) + ". Si possono attivare dopo dal profilo."; $("ntSi").disabled = false; }
+  });
+}
 $("nAttiva").addEventListener("click", async () => {
   const b = $("nAttiva"); b.disabled = true; $("nErr").textContent = "";
   try {
@@ -1152,6 +1274,7 @@ function caricaAnim(){
   $("anTabs").querySelector('[data-at="arch"]').classList.toggle("nascosto", !puo("anim","gestisci"));
   dati("presenze").then(x => { AN.pres = (x && x.righe) || []; disegnaAnim(); });
 }
+document.addEventListener("click", e => { const g = e.target.closest("[data-angiorno]"); if (g) { AN.giornoA = piuGiorni(AN.giornoA || oggi(), +g.dataset.angiorno); disegnaAnim(); } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-at]"); if (b) { AN.tab = b.dataset.at; document.querySelectorAll("[data-at]").forEach(x => x.setAttribute("aria-selected", x === b)); disegnaAnim(); } });
 function disegnaAnim(){
   const col = colori(), dentro = r => !r.uscita;
@@ -1164,7 +1287,7 @@ function disegnaAnim(){
       return r.length ? r.map(p => '<button class="voce" type="button" data-pres="' + esc(p.id) + '" style="border-left-color:' + col[tipo] + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">dalle ' + esc(oraDi(p.arrivo)) + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div>' +
         (p.uscita ? '<span class="etic e-no">Ritirato: togliere il braccialetto</span>' : '') + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '</button>').join("") : '<div class="vuoto">Nessun bambino.</div>';
     };
-    c.innerHTML = (puo("anim","gestisci") ? '<button class="btn pieno" type="button" id="anNuovo" style="width:100%;margin-bottom:12px">+ Prendi in carico un bambino</button>' : '') +
+    c.innerHTML = (puo("anim","gestisci") ? '<div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="anNuovo">+ Prendi in carico un bambino</button></div>' : '') +
       '<div class="colonne2"><div><h2>Ludoteca</h2><div class="lista">' + lista("ludoteca") + '</div></div><div><h2>Nursery</h2><div class="lista">' + lista("nursery") + '</div></div></div>';
     if ($("anNuovo")) $("anNuovo").addEventListener("click", () => formPresenza({tipo:"ludoteca"}));
   } else if (AN.tab === "pren") {
@@ -1177,7 +1300,17 @@ function disegnaAnim(){
       AN.pren = r;
     });
   } else {
-    c.innerHTML = '<input type="search" id="anCerca" placeholder="Cerca per nome, adulto, camera o telefono"><div class="lista" id="anArch" style="margin-top:12px"><div class="vuoto">Scrivi almeno due lettere.</div></div>';
+    // Archivio (07/12): i bambini passati giorno per giorno, anche quelli gia' riconsegnati; sotto la ricerca per nome.
+    AN.giornoA = AN.giornoA || oggi();
+    c.innerHTML = '<div class="riga" style="margin-top:0"><button class="btn" type="button" data-angiorno="-1" aria-label="Giorno prima">&larr;</button><input type="date" id="anGiornoA" value="' + AN.giornoA + '" style="max-width:180px"><button class="btn" type="button" data-angiorno="1" aria-label="Giorno dopo">&rarr;</button><b>' + esc(itLungo(AN.giornoA)) + '</b></div>' +
+      '<div class="lista" id="anGiorno" style="margin-top:10px"><div class="vuoto">Carico...</div></div>' +
+      '<h2 style="margin-top:18px">Cerca un bambino</h2><input type="search" id="anCerca" placeholder="Cerca per nome, adulto, camera o telefono"><div class="lista" id="anArch" style="margin-top:12px"><div class="vuoto">Scrivi almeno due lettere.</div></div>';
+    $("anGiornoA").addEventListener("change", () => { AN.giornoA = $("anGiornoA").value || oggi(); disegnaAnim(); });
+    dati("presenze", {dal:AN.giornoA, al:AN.giornoA}).then(x => {
+      const r = ((x && x.righe) || []).sort((a, b) => String(a.arrivo).localeCompare(b.arrivo)), col = colori();
+      $("anGiorno").innerHTML = r.length ? '<p class="piccolo" style="margin:0 0 6px">' + r.filter(p => p.tipo === "ludoteca").length + ' in ludoteca, ' + r.filter(p => p.tipo === "nursery").length + ' in nursery.</p>' + r.map(p => '<div class="voce" style="cursor:default;border-left-color:' + (col[p.tipo] || "#e9dcc9") + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(oraDi(p.arrivo)) + (p.uscita ? '-' + esc(oraDi(p.uscita)) : ' · ancora dentro') + '</span></div>' +
+        '<div class="sub">' + esc([p.tipo === "nursery" ? "Nursery" : "Ludoteca", p.camera ? "camera " + p.camera : "", p.adulto, p.ritirato ? "ritirato da " + p.ritirato : ""].filter(Boolean).join(" · ")) + '</div>' + (p.da ? '<div class="sub">' + avatar(p.da) + esc(p.da) + '</div>' : '') + '</div>').join("") : '<div class="vuoto">Nessun bambino in questo giorno.</div>';
+    });
     let tm = null;
     $("anCerca").addEventListener("input", () => {
       clearTimeout(tm); const q = $("anCerca").value.trim(); if (q.length < 2) return;
@@ -1229,7 +1362,7 @@ function formPresenza(p){
 }
 function apriPresenza(p){
   const lud = p.tipo === "ludoteca", gest = puo("anim","gestisci");
-  const f = foglio(p.nome, '<p class="piccolo" style="margin-top:0">' + (lud ? "Ludoteca" : "Nursery") + ' dalle ' + esc(oraDi(p.arrivo)) + (p.camera ? ' · camera ' + esc(p.camera) : '') + ' · preso in carico da ' + esc(p.da) + '</p>' +
+  const f = foglio(p.nome, '<p class="piccolo" style="margin-top:0">' + (lud ? "Ludoteca" : "Nursery") + ' dalle ' + esc(oraDi(p.arrivo)) + (p.camera ? ' · camera ' + esc(p.camera) : '') + ' · preso in carico da ' + avatar(p.da) + esc(p.da) + '</p>' +
     (p.adulto || p.telefono ? '<div class="card" style="box-shadow:none;border:1.5px solid var(--bordo)"><b>' + esc(p.adulto || "Adulto") + '</b><br>' + (p.telefono ? '<a href="tel:' + esc(p.telefono.replace(/\s/g, "")) + '">' + esc(p.telefono) + '</a>' : '') + '</div>' : '') +
     '<label class="campo" for="fNota">Nota</label><textarea id="fNota"' + (gest ? '' : ' readonly') + '>' + esc(p.nota || "") + '</textarea>' +
     (gest ? '<div class="riga" style="margin-top:8px"><button class="btn" type="button" id="fSalvaNota">Salva la nota</button></div>' +
@@ -1296,7 +1429,6 @@ function prezzoBici(tipo, dal, al, plus){
   return Math.round((sett * Number(tp.settimana || 0) + Math.min(resto * Number(tp.giorno || 0), tp.settimana ? Number(tp.settimana) : Infinity)) * 100) / 100;
 }
 function caricaBici(){
-  document.querySelector('[data-bt="parco"]').classList.toggle("nascosto", !puo("bici","parco"));
   const al = piuGiorni(BI.da, BI.giorni - 1), da = piuGiorni(oggi(), -60) < BI.da ? piuGiorni(oggi(), -60) : BI.da;
   Promise.all([dati("bici"), dati("noleggi", {dal:da, al:piuGiorni(al, 60)})]).then(([a, b]) => {
     BI.bici = ((a && a.righe) || []).sort((x, y) => x.numero - y.numero); BI.nol = (b && b.righe) || []; disegnaBici();
@@ -1317,7 +1449,7 @@ function statoOggi(n){
 const ET_OGGI = {consegna:["Da consegnare oggi","e-avv"], ritardo:["In ritardo","e-no"], rientro:["Rientra oggi","e-avv"], fuori:["Fuori","e-ok"], completare:["Chiave o controllo da fare","e-no"], futura:["Prenotata","e-neutro"]};
 function libereOggi(){
   const g = oggi();
-  return BI.bici.filter(b => b.attiva === "si" && !BI.nol.some(n => n.bici === b.id && (n.stato === "In corso" || (n.stato === "Prenotato" && n.dal <= g && n.al >= g))));
+  return BI.bici.filter(b => b.attiva === "si" && !b.manut && !BI.nol.some(n => n.bici === b.id && (n.stato === "In corso" || (n.stato === "Prenotato" && n.dal <= g && n.al >= g))));
 }
 function disegnaConti(){
   const cl = BI.nol.map(statoOggi), fuori = BI.nol.filter(n => n.stato === "In corso").length;
@@ -1339,12 +1471,12 @@ function cartaNoleggio(n){
 function disegnaBici(){
   disegnaConti();
   const c = $("biCorpo"), attive = BI.bici.filter(b => b.attiva === "si" && (!BI.tipo || b.tipo === BI.tipo));
-  const nuovo = puo("bici","noleggia") ? '<button class="btn pieno" type="button" id="biNuovo">+ Nuovo noleggio</button>' : '';
+  const nuovo = puo("bici","noleggia") ? '<button class="ins btn pieno" type="button" id="biNuovo">+ Nuovo noleggio</button>' : '';
   const filtro = '<select id="biTipo" style="max-width:200px"><option value="">Tutti i tipi</option>' + (IMP.bici_tipi || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === BI.tipo ? ' selected' : '') + '>' + esc(t.nome) + '</option>').join("") + '</select>';
   if (BI.tab === "oggi") {
     const q = BI.cerca.toLowerCase();
     const trova = n => { const b = BI.bici.find(x => x.id === n.bici); return !q || (n.camera + " " + n.cognome).toLowerCase().includes(q) || String(b && b.numero) === q; };
-    let h = '<div class="riga" style="margin-top:0">' + nuovo + '<input type="search" id="biCerca" placeholder="Camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="max-width:280px"></div>';
+    let h = '<div class="riga barraAz" style="margin-top:0">' + nuovo + '<input type="search" id="biCerca" placeholder="Camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="max-width:280px"></div>';
     if (BI.filtro === "libere") {
       const l = libereOggi().filter(b => (!BI.tipo || b.tipo === BI.tipo) && (!q || String(b.numero) === q));
       h += '<div class="riga">' + filtro + '</div><div class="lista l2" style="margin-top:12px">' + (l.length ? l.map(b => '<div class="voce div"><div class="su"><h3>Bici ' + b.numero + '</h3><span class="q">' + esc(tipoBici(b.tipo).nome) + '</span></div><div class="sub">' + esc(String(b.accessori || "").split("|").filter(String).join(", ") || "Nessun accessorio") + '</div>' + (puo("bici","noleggia") ? '<div class="azioniV"><button class="btn pieno" type="button" data-libera="' + esc(b.id) + '|' + oggi() + '">Noleggia</button></div>' : '') + '</div>').join("") : '<div class="vuoto">Nessuna bici libera.</div>') + '</div>';
@@ -1387,9 +1519,13 @@ function disegnaBici(){
     $("biStor").addEventListener("input", () => { clearTimeout(tm); BI.cerca = $("biStor").value.trim(); tm = setTimeout(cerca, 350); });
     cerca();
   } else {
-    c.innerHTML = '<div class="riga" style="margin-top:0"><button class="btn pieno" type="button" id="biAgg">+ Aggiungi bici</button>' + filtro + '</div><div class="lista l2" style="margin-top:12px">' +
-      (BI.bici.filter(b => !BI.tipo || b.tipo === BI.tipo).map(b => '<button class="voce" type="button" data-bici="' + esc(b.id) + '"><div class="su"><h3>N° ' + b.numero + '</h3><span class="q">' + esc(tipoBici(b.tipo).nome) + '</span></div><div class="sub">' + esc(String(b.accessori || "").split("|").filter(String).join(", ") || "Nessun accessorio") + '</div>' + (b.attiva === "si" ? '' : '<span class="etic e-neutro">Ferma</span>') + (b.note ? '<span class="etic e-neutro">' + esc(b.note) + '</span>' : '') + '</button>').join("") || '<div class="vuoto">Il parco è vuoto: aggiungi le bici.</div>') + '</div>';
-    $("biAgg").addEventListener("click", () => formBici({}));
+    // Le bici: stato di ognuna e messa in manutenzione. Aggiungerle e modificarle si fa in Impostazioni > Biciclette.
+    const g = oggi();
+    const stato = b => b.manut ? ["In manutenzione","e-no","#e95770"] : b.attiva !== "si" ? ["Fuori servizio","e-neutro","#b9b3a6"]
+      : BI.nol.some(n => n.bici === b.id && n.stato === "In corso") ? ["Fuori a noleggio","e-avv","#e3c56f"] : ["Disponibile","e-ok","#7ea212"];
+    const el = BI.bici.filter(b => !BI.tipo || b.tipo === BI.tipo);
+    c.innerHTML = '<div class="riga" style="margin-top:0">' + filtro + (puo("imp","tutto") ? '<button class="btn piccoloB" type="button" data-vaiimp="bici">Aggiungi o modifica in Impostazioni</button>' : '') + '</div><div class="lista l2" style="margin-top:12px">' +
+      (el.map(b => { const st = stato(b); return '<button class="voce" type="button" data-sbici="' + esc(b.id) + '" style="border-left-color:' + st[2] + '"><div class="su"><h3>N° ' + b.numero + '</h3><span class="q">' + esc(tipoBici(b.tipo).nome) + '</span></div><span class="etic ' + st[1] + '">' + st[0] + '</span>' + (b.accessori ? '<div class="sub">' + esc(String(b.accessori).split("|").join(", ")) + '</div>' : '') + '</button>'; }).join("") || '<div class="vuoto">Nessuna bici. Si aggiungono in Impostazioni › Biciclette.</div>') + '</div>';
   }
   if ($("biNuovo")) $("biNuovo").addEventListener("click", () => formNoleggio({dal:oggi(), al:oggi()}));
   if ($("biTipo")) $("biTipo").addEventListener("change", () => { BI.tipo = $("biTipo").value; disegnaBici(); });
@@ -1414,12 +1550,27 @@ document.addEventListener("click", e => {
   const l = e.target.closest("[data-libera]"); if (l && puo("bici","noleggia")) { const [b, g] = l.dataset.libera.split("|"); formNoleggio({bici:b, dal:g, al:g, stato:g === oggi() ? "In corso" : "Prenotato"}); return; }
   const n = e.target.closest("[data-nol]"); if (n) { const x = BI.nol.find(y => y.id === n.dataset.nol); if (x) formNoleggio(x); return; }
   const st = e.target.closest("[data-nolst]"); if (st) { formNoleggio(JSON.parse(st.dataset.nolst)); return; }
-  const b = e.target.closest("[data-bici]"); if (b) { const x = BI.bici.find(y => y.id === b.dataset.bici); if (x) formBici(x); }
+  const b = e.target.closest("[data-bici]"); if (b) { const x = BI.bici.find(y => y.id === b.dataset.bici); if (x) formBici(x); return; }
+  const sb = e.target.closest("[data-sbici]"); if (sb) { const x = BI.bici.find(y => y.id === sb.dataset.sbici); if (x) schedaBici(x); }
 });
+// Scheda di una bici nella sotto app: stato, prossimi noleggi, messa in manutenzione.
+function schedaBici(b){
+  const g = oggi(), pros = BI.nol.filter(n => n.bici === b.id && (n.stato === "Prenotato" || n.stato === "In corso") && n.al >= g).sort((x, y) => x.dal.localeCompare(y.dal));
+  const puoM = puo("manut","segnala") || puo("manut","lavora") || puo("bici","noleggia");
+  const f = foglio("Bici N° " + b.numero, '<p class="piccolo" style="margin-top:0">' + esc(nomeBici(b)) + (b.note ? '<br>' + esc(b.note) : '') + '</p>' +
+    (b.manut ? '<div class="avviso rosso">In manutenzione: non si può noleggiare finché il lavoro non è segnato come fatto.</div>' + (vede("manut") ? '<button class="btn" type="button" id="sbVedi" style="width:100%;margin-top:10px">Apri il lavoro</button>' : '') : '') +
+    '<h2 style="margin-top:16px">Prossimi noleggi</h2>' + (pros.length ? pros.map(n => '<div class="riga" style="margin:4px 0"><span>' + esc(n.stato === "In corso" ? "Fuori adesso" : it(n.dal) + (n.al !== n.dal ? " → " + it(n.al) : "")) + ' · camera ' + esc(n.camera) + '</span></div>').join("") : '<p class="piccolo">Nessuno.</p>') +
+    (!b.manut && puoM ? '<button class="btn pieno" type="button" id="sbManut" style="width:100%;margin-top:14px">Metti in manutenzione</button>' : ''));
+  if ($("sbVedi")) $("sbVedi").addEventListener("click", () => { chiudiFogli(); location.href = "?s=manut&id=" + encodeURIComponent(b.manut); });
+  if ($("sbManut")) $("sbManut").addEventListener("click", () => {
+    if (pros.length && !confirm("La bici " + b.numero + " ha " + pros.length + (pros.length === 1 ? " noleggio" : " noleggi") + " in programma: andrà sostituita. Continuo?")) return;
+    chiudiFogli(); formManut({bici:b.id, zona:"Biciclette", luogo:"Bici N° " + b.numero}, () => caricaBici());
+  });
+}
 function formNoleggio(n){
   const ro = !puo("bici","noleggia"), dis = ro ? ' disabled' : '';
-  const opz = BI.bici.filter(b => b.attiva === "si" || b.id === n.bici).map(b => '<option value="' + esc(b.id) + '"' + (b.id === n.bici ? ' selected' : '') + '>' + esc(nomeBici(b)) + '</option>').join("");
-  const storia = n.id ? '<p class="piccolo">' + [n.da ? 'Inserito da ' + esc(n.da) + ' il ' + esc(it(n.creato)) : '', n.consegnata ? 'consegnata il ' + esc(it(n.consegnata)) + ' alle ' + esc(oraDi(n.consegnata)) + ' (' + esc(n.consegnata_da) + ')' : '', n.riconsegnata ? 'riconsegnata il ' + esc(it(n.riconsegnata)) + ' alle ' + esc(oraDi(n.riconsegnata)) + ' (' + esc(n.riconsegnata_da) + ')' + (si(n.chiave) ? ', chiave tornata' : ', CHIAVE DA RESTITUIRE') + (si(n.controllata) ? ', controllata' : ', DA CONTROLLARE') : ''].filter(String).join(', ') + '</p>' : '';
+  const opz = BI.bici.filter(b => (b.attiva === "si" && !b.manut) || b.id === n.bici).map(b => '<option value="' + esc(b.id) + '"' + (b.id === n.bici ? ' selected' : '') + '>' + esc(nomeBici(b)) + '</option>').join("");
+  const storia = n.id ? '<p class="piccolo">' + [n.da ? 'Inserito da ' + avatar(n.da) + esc(n.da) + ' il ' + esc(it(n.creato)) : '', n.consegnata ? 'consegnata il ' + esc(it(n.consegnata)) + ' alle ' + esc(oraDi(n.consegnata)) + ' (' + esc(n.consegnata_da) + ')' : '', n.riconsegnata ? 'riconsegnata il ' + esc(it(n.riconsegnata)) + ' alle ' + esc(oraDi(n.riconsegnata)) + ' (' + esc(n.riconsegnata_da) + ')' + (si(n.chiave) ? ', chiave tornata' : ', CHIAVE DA RESTITUIRE') + (si(n.controllata) ? ', controllata' : ', DA CONTROLLARE') : ''].filter(String).join(', ') + '</p>' : '';
   const f = foglio(n.id ? "Noleggio" : "Nuovo noleggio", storia +
     '<label class="campo" for="fBici">Bici *</label><select id="fBici"' + dis + '><option value="">Scegli la bici</option>' + opz + '</select>' +
     '<div class="duecol"><div>' + campo("fCam", "Camera *", "text", n.camera, ' inputmode="numeric"' + dis) + '</div><div>' + campo("fCogn", "Cognome", "text", n.cognome, dis) + '</div></div>' +
@@ -1447,6 +1598,15 @@ function formNoleggio(n){
     salva("noleggi", r).then(x => { if (!x || !x.ok) { $("fErr").textContent = (x && x.errore) || "Non salvato."; $("fSalva").disabled = false; return; } chiudiFogli(); caricaBici(); });
   });
 }
+const dopoBici = () => VISTA === "imp" ? elencoBiciImp() : caricaBici();
+// Impostazioni > Biciclette: l'elenco delle bici, da qui si aggiungono e si modificano.
+function elencoBiciImp(){
+  const box = $("iBiciElenco"); if (!box) return;
+  dati("bici").then(a => {
+    BI.bici = ((a && a.righe) || []).sort((x, y) => x.numero - y.numero);
+    box.innerHTML = BI.bici.length ? BI.bici.map(b => '<button class="chip" type="button" data-bici="' + esc(b.id) + '" style="' + (b.manut ? 'border-color:#e95770;color:#b02a46' : b.attiva !== "si" ? 'opacity:.55' : '') + '">N° ' + b.numero + ' · ' + esc(tipoBici(b.tipo).nome) + (b.manut ? ' · in manutenzione' : '') + '</button>').join("") : '<span class="piccolo">Nessuna bici ancora.</span>';
+  });
+}
 function formBici(b){
   const acc = String(b.accessori || "").split("|");
   const f = foglio(b.id ? "Bici N° " + b.numero : "Aggiungi bici",
@@ -1454,18 +1614,19 @@ function formBici(b){
     '<label class="campo">Tipo</label>' + chips("tipo", (IMP.bici_tipi || []).map(t => [t.id, t.nome]), b.tipo || ((IMP.bici_tipi || [])[0] || {}).id) +
     '<label class="campo">Accessori</label><div>' + (IMP.bici_accessori || []).map(a => '<label class="sw" style="padding:6px 0"><input type="checkbox" data-acc="' + esc(a) + '"' + (acc.includes(a) ? ' checked' : '') + '> ' + esc(a) + '</label>').join("") + '</div>' +
     '<label class="sw" style="margin-top:8px"><input type="checkbox" id="fAtt"' + (b.id ? (b.attiva === "si" ? ' checked' : '') : ' checked') + '> In servizio (si può noleggiare)</label>' +
+    (b.manut ? '<label class="sw" style="margin-top:8px;padding:10px;border-radius:12px;background:#fde3e8"><input type="checkbox" id="fSblocca"> È in manutenzione: rimettila disponibile senza aspettare la chiusura del lavoro</label>' : '') +
     '<label class="campo" for="fNote">Note</label><textarea id="fNote">' + esc(b.note || "") + '</textarea><div class="err" id="fErr"></div><button class="btn pieno" type="button" id="fSalva" style="width:100%">Salva</button>');
   $("fSalva").addEventListener("click", async () => {
     const da = Math.round(+$("fNum").value), a = $("fNumA") && $("fNumA").value ? Math.round(+$("fNumA").value) : da;
     if (!(da > 0) || a < da || a - da > 200) { $("fErr").textContent = "Controlla i numeri."; return; }
-    const base = {tipo:valChip(f, "tipo"), accessori:[...f.querySelectorAll("[data-acc]:checked")].map(c => c.dataset.acc), attiva:$("fAtt").checked, note:$("fNote").value.trim()};
+    const base = {tipo:valChip(f, "tipo"), accessori:[...f.querySelectorAll("[data-acc]:checked")].map(c => c.dataset.acc), attiva:$("fAtt").checked, note:$("fNote").value.trim(), sblocca:!!($("fSblocca") && $("fSblocca").checked)};
     $("fSalva").disabled = true;
     for (let n = da; n <= a; n++) {
       $("fErr").textContent = a > da ? "Salvo la bici " + n + "..." : "";
       const x = await salva("bici", Object.assign({id:b.id, numero:n}, base));
-      if (!x || !x.ok) { $("fErr").textContent = (x && x.errore) || "Non salvato."; $("fSalva").disabled = false; caricaBici(); return; }
+      if (!x || !x.ok) { $("fErr").textContent = (x && x.errore) || "Non salvato."; $("fSalva").disabled = false; dopoBici(); return; }
     }
-    chiudiFogli(); caricaBici();
+    chiudiFogli(); dopoBici();
   });
 }
 
@@ -1547,7 +1708,7 @@ function apriRisto(){
   const ng = ["L","M","M","G","V","S","D"];
   c.innerHTML = '<div class="riga" style="margin-top:0;align-items:center"><button class="btn" type="button" data-rgiorno="-7" aria-label="Settimana prima">&larr;</button><b style="flex:1;text-align:center">' + esc(itLungo(RI.data)) + '</b><button class="btn" type="button" data-rgiorno="7" aria-label="Settimana dopo">&rarr;</button></div>' +
     '<div class="settimana">' + giorni.map((g, i) => '<button type="button" class="giornoB" data-rdata="' + g + '" aria-pressed="' + (g === RI.data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + ng[i] + '</small><b>' + +g.slice(8) + '</b><small class="gCop" data-gcop="' + g + '"></small></button>').join("") + '</div>' +
-    '<div class="riga">' + (puo("risto","prenota") ? '<button class="btn pieno" type="button" data-rnuova="">+ Nuova prenotazione</button><button class="btn" type="button" id="riAdd">+ Addebito pasto</button><button class="btn" type="button" id="riExtra">+ Addebito extra</button>' : '') + (RI.data !== oggi() ? '<button class="btn" type="button" data-rdata="' + oggi() + '">Oggi</button>' : '') + '</div>' +
+    '<div class="riga barraAz">' + (puo("risto","prenota") ? '<button class="ins btn pieno" type="button" data-rnuova="">+ Nuova prenotazione</button><button class="ins btn" type="button" id="riAdd">+ Addebito pasto</button><button class="ins btn" type="button" id="riExtra">+ Addebito extra</button>' : '') + (RI.data !== oggi() ? '<button class="btn" type="button" data-rdata="' + oggi() + '">Oggi</button>' : '') + '</div>' +
     '<div id="riElenco"><div class="vuoto">Carico...</div></div>';
   Promise.all([dati("risto", {dal:giorni[0], al:giorni[6]}), dati("risto_extra", {dal:RI.data, al:RI.data})]).then(([x, xe]) => {
     const tutte = ((x && x.righe) || []).filter(r => r.stato !== "Annullato");
@@ -1626,13 +1787,13 @@ function formExtra(r){
 function apriPrenRisto(p){ const f = foglio("Prenotazione", '<div id="riMod"></div>'); formRisto(f.querySelector("#riMod"), p, () => { chiudiFogli(); apriRisto(); }); }
 // Chi entra al ristorante senza aver prenotato: si registra subito, con l'ora di adesso.
 function nuovoAddebitoRisto(){
-  const servizi = IMP.risto_servizi || [], d = new Date(), adesso = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const servizi = IMP.risto_servizi || [], d = oraIT(), adesso = pad(d.getHours()) + ":" + pad(d.getMinutes());
   const sv = servizi.find(s => s.dalle && s.alle && adesso >= s.dalle && adesso <= s.alle) || servizi.filter(s => s.dalle > adesso).sort((a, b) => a.dalle.localeCompare(b.dalle))[0] || servizi[servizi.length - 1] || {};
   const f = foglio("Nuovo addebito pasto", '<p class="piccolo" style="margin-top:0">Per chi viene al ristorante senza aver prenotato. Scegli camera o esterno e le persone: il totale si calcola da solo.</p><div id="riAddF"></div>');
   formRisto(f.querySelector("#riAddF"), {data:oggi(), servizio:sv.id, tipo:"interno", adulti:2, ragazzi:0, bambini:0, infanti:0, stato:"In camera", senza:true}, () => { chiudiFogli(); RI.data = oggi(); apriRisto(); });
 }
 function nuovaRisto(sv){
-  const servizi = IMP.risto_servizi || [], ora = new Date().getHours();
+  const servizi = IMP.risto_servizi || [], ora = oraIT().getHours();
   const def = sv || ((servizi.find(s => s.id === "pranzo") && ora < 15 && RI.data === oggi()) ? "pranzo" : (servizi.find(s => s.id === "cena") ? "cena" : (servizi[0] || {}).id));
   const f = foglio("Nuova prenotazione", '<div id="riNuova"></div>');
   formRisto(f.querySelector("#riNuova"), {data:RI.data, servizio:def, tipo:"interno", adulti:2, ragazzi:0, bambini:0, infanti:0, stato:"Da pagare"}, () => { chiudiFogli(); apriRisto(); });
@@ -1699,7 +1860,7 @@ function formRisto(box, r, fatto){
   });
   oreDi(); agg();
   if (add) { let n = 0; box.querySelectorAll(".passo:not(.nascosto) > b").forEach(b => { b.textContent = b.textContent.replace(/^\d+\./, ++n + "."); }); }
-  if (add && !valChip(box, "ora")) { const d = new Date(); r.ora = pad(d.getHours()) + ":" + pad(d.getMinutes() - d.getMinutes() % 15); }
+  if (add && !valChip(box, "ora")) { const d = oraIT(); r.ora = pad(d.getHours()) + ":" + pad(d.getMinutes() - d.getMinutes() % 15); }
   if (ro) box.querySelectorAll("input,textarea,button.chip,.pm button,#rCambiaP").forEach(x => x.disabled = true);
   if (q("#rSalva")) q("#rSalva").addEventListener("click", () => {
     const x = leggi();
@@ -1728,7 +1889,7 @@ function apriConsegne(){
   const ng = ["L","M","M","G","V","S","D"];
   c.innerHTML = '<div class="riga" style="margin-top:0;align-items:center"><button class="btn" type="button" data-cog="-7" aria-label="Settimana prima">&larr;</button><b style="flex:1;text-align:center">' + esc(itLungo(CO.data)) + '</b><button class="btn" type="button" data-cog="7" aria-label="Settimana dopo">&rarr;</button></div>' +
     '<div class="settimana">' + giorni.map((g, i) => '<button type="button" class="giornoB" data-codata="' + g + '" aria-pressed="' + (g === CO.data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + ng[i] + '</small><b>' + +g.slice(8) + '</b></button>').join("") + '</div>' +
-    '<div class="riga">' + (puo("consegne","scrivi") ? '<button class="btn pieno" type="button" id="coNuova">+ Nuova consegna</button>' : '') + (CO.data !== oggi() ? '<button class="btn" type="button" data-codata="' + oggi() + '">Oggi</button>' : '') + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
+    '<div class="riga barraAz">' + (puo("consegne","scrivi") ? '<button class="ins btn pieno" type="button" id="coNuova">+ Nuova consegna</button>' : '') + (CO.data !== oggi() ? '<button class="btn" type="button" data-codata="' + oggi() + '">Oggi</button>' : '') + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
     '<div id="coLista"><div class="vuoto">Carico...</div></div>';
   if ($("coNuova")) $("coNuova").addEventListener("click", () => formConsegna({data:CO.data, tipo:"fare", prio:"Media"}));
   if ($("coTutte")) $("coTutte").addEventListener("change", e => { CO.tutte = e.target.checked; disegnaConsegne(); });
@@ -1767,7 +1928,7 @@ function cartaConsegna(r){
   return '<div class="voce" role="button" tabindex="0" data-cons="' + esc(r.id) + '" style="border-left-color:' + PRIO_C[r.prio] + '">' +
     '<div class="su"><h3>' + esc(r.titolo) + '</h3><span class="etic e-neutro" style="white-space:nowrap;flex:none">' + TIPO_N[r.tipo] + '</span></div>' +
     (r.testo ? '<div class="sub" style="white-space:pre-line">' + esc(r.testo.length > 180 ? r.testo.slice(0, 180) + "..." : r.testo) + '</div>' : '') +
-    '<div class="sub">' + esc([r.rif, "per " + perChi(r), "da " + r.da + " " + it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
+    '<div class="sub">' + avatar(r.da) + esc([r.rif, "per " + perChi(r), "da " + r.da + " " + it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
     (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + (az ? '<div class="riga" style="margin-top:8px">' + az + '</div>' : '') + '</div>';
 }
 function azioneConsegna(id, az, b, nota){
@@ -1777,7 +1938,7 @@ function azioneConsegna(id, az, b, nota){
 function apriConsegna(r){
   const f = foglio(r.titolo, '<p class="piccolo" style="margin-top:0"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:' + PRIO_C[r.prio] + '"></span> Priorità ' + r.prio.toLowerCase() + ' · ' + TIPO_N[r.tipo] + ' · ' + esc(itLungo(r.data)) + '</p>' +
     (r.testo ? '<p style="white-space:pre-line">' + esc(r.testo) + '</p>' : '') + (r.rif ? '<p><b>Riferimento:</b> ' + esc(r.rif) + '</p>' : '') +
-    '<p class="piccolo">Per ' + esc(perChi(r)) + ' · scritta da ' + esc(r.da) + ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) + '</p>' +
+    '<p class="piccolo">Per ' + esc(perChi(r)) + ' · scritta da ' + avatar(r.da) + esc(r.da) + ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) + '</p>' +
     (r.tipo === "leggere" ? '<div class="passo"><b>Chi l\'ha letta</b>' + (r.destinatari.length ? '<div class="lista l2" style="margin-top:6px">' + r.destinatari.map(n => { const l = r.lette.find(x => x.nome === n); return '<div class="sub">' + (l ? '✓ ' : '○ ') + esc(n) + (l ? ' · ' + esc(it(l.quando)) + ' ' + esc(oraDi(l.quando)) : ' · non ancora') + '</div>'; }).join("") + '</div>' : '') + '</div>' : '') +
     (r.stato === "Chiusa" ? '<p><b>' + (r.tipo === "fare" ? "Fatta" : "Chiusa") + ' da ' + esc(r.chiusa_da) + '</b> il ' + esc(it(r.chiusa_il)) + ' alle ' + esc(oraDi(r.chiusa_il)) + (r.nota_chiusura ? ': ' + esc(r.nota_chiusura) : '') + '</p>' : '') +
     (r.stato !== "Chiusa" && r.apertaPerMe && r.tipo !== "leggere" ? '<label class="campo" for="coNotaCh">Nota (facoltativa)</label><input type="text" id="coNotaCh" placeholder="es. chiamato il cliente, tutto a posto">' : '') +
@@ -1797,9 +1958,12 @@ function personeConsegne(){
 }
 function formConsegna(r){
   personeConsegne().then(() => {
-    let dest = {tutti:false, gruppi:(IMP && IMP.consegne_dest) || ["ricevimento"], persone:[]};
+    // Le consegne sono solo della reception (Ale, 07/12): giorno, notte o una persona della reception.
+    const ric = id => /^ricevimento/.test(id);
+    let dest = {tutti:false, gruppi:((IMP && IMP.consegne_dest) || ["ricevimento"]).filter(ric), persone:[]};
     try { if (r.dest) dest = JSON.parse(r.dest); } catch (e) {}
-    const gr = CO.gruppi.filter(g => g.id !== "admin"), pers = CO.persone.filter(p => p.nome !== IO.nome);
+    if (dest.tutti) dest = {tutti:false, gruppi:CO.gruppi.filter(g => ric(g.id)).map(g => g.id), persone:dest.persone || []};
+    const gr = CO.gruppi.filter(g => ric(g.id)), pers = CO.persone.filter(p => p.nome !== IO.nome && (ric(p.gruppo) || p.gruppo === "admin"));
     const f = foglio(r.id ? "Modifica consegna" : "Nuova consegna",
       '<label class="campo">Che cos\'è</label>' + chips("ctipo", [["fare","Da fare"],["leggere","Da leggere"],["nota","Nota da tenere d\'occhio"],["altro","Altro"]], r.tipo) +
       '<p class="piccolo" id="coSpiega" style="margin:6px 0 0"></p>' +
@@ -1807,9 +1971,9 @@ function formConsegna(r){
       campo("cTit", "Di cosa si tratta *", "text", r.titolo, ' placeholder="es. Corriere: pacco per Ale in ufficio"') +
       '<label class="campo" for="cTesto">Dettagli</label><textarea id="cTesto">' + esc(r.testo || "") + '</textarea>' +
       '<div class="duecol"><div>' + campo("cData", "Per il giorno", "date", r.data) + '</div><div>' + campo("cRif", "Riferimento (camera, prenotazione...)", "text", r.rif) + '</div></div>' +
-      '<label class="campo">Per chi</label><div class="scelte" id="cDest"><button type="button" class="chipm" data-dt="tutti" aria-pressed="' + !!dest.tutti + '">Tutti</button>' +
+      '<label class="campo">Per chi</label><div class="scelte" id="cDest"><button type="button" class="chipm" data-dt="tutti" aria-pressed="' + (gr.length > 1 && gr.every(g => (dest.gruppi || []).includes(g.id))) + '">Tutta la reception</button>' +
         gr.map(g => '<button type="button" class="chipm" data-dg="' + esc(g.id) + '" aria-pressed="' + (dest.gruppi || []).includes(g.id) + '">' + esc(g.nome) + '</button>').join("") + '</div>' +
-      '<label class="campo">Oppure a una persona</label><div class="scelte" id="cPers">' + pers.map(p => '<button type="button" class="chipm" data-dp="' + esc(p.nome) + '" aria-pressed="' + (dest.persone || []).includes(p.nome) + '">' + esc(p.nome) + '</button>').join("") + '</div>' +
+      '<label class="campo">Oppure a una persona della reception</label><div class="scelte" id="cPers">' + pers.map(p => '<button type="button" class="chipm" data-dp="' + esc(p.nome) + '" aria-pressed="' + (dest.persone || []).includes(p.nome) + '">' + esc(p.nome) + '</button>').join("") + '</div>' +
       '<div class="err" id="cErr"></div><div class="riga"><button class="btn pieno" type="button" id="cSalva">' + (r.id ? "Salva" : "Scrivi la consegna") + '</button></div>');
     const q = s => f.querySelector(s);
     const spiega = () => { q("#coSpiega").textContent = {fare:"Qualcuno la fa e la segna come fatta: da lì passa tra le fatte per tutti.", leggere:"Ognuno dei destinatari la deve aprire e spuntare \"ho letto e capito\". Si vede chi l'ha letta.", nota:"Resta visibile, anche nei giorni dopo, finché qualcuno non la chiude (es. una prenotazione da tenere d'occhio).", altro:"Quando non è nessuna delle altre: resta aperta finché qualcuno non la chiude."}[valChip(f, "ctipo")] || ""; };
@@ -1818,7 +1982,7 @@ function formConsegna(r){
     q("#cSalva").addEventListener("click", () => {
       const sel = a => [...f.querySelectorAll("[" + a + "][aria-pressed=true]")].map(x => x.getAttribute(a));
       const x = {id:r.id, tipo:valChip(f, "ctipo"), prio:valChip(f, "cprio") || "Media", titolo:q("#cTit").value.trim(), testo:q("#cTesto").value.trim(), data:q("#cData").value, rif:q("#cRif").value.trim(),
-        dest:{tutti:q('[data-dt="tutti"]').getAttribute("aria-pressed") === "true", gruppi:sel("data-dg"), persone:sel("data-dp")}};
+        dest:{tutti:false, gruppi:q('[data-dt="tutti"]').getAttribute("aria-pressed") === "true" ? gr.map(g => g.id) : sel("data-dg"), persone:sel("data-dp")}};
       if (!x.titolo) { q("#cErr").textContent = "Scrivi di cosa si tratta."; return; }
       if (!x.dest.tutti && !x.dest.gruppi.length && !x.dest.persone.length) { q("#cErr").textContent = "Scegli a chi è rivolta."; return; }
       q("#cSalva").disabled = true;
@@ -1830,7 +1994,7 @@ function formConsegna(r){
 /* =================== MASSAGGI =================== */
 // Una massaggiatrice, un massaggio alla volta. Lei mette le sue disponibilità; reception prenota negli spazi liberi.
 let MS = {tab:"agenda", data:oggi(), disp:[], pren:[]};
-const colM = c => ({esterno:IMP.massa_col_est || "#e95770", interno:IMP.massa_col_int || "#4aa3df", plus:IMP.massa_col_plus || "#9ec617"})[c] || "#e9dcc9";
+const colM = c => ({esterno:IMP.massa_col_est || "#3b9fd8", interno:IMP.massa_col_int || "#7ea212", plus:IMP.massa_col_plus || "#e5484d"})[c] || "#e9dcc9";
 const NOMI_CL = {interno:"Interno", esterno:"Esterno", plus:"Plus"};
 const m2o = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60), o2m = o => { const p = String(o).split(":"); return +p[0] * 60 + +p[1]; };
 const trattM = id => (IMP.massa_tratt || []).find(t => t.id === id) || {};
@@ -1853,25 +2017,53 @@ function liberiM(durata, tranne){
   const out = [];
   MS.disp.forEach(w => { for (let m = o2m(w.dalle); m + durata <= o2m(w.alle); m += 15) {
     const a = m, b = m + durata;
-    if (!MS.pren.some(p => p.id !== tranne && o2m(p.ora) < b && o2m(p.fine) > a) && !(MS.data === oggi() && a < new Date().getHours() * 60 + new Date().getMinutes())) out.push(m2o(a));
+    if (!MS.pren.some(p => p.id !== tranne && o2m(p.ora) < b && o2m(p.fine) > a) && !(MS.data === oggi() && a < oraIT().getHours() * 60 + oraIT().getMinutes())) out.push(m2o(a));
   } });
   return out;
 }
 const legendaM = () => '<div class="legenda">' + ["interno","esterno","plus"].map(c => '<span><i style="background:' + colM(c) + '"></i>' + NOMI_CL[c] + '</span>').join("") + '</div>';
-const navGiornoM = () => '<div class="riga" style="margin-top:0"><button class="btn" type="button" data-mgiorno="-1">&larr;</button><input type="date" id="xMaData" value="' + MS.data + '" style="max-width:190px"><button class="btn" type="button" data-mgiorno="1">&rarr;</button><b style="margin-left:6px">' + esc(itLungo(MS.data)) + '</b></div>';
+const lunediDi = g => { const d = daIso(g), w = (d.getDay() + 6) % 7; return piuGiorni(g, -w); };
+const titoloVistaM = () => { const v = MS.vista || "giorno"; if (v === "mese") return MESI[+MS.data.slice(5, 7) - 1] + " " + MS.data.slice(0, 4); if (v === "settimana") { const l = lunediDi(MS.data); return "Settimana dal " + it(l) + " al " + it(piuGiorni(l, 6)); } return itLungo(MS.data); };
+const navGiornoM = () => '<div class="riga" style="margin-top:0">' + (MS.tab === "agenda" ? '<div class="scelte vistaM">' + [["giorno","Giorno"],["settimana","Settimana"],["mese","Mese"]].map(v => '<button type="button" class="chip" data-mvista="' + v[0] + '" aria-pressed="' + ((MS.vista || "giorno") === v[0]) + '">' + v[1] + '</button>').join("") + '</div>' : '') +
+  '<button class="btn" type="button" data-mgiorno="-1" aria-label="Indietro">&larr;</button><input type="date" id="xMaData" value="' + MS.data + '" style="max-width:170px"><button class="btn" type="button" data-mgiorno="1" aria-label="Avanti">&rarr;</button>' + (MS.data !== oggi() ? '<button class="btn" type="button" data-mgiorno="0">Oggi</button>' : '') + '<b style="margin-left:6px">' + esc(titoloVistaM()) + '</b></div>';
+// Vista mese: ogni giorno con i massaggi (pallini nei colori) e se la massaggiatrice c'è. Tocca un giorno per aprirlo.
+function disegnaMeseM(){
+  const ini = MS.data.slice(0, 8) + "01", ult = isoDi(new Date(+MS.data.slice(0, 4), +MS.data.slice(5, 7), 0));
+  Promise.all([dati("massa_disp", {dal:ini, al:ult}), dati("massa", {dal:ini, al:ult})]).then(([d, p]) => {
+    const D = (d && d.righe) || [], P = ((p && p.righe) || []).filter(r => r.stato !== "Annullato");
+    const primo = lunediDi(ini), celle = [];
+    for (let g = primo; g <= ult || celle.length % 7; g = piuGiorni(g, 1)) celle.push(g);
+    const intest = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"].map(x => '<div class="meseInt">' + x + '</div>').join("");
+    $("xMaDentro").innerHTML = legendaM() + '<div class="meseM">' + intest + celle.map(g => {
+      const fuori = g.slice(0, 7) !== ini.slice(0, 7), pr = P.filter(r => r.data === g), disp = D.some(w => w.data === g);
+      return '<button type="button" class="meseG' + (fuori ? ' fuori' : '') + (disp ? ' disp' : '') + (g === oggi() ? ' oggi' : '') + '" data-mgo="' + g + '"><span>' + (+g.slice(8)) + '</span>' +
+        (pr.length ? '<i class="pallini">' + pr.slice(0, 8).map(r => '<em style="background:' + colM(r.cliente) + '"></em>').join("") + '</i><small>' + pr.length + '</small>' : (disp ? '<small class="lib">libera</small>' : '')) + '</button>';
+    }).join("") + '</div><p class="piccolo">Bordo verde: la massaggiatrice ha messo disponibilità. Tocca un giorno per aprirlo.</p>';
+  });
+}
+// Settimana sul telefono: un giorno sotto l'altro con i massaggi in elenco.
+function settimanaListaM(giorni){
+  return legendaM() + giorni.map(g => { const G = MS.giorni[g], pr = G.pren;
+    return '<div class="card" style="margin-bottom:10px;padding:12px"><div class="su" style="display:flex;justify-content:space-between;align-items:center"><b' + (g === oggi() ? ' style="color:#7ea212"' : '') + '>' + esc(itLungo(g)) + '</b><button class="btn piccoloB" type="button" data-mgo="' + g + '">Apri</button></div>' +
+      (!G.disp.length ? '<p class="piccolo" style="margin:6px 0 0">Nessuna disponibilità.</p>' : '<p class="piccolo" style="margin:6px 0">Disponibile ' + G.disp.map(w => w.dalle + "-" + w.alle).join(", ") + '</p>') +
+      pr.map(p => '<button class="voce" type="button" data-massa="' + esc(p.id) + '" style="border-left-color:' + colM(p.cliente) + ';margin-top:6px"><div class="su"><h3>' + esc(p.ora) + '-' + esc(p.fine) + ' · ' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + esc(NOMI_CL[p.cliente] || "") + '</span></div></button>').join("") + '</div>'; }).join("");
+}
 function disegnaMassa(){
   const c = $("msCorpo");
   if (MS.tab === "disp") { disegnaDispM(); return; }
   c.innerHTML = navGiornoM() + '<div id="xMaDentro" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
   $("xMaData").addEventListener("change", () => { MS.data = $("xMaData").value || oggi(); disegnaMassa(); });
-  // Sul computer (schermo largo) tre giorni affiancati, sul telefono uno.
-  const nG = (MS.tab !== "nuova" && window.innerWidth >= 1100) ? 3 : 1, giorni = [];
-  for (let k = 0; k < nG; k++) giorni.push(piuGiorni(MS.data, k));
+  const vista = MS.tab === "agenda" ? (MS.vista || "giorno") : "giorno";
+  if (vista === "mese") { disegnaMeseM(); return; }
+  // Giorno: sul computer tre giorni affiancati, sul telefono uno. Settimana: da lunedì a domenica.
+  const sett = vista === "settimana", nG = sett ? 7 : (MS.tab !== "nuova" && window.innerWidth >= 1100) ? 3 : 1, giorni = [], g0 = sett ? lunediDi(MS.data) : MS.data;
+  for (let k = 0; k < nG; k++) giorni.push(piuGiorni(g0, k));
   Promise.all([dati("massa_disp", {dal:giorni[0], al:giorni[nG - 1]}), dati("massa", {dal:giorni[0], al:giorni[nG - 1]})]).then(([d, p]) => {
     const tutteD = ((d && d.righe) || []).sort((a, b) => a.dalle.localeCompare(b.dalle));
     const tutteP = ((p && p.righe) || []).filter(r => r.stato !== "Annullato").sort((a, b) => a.ora.localeCompare(b.ora));
     MS.giorni = {}; giorni.forEach(g => { MS.giorni[g] = {disp:tutteD.filter(w => w.data === g), pren:tutteP.filter(r => r.data === g)}; });
     MS.disp = MS.giorni[MS.data].disp; MS.pren = MS.giorni[MS.data].pren; MS.tutte = tutteP;
+    if (sett && window.innerWidth < 900) { $("xMaDentro").innerHTML = settimanaListaM(giorni); return; }
     if (MS.tab === "nuova") { $("xMaDentro").innerHTML = '<div class="card" id="xMaForm"></div>'; formMassa($("xMaForm"), {data:MS.data, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { MS.tab = "agenda"; apriMassa(); }); return; }
     const conDisp = giorni.filter(g => MS.giorni[g].disp.length);
     if (!conDisp.length) { $("xMaDentro").innerHTML = legendaM() + '<div class="vuoto">La massaggiatrice non ha messo disponibilità ' + (nG > 1 ? 'in questi giorni' : 'per questo giorno') + '.</div>'; return; }
@@ -1898,12 +2090,19 @@ function disegnaMassa(){
       });
       return h;
     };
-    let h = legendaM() + '<div class="agGiorni" style="grid-template-columns:repeat(' + nG + ',minmax(0,1fr))">' + giorni.map(g => (nG > 1 ? '<div><div class="agTit' + (g === oggi() ? ' oggi' : '') + '">' + esc(itLungo(g)) + '</div>' : '<div>') + '<div class="agenda" style="height:' + (y(fin) + 12) + 'px">' + colonna(g) + '</div></div>').join("") + '</div>';
+    let h = legendaM() + '<div class="agGiorni' + (nG === 7 ? ' sett' : '') + '" style="grid-template-columns:repeat(' + nG + ',minmax(0,1fr))">' + giorni.map(g => (nG > 1 ? '<div><div class="agTit' + (g === oggi() ? ' oggi' : '') + '">' + esc(itLungo(g)) + '</div>' : '<div>') + '<div class="agenda" style="height:' + (y(fin) + 12) + 'px">' + colonna(g) + '</div></div>').join("") + '</div>';
     $("xMaDentro").innerHTML = h;
   });
 }
 document.addEventListener("click", e => {
-  const g = e.target.closest("[data-mgiorno]"); if (g) { MS.data = piuGiorni(MS.data, +g.dataset.mgiorno); disegnaMassa(); return; }
+  const vs = e.target.closest("[data-mvista]"); if (vs) { MS.vista = vs.dataset.mvista; disegnaMassa(); return; }
+  const go = e.target.closest("[data-mgo]"); if (go) { MS.vista = "giorno"; MS.data = go.dataset.mgo; disegnaMassa(); return; }
+  const g = e.target.closest("[data-mgiorno]"); if (g) {
+    const p = +g.dataset.mgiorno, v = MS.vista || "giorno";
+    if (!p) MS.data = oggi();
+    else if (v === "mese") { const a = +MS.data.slice(0, 4), m = +MS.data.slice(5, 7) - 1 + p, d = new Date(a, m, 1); MS.data = isoDi(d); }
+    else MS.data = piuGiorni(MS.data, v === "settimana" ? 7 * p : p);
+    disegnaMassa(); return; }
   const l = e.target.closest("[data-mlibero]"); if (l && puo("massa","prenota") && l.dataset.mdata && MS.giorni && MS.giorni[l.dataset.mdata]) { MS.data = l.dataset.mdata; MS.disp = MS.giorni[MS.data].disp; MS.pren = MS.giorni[MS.data].pren; }
   if (l && puo("massa","prenota")) { const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), {data:MS.data, ora:l.dataset.mlibero, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); disegnaMassa(); }); return; }
   const m = e.target.closest("[data-massa]"); if (m) { const p = (MS.tutte || MS.pren).find(x => x.id === m.dataset.massa); if (p && MS.giorni && MS.giorni[p.data]) { MS.data = p.data; MS.disp = MS.giorni[p.data].disp; MS.pren = MS.giorni[p.data].pren; } if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), p, () => { chiudiFogli(); disegnaMassa(); }); } }
@@ -1915,6 +2114,11 @@ function schedeM(nome, voci, val, nessuna){
 }
 const pagaBox = (chiave, avviso, r) => '<div class="banda" style="background:#fbf1d9;color:#8a5a00">' + esc(avviso || "") + '</div>' + chips(chiave + "pag", [["Da pagare","Da pagare"],["Pagato","Già pagato"]], r.pagamento === "Pagato" ? "Pagato" : "Da pagare") +
   ((IMP[chiave === "m" ? "massa_pagamenti" : "barca_pagamenti"] || []).length ? '<label class="campo">Come paga</label>' + chips(chiave + "modo", (IMP[chiave === "m" ? "massa_pagamenti" : "barca_pagamenti"] || []).map(x => [x, x]), r.modo || "") : '');
+function testoMassa(p){
+  const en = p.lingua === "en", t = (p.upgrade ? (IMP.massa_upgr || []) : (IMP.massa_tratt || [])).find(x => x.id === (p.upgrade || p.tratt));
+  const val = {nome:p.nome + " " + p.cognome, massaggio:t ? t.nome : (p.cliente === "plus" ? (IMP.massa_plus_nome || "Plus") : ""), durata:(p.min || "") + " min", giorno:it(p.data) + "/" + String(p.data).slice(0, 4), ora:p.ora, prezzo:+p.importo ? euro(p.importo) : (en ? "included" : "incluso"), note:""};
+  return String((en ? IMP.massa_istruzioni_en_testo : IMP.massa_istruzioni_testo) || "").replace(/\{(\w+)\}/g, (m, k) => k in val ? val[k] : m).replace(/\n{3,}/g, "\n\n");
+}
 function formMassa(box, r, fatto){
   const ro = !puo("massa","prenota") && !puo("massa","agenda"), nuovo = !r.id;
   const tratt = IMP.massa_tratt || [], upgr = IMP.massa_upgr || [];
@@ -1923,9 +2127,12 @@ function formMassa(box, r, fatto){
     '<div class="passo" style="border-top:0;padding-top:0"><b>1. Chi è</b>' + chips("cl", clienti, r.cliente) + '</div>' +
     '<div class="passo"><b>2. Quale massaggio</b><div id="xMTr"></div></div>' +
     '<div class="passo"><b>3. Giorno e ora</b>' + campo("xMData", "Giorno", "date", r.data) + '<div id="xMOre" style="margin-top:10px"></div></div>' +
-    '<div class="passo"><b>4. Dati dell\'ospite</b><div class="duecol"><div>' + campo("xMNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xMCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xMCamBox">' + campo("xMCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xMCel", "Cellulare *", "tel", r.cel) + '</div></div><label class="campo" for="xMNota">Note</label><textarea id="xMNota">' + esc(r.nota || "") + '</textarea></div>' +
+    '<div class="passo"><b>4. Dati dell\'ospite</b><div class="duecol"><div>' + campo("xMNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xMCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xMCamBox">' + campo("xMCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xMCel", "Cellulare *", "tel", cel39(r.cel)) + '</div></div>' + campo("xMMail", "Mail (per mandare il promemoria)", "email", r.email) + '<label class="campo">Lingua dei messaggi</label>' + chips("mlin", [["it","Italiano"],["en","English"]], r.lingua === "en" ? "en" : "it") + '<label class="campo" for="xMNota">Note</label><textarea id="xMNota">' + esc(r.nota || "") + '</textarea></div>' +
     '<div class="passo" id="xMPagBox"><b>5. Pagamento</b>' + pagaBox("m", IMP.massa_avviso_testo, r) + '</div>' +
     '<div class="totale"><span>Totale</span><b id="xMTot"></b></div>' +
+    (!nuovo ? '<div class="passo"><b>Promemoria per l\'ospite</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xMInvia">Manda per mail</button>' +
+      (r.cel ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoMassa(r)) + '">WhatsApp</a>' : '') + '</div></div>' : '') +
+    (r.id && r.da ? '<p class="piccolo">Inserita da ' + avatar(r.da) + esc(r.da) + (r.creato ? ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) : '') + '</p>' : '') +
     '<div class="err" id="xMErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xMSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' +
       (!nuovo && r.stato === "Prenotato" ? '<button class="btn" type="button" data-maz="fatto">Fatto</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-maz="annulla">Annulla</button>' : '') + '</div>');
   const q = sel => box.querySelector(sel);
@@ -1953,7 +2160,7 @@ function formMassa(box, r, fatto){
   });
   disTr(); disOre(); agg();
   if (ro) box.querySelectorAll("input,textarea,button.chip").forEach(x => x.disabled = true);
-  const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:valChip(box, "up"), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim(), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "mpag"), modo:valChip(box, "mmodo")});
+  const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:valChip(box, "up"), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim() === "+39" ? "" : q("#xMCel").value.trim(), email:q("#xMMail").value.trim(), lingua:valChip(box, "mlin"), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "mpag"), modo:valChip(box, "mmodo")});
   if (q("#xMSalva")) q("#xMSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.ora) { q("#xMErr").textContent = "Scegli l'orario."; return; }
@@ -1962,6 +2169,12 @@ function formMassa(box, r, fatto){
     if (!x.cel) { q("#xMErr").textContent = "Serve il cellulare."; return; }
     q("#xMSalva").disabled = true;
     salva("massa", x).then(y => { if (!y || !y.ok) { q("#xMErr").textContent = (y && y.errore) || "Non salvato."; q("#xMSalva").disabled = false; return; } MS.data = x.data; fatto(); });
+  });
+  if (q("#xMInvia")) q("#xMInvia").addEventListener("click", () => {
+    const em = q("#xMMail").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { q("#xMErr").textContent = "Scrivi una mail valida."; return; }
+    q("#xMInvia").disabled = true; q("#xMErr").textContent = "";
+    salva("massa", {id:r.id, azione:"istruzioni", email:em, lingua:valChip(box, "mlin")}).then(y => { q("#xMInvia").disabled = false; if (y && y.ok) q("#xMInvia").textContent = "Mandata"; else q("#xMErr").textContent = (y && y.errore) || "Mail non partita."; });
   });
   box.querySelectorAll("[data-maz]").forEach(b => b.addEventListener("click", () => salva("massa", {id:r.id, azione:b.dataset.maz}).then(y => { if (y && y.ok) fatto(); else q("#xMErr").textContent = (y && y.errore) || "Non salvato."; })));
 }
@@ -1986,7 +2199,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-dtog
 /* =================== BARCA =================== */
 // Uscite con un numero di posti; la barca (utente suo) crea le uscite e vede i dati degli ospiti per contattarli.
 let BA = {tab:"prossime", uscite:[], pren:[]};
-const postiPren = p => (+p.adulti) + (+p.ragazzi) + (IMP.barca_infant_posto ? (+p.infant) : 0);
+const postiPren = p => (+p.adulti) + (+p.ragazzi);   // gli infant non occupano posto
 const siP = x => x === true || x === "si";
 // Posti occupati di un'uscita: con una barca privata e' tutta occupata.
 const occUscita = (u, tranne) => { const pr = BA.pren.filter(p => p.uscita === u.id && p.id !== tranne); return pr.some(p => siP(p.privata)) ? +u.posti : pr.reduce((t, p) => t + postiPren(p), 0); };
@@ -2000,7 +2213,7 @@ function caricaBarca(){
   Promise.all([dati("barca_uscite", {dal, al, tutte:true}), dati("barca", {dal, al})]).then(([u, p]) => {
     BA.uscite = ((u && u.righe) || []).sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora)); if (!pross) BA.uscite.reverse();
     BA.pren = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
-    c.innerHTML = (puo("barca","uscite") && pross ? '<div class="riga" style="margin-top:0"><button class="btn pieno" type="button" id="xBaNuova">+ Nuova uscita</button></div>' : '') +
+    c.innerHTML = (puo("barca","uscite") && pross ? '<div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="xBaNuova">+ Nuova uscita</button></div>' : '') +
       (BA.uscite.length ? '<div class="lista l2" style="margin-top:12px">' + BA.uscite.map(cartaUscita).join("") + '</div>' : '<div class="vuoto">' + (pross ? 'Nessuna uscita in programma.' : 'Nessuna uscita passata.') + '</div>');
     if ($("xBaNuova")) $("xBaNuova").addEventListener("click", () => formUscita({data:oggi(), ora:"09:30", nome:"", posti:IMP.barca_posti || 8}));
   });
@@ -2042,7 +2255,9 @@ function testoBarca(p, u){
   const np = persone(p), en = p.lingua === "en", val = {nome:p.nome + " " + p.cognome, uscita:u.nome, giorno:it(u.data) + "/" + u.data.slice(0, 4), ora:u.ora || "", persone:np + (en ? (np === 1 ? " person" : " people") : (np === 1 ? " persona" : " persone")), note:u.nota || "", mappa:IMP.barca_mappa || ""};
   return String((en ? IMP.barca_istruzioni_en_testo : IMP.barca_istruzioni_testo) || "").replace(/\{(\w+)\}/g, (m, k) => k in val ? val[k] : m).replace(/\n{3,}/g, "\n\n");
 }
-const numeroWa = c => { let n = String(c || "").replace(/[^\d+]/g, ""); if (n.startsWith("+")) n = n.slice(1); else if (n.startsWith("00")) n = n.slice(2); else if (n.startsWith("3")) n = "39" + n; return n; };
+// Numero per WhatsApp: senza prefisso internazionale si mette +39.
+const numeroWa = c => { let n = String(c || "").replace(/[^\d+]/g, ""); if (n.startsWith("+")) n = n.slice(1); else if (n.startsWith("00")) n = n.slice(2); else n = "39" + n.replace(/^0(?=3)/, ""); return n; };
+const cel39 = v => v ? v : "+39 ";
 function formBarca(u, r){
   if (!u) return;
   const nuovo = !r.id, ro = !puo("barca","prenota") && !puo("barca","uscite");
@@ -2051,7 +2266,7 @@ function formBarca(u, r){
   const f = foglio(nuovo ? "Prenota: " + u.nome : "Prenotazione in barca", '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + lib + (lib === 1 ? ' posto disponibile' : ' posti disponibili') + '</p>' +
     chips("bcl", [["interno","Ospite dell'hotel"],["esterno","Ospite esterno"]], r.cliente) +
     (privOk || siP(r.privata) ? '<div style="margin-top:8px">' + chips("bpriv", [["","Posti singoli"],["si","Barca privata (tutta per loro)"]], siP(r.privata) ? "si" : "") + '</div>' : '') +
-    '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xBCel", "Cellulare *", "tel", r.cel) + '</div></div>' +
+    '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xBCel", "Cellulare *", "tel", cel39(r.cel)) + '</div></div>' +
     campo("xBMail", "Mail (per mandare le istruzioni)", "email", r.email) + '<label class="campo">Lingua dei messaggi</label>' + chips("blin", [["it","Italiano"],["en","English"]], r.lingua === "en" ? "en" : "it") +
     '<div class="contatori" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">' + cont("adulti", "Adulti", "14+") + cont("ragazzi", "Bambini e ragazzi", "2-13") + cont("infant", "Infant", "0-1") + '</div>' +
     '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label>' + pagaBox("b", IMP.barca_avviso_testo, r) + '</div>' +
@@ -2060,10 +2275,11 @@ function formBarca(u, r){
     (!nuovo ? '<div class="passo"><b>Istruzioni per il molo</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xBInvia">Manda per mail</button>' +
       (r.cel ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(numeroWa(r.cel)) + '?text=' + encodeURIComponent(testoBarca(r, u)) + '">WhatsApp</a>' : '') +
       '<a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(IMP.barca_mappa || "https://www.hotelmeridiana.net") + '&text=' + encodeURIComponent(testoBarca(r, u)) + '">Telegram</a></div></div>' : '') +
+    (r.id && r.da ? '<p class="piccolo">Inserita da ' + avatar(r.da) + esc(r.da) + (r.creato ? ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) : '') + '</p>' : '') +
     '<div class="err" id="xBErr"></div>' +
     (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
   const q = s => f.querySelector(s);
-  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), lingua:valChip(f, "blin"), privata:valChip(f, "bpriv") === "si", adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
+  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim() === "+39" ? "" : q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), lingua:valChip(f, "blin"), privata:valChip(f, "bpriv") === "si", adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
   const agg = () => { const x = leggi(), tot = x.privata ? +IMP.barca_prezzo_privata || 0 : x.adulti * (+IMP.barca_prezzo_adulti || 0) + x.ragazzi * (+IMP.barca_prezzo_ragazzi || 0) + x.infant * (+IMP.barca_prezzo_infant || 0), serve = postiPren(x);
     q("#xBTot").textContent = tot ? euro(tot) : "Gratis"; q("#xBPagBox").classList.toggle("nascosto", !tot);
     q("#xBCamBox").querySelector("label").textContent = x.cliente === "esterno" ? "Camera" : "Camera *";
@@ -2174,7 +2390,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tmes
 
 /* =================== MANUTENZIONI =================== */
 let MA = {tab:"aperti", righe:[], manutentori:[], problemi:[]};
-const adessoLocale = () => { const d = new Date(); return isoDi(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const adessoLocale = () => { const d = oraIT(); return isoDi(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 const PRIO = {Urgente:3, Normale:2, Bassa:1};
 const quandoM = m => String(m.quando || m.creato || "");
 const futuro = m => quandoM(m) > adessoLocale();
@@ -2201,7 +2417,7 @@ function disegnaManut(){
   // prima quelle gia' da fare (per priorita', poi la piu' vecchia), in fondo quelle rimandate
   r = r.slice().sort((a, b) => MA.tab === "chiusi" ? String(b.chiuso).localeCompare(a.chiuso) : ((futuro(a) - futuro(b)) || ((PRIO[b.priorita] || 2) - (PRIO[a.priorita] || 2)) || quandoM(a).localeCompare(quandoM(b))));
   $("maCorpo").innerHTML = '<div class="lista l2">' + (r.length ? r.map(m => '<button class="voce" type="button" data-manut="' + esc(m.id) + '" style="border-left-color:' + (chiuso(m) ? "#a9d49f" : futuro(m) ? "#c9bfe0" : m.priorita === "Urgente" ? "#e95770" : m.priorita === "Bassa" ? "#e9dcc9" : "#e3c56f") + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + '</span></div>' +
-    '<div class="sub">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + '</div><div class="sub">Segnalato da ' + esc(m.da) + (m.assegnato ? ' · a ' + esc(m.assegnato) : ' · da assegnare') + '</div>' +
+    '<div class="sub">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + '</div><div class="sub">Segnalato da ' + avatar(m.da) + esc(m.da) + (m.assegnato ? ' · a ' + esc(m.assegnato) : ' · da assegnare') + '</div>' +
     (!chiuso(m) ? '<span class="etic ' + ({Urgente:"e-no", Normale:"e-avv", Bassa:"e-neutro"}[m.priorita] || "e-avv") + '">' + esc(m.priorita || "Normale") + '</span>' : '') + (futuro(m) && !chiuso(m) ? '<span class="etic e-tema">dal ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (+m.nmsg ? '<span class="etic e-neutro">' + m.nmsg + (+m.nmsg === 1 ? ' risposta' : ' risposte') + '</span>' : '') + '</button>').join("")
     : '<div class="vuoto">' + ({aperti:"Nessun lavoro da fare.", miei:"Non hai segnalato lavori di recente.", chiusi:"Nessun lavoro chiuso negli ultimi 7 giorni."}[MA.tab]) + '</div>') + '</div>';
 }
@@ -2237,9 +2453,9 @@ function gestisciFoto(id, lista){
   });
   $(id + "Box").addEventListener("click", e => { const i = e.target.dataset.togliFoto; if (i !== undefined) { lista.splice(+i, 1); $(id).dispatchEvent(new Event("change")); } });
 }
-function formManut(m){
-  const fotoN = [], ass = MA.manutentori;
-  const f = foglio("Segnala un lavoro",
+function formManut(m, poi){
+  const fotoN = [], ass = MA.manutentori || [];
+  const f = foglio(m.bici ? "Manutenzione bici" : "Segnala un lavoro",
     '<label class="campo">Dove</label>' + chips("zona", (IMP.manut_zone || []).map(z => [z, z]), m.zona || "") +
     campo("mLuogo", "Luogo preciso", "text", m.luogo, ' placeholder="es. camera 214, bagno piscina"') +
     campo("mProb", "Qual è il problema *", "text", m.problema, ' autocomplete="off" placeholder="Tocca per i lavori già noti, o scrivi"') + '<div class="sugg" id="mSugg"></div>' +
@@ -2251,16 +2467,16 @@ function formManut(m){
   gestisciFoto("mFoto", fotoN);
   const sugg = () => {
     const q = $("mProb").value.trim().toLowerCase();
-    const r = MA.problemi.filter(p => !q || p.toLowerCase().includes(q)).filter(p => p.toLowerCase() !== q).slice(0, 8);
+    const r = (MA.problemi.length ? MA.problemi : (IMP.manut_problemi || [])).filter(p => !q || p.toLowerCase().includes(q)).filter(p => p.toLowerCase() !== q).slice(0, 8);
     $("mSugg").innerHTML = r.map(p => '<button type="button" class="chip" data-prob="' + esc(p) + '">' + esc(p) + '</button>').join("");
   };
   $("mProb").addEventListener("focus", sugg); $("mProb").addEventListener("input", sugg);
   $("mSugg").addEventListener("click", e => { const c = e.target.closest("[data-prob]"); if (c) { $("mProb").value = c.dataset.prob; $("mSugg").innerHTML = ""; } });
   $("mSalva").addEventListener("click", () => {
-    const r = {zona:valChip(f, "zona"), luogo:$("mLuogo").value.trim(), problema:$("mProb").value.trim(), note:$("mNote").value.trim(), priorita:valChip(f, "prio"), quando:$("mQuando").value, assegnato:$("mAss") ? $("mAss").value : "", foto:fotoN};
+    const r = {bici:m.bici || "", zona:valChip(f, "zona") || (m.bici ? "Biciclette" : ""), luogo:$("mLuogo").value.trim(), problema:$("mProb").value.trim(), note:$("mNote").value.trim(), priorita:valChip(f, "prio"), quando:$("mQuando").value, assegnato:$("mAss") ? $("mAss").value : "", foto:fotoN};
     if (!r.problema) { $("mErr").textContent = "Scrivi qual è il problema."; return; }
     $("mSalva").disabled = true; $("mErr").textContent = fotoN.length ? "Mando le foto..." : "";
-    chiama({az:"app_manut_salva", t:T, riga:r}).then(x => { if (!x || !x.ok) { $("mErr").textContent = (x && x.errore) || "Non salvata."; $("mSalva").disabled = false; return; } chiudiFogli(); MA.tab = "aperti"; document.querySelectorAll("[data-mt]").forEach(y => y.setAttribute("aria-selected", y.dataset.mt === "aperti")); caricaManut(); });
+    chiama({az:"app_manut_salva", t:T, riga:r}).then(x => { if (!x || !x.ok) { $("mErr").textContent = (x && x.errore) || "Non salvata."; $("mSalva").disabled = false; return; } chiudiFogli(); if (poi) { poi(x); return; } MA.tab = "aperti"; document.querySelectorAll("[data-mt]").forEach(y => y.setAttribute("aria-selected", y.dataset.mt === "aperti")); caricaManut(); });
   });
 }
 $("maNuovo").addEventListener("click", () => formManut({}));
@@ -2283,7 +2499,7 @@ function apriManut(id){
     if (!x || !x.ok) return;
     const m = x.riga, lav = puo("manut","lavora"), fotoR = [];
     const f = foglio(m.problema,
-      '<p class="piccolo" style="margin-top:0">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + ' · segnalato da ' + esc(m.da) + ' il ' + esc(it(m.creato)) + ' alle ' + esc(oraDi(m.creato)) + '</p>' +
+      '<p class="piccolo" style="margin-top:0">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + ' · segnalato da ' + avatar(m.da) + esc(m.da) + ' il ' + esc(it(m.creato)) + ' alle ' + esc(oraDi(m.creato)) + '</p>' +
       '<span class="etic ' + ({Urgente:"e-no", Normale:"e-avv", Bassa:"e-neutro"}[m.priorita] || "e-avv") + '">Priorità ' + esc((m.priorita || "Normale").toLowerCase()) + '</span>' + (quandoM(m).slice(0, 16) !== String(m.creato).slice(0, 16) ? '<span class="etic e-tema">da fare il ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' alle ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.chiuso ? '<span class="etic e-neutro">chiuso da ' + esc(m.chiuso_da) + ' il ' + esc(it(m.chiuso)) + '</span>' : '') +
       (m.note ? '<p style="white-space:pre-line">' + esc(m.note) + '</p>' : '') + fotoSegna(m.foto) +
       (lav ? '<div class="passo" style="margin-top:12px"><b>Chi ci lavora</b><select id="dAss"><option value="">Da assegnare</option>' + MA.manutentori.map(u => '<option' + (u.nome === m.assegnato ? ' selected' : '') + '>' + esc(u.nome) + '</option>').join("") + '</select>' +
@@ -2463,6 +2679,7 @@ function rigaTipo(t){ return '<div class="ed-riga" data-tipo="' + esc(t.id || ""
 function rigaServ(s){ return '<div class="grp" data-serv="' + esc(s.id) + '"><b>' + esc(s.nome) + '</b><div class="duecol"><div><label class="campo">Dalle</label><input type="time" value="' + esc(s.dalle) + '" data-c="dalle"></div><div><label class="campo">Alle</label><input type="time" value="' + esc(s.alle) + '" data-c="alle"></div></div><label class="campo">Prezzo a persona (€)</label><input type="number" min="0" step="0.5" value="' + esc(s.prezzo) + '" data-c="prezzo"><label class="campo">Menù (lo vede chi prende la prenotazione)</label><textarea data-c="menu">' + esc(s.menu || "") + '</textarea></div>'; }
 function rigaSerata(s){ return '<div class="ed-riga" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto"><input type="date" value="' + esc(s.data || "") + '" data-c="data"><select data-c="servizio">' + (IMP.risto_servizi || []).map(v => '<option value="' + esc(v.id) + '"' + (v.id === (s.servizio || "cena") ? ' selected' : '') + '>' + esc(v.nome) + '</option>').join("") + '</select><input type="text" placeholder="es. Cena di pesce" value="' + esc(s.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(s.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 document.addEventListener("click", e => { const t = e.target.closest("[data-togli-riga]"); if (t) t.closest(".ed-riga").remove(); });
+$("iBiciAgg").addEventListener("click", () => formBici({}));
 $("iBiciTipoNuovo").addEventListener("click", () => $("iBiciTipi").insertAdjacentHTML("beforeend", rigaTipo({})));
 // Campi che si possono usare nei testi per gli ospiti: si inseriscono dove c'e' il cursore (nel campo usato per ultimo).
 const CAMPI_BARCA = [["nome","nome e cognome dell'ospite"],["uscita","nome dell'uscita"],["giorno","giorno"],["ora","ora di partenza"],["persone","quante persone"],["note","note dell'uscita (ritrovo...)"],["mappa","link del molo"]];
@@ -2502,12 +2719,12 @@ function riempiImp(){
   $("iMotivi").innerHTML = MOTIVI.map(m => '<label class="sw" style="padding:6px 0"><input type="checkbox" data-mot="' + m[0] + '"' + ((IMP.motivi_proposta || []).includes(m[0]) ? ' checked' : '') + '> ' + m[1] + '</label>').join("");
   $("iColLudo").value = IMP.anim_col_ludo || "#f2c200"; $("iColNurs").value = IMP.anim_col_nurs || "#4aa3df";
   $("iBiciTipi").innerHTML = (IMP.bici_tipi || []).map(rigaTipo).join("");
-  $("iBiciAcc").value = (IMP.bici_accessori || []).join(", ");
+  $("iBiciAcc").value = (IMP.bici_accessori || []).join(", "); elencoBiciImp();
   $("iRistoServ").innerHTML = (IMP.risto_servizi || []).map(rigaServ).join("");
   $("iPctR").value = IMP.risto_pct_ragazzi; $("iPctB").value = IMP.risto_pct_bambini;
   $("iSerate").innerHTML = (IMP.risto_serate || []).slice().sort((a, b) => a.data.localeCompare(b.data)).map(rigaSerata).join("");
   $("iAddPush").checked = !!IMP.addebiti_push; $("iAddMail").value = IMP.addebiti_mail || "";
-  $("iLinkChiave").checked = !!IMP.link_chiave;
+  $("iLinkChiave").checked = !!IMP.link_chiave; $("iSessGiorni").value = IMP.sess_giorni || 30; $("iSessOre").value = IMP.sess_condiviso_ore || 10;
   $("iScadBase").value = /^\d{2}-\d{2}$/.test(IMP.utenti_scadenza || "") ? IMP.utenti_scadenza.slice(3) + "/" + IMP.utenti_scadenza.slice(0, 2) : "";
   $("iTgChat").value = IMP.tg_chat || ""; $("iTgAdd").checked = !!IMP.tg_addebiti; $("iTgManU").checked = !!IMP.tg_manut_urgenti; $("iTgManT").checked = !!IMP.tg_manut_tutte; $("iTgRin").checked = !!IMP.tg_rinunce; $("iTgProm").checked = !!IMP.tg_promemoria;
   chiama({az:"app_tg_stato", t:T}).then(x => { $("iTgStato").textContent = x && x.token ? "Bot collegato." : "Nessun bot collegato."; });
@@ -2516,9 +2733,10 @@ function riempiImp(){
   $("iMassaPag").value = (IMP.massa_pagamenti || []).join(", "); $("iMassaAvviso").value = IMP.massa_avviso_testo || "";
   $("iBarcaPag").value = (IMP.barca_pagamenti || []).join(", "); $("iBarcaAvviso").value = IMP.barca_avviso_testo || ""; $("iBarcaMappa").value = IMP.barca_mappa || ""; $("iBarcaRisp").value = IMP.barca_mail_risposta || ""; $("iBarcaOgg").value = IMP.barca_oggetto || ""; $("iBarcaTesto").value = IMP.barca_istruzioni_testo || ""; $("iBarcaOggEn").value = IMP.barca_oggetto_en || ""; $("iBarcaTestoEn").value = IMP.barca_istruzioni_en_testo || "";
   $("iBarcaCampi").innerHTML = CAMPI_BARCA.map(c => '<button type="button" class="chip" data-campo="' + c[0] + '" title="' + esc(c[1]) + '">{' + c[0] + '} <small style="font-weight:400">' + esc(c[1]) + '</small></button>').join("");
-  $("iColMEst").value = IMP.massa_col_est || "#e95770"; $("iColMInt").value = IMP.massa_col_int || "#4aa3df"; $("iColMPlus").value = IMP.massa_col_plus || "#9ec617";
-  $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaInfPosto").checked = !!IMP.barca_infant_posto; $("iBarcaPrivOn").checked = !!IMP.barca_privata_on; $("iBarcaPPriv").value = IMP.barca_prezzo_privata;
-  $("iConsDest").innerHTML = (IMP.gruppi || []).filter(g => g.id !== "admin").map(g => '<label class="sw"><input type="checkbox" value="' + esc(g.id) + '"' + ((IMP.consegne_dest || []).includes(g.id) ? ' checked' : '') + '> ' + esc(g.nome) + '</label>').join("");
+  $("iColMEst").value = IMP.massa_col_est || "#3b9fd8"; $("iColMInt").value = IMP.massa_col_int || "#7ea212"; $("iColMPlus").value = IMP.massa_col_plus || "#e5484d";
+  $("iMassaRisp").value = IMP.massa_mail_risposta || ""; $("iMassaOgg").value = IMP.massa_oggetto || ""; $("iMassaTesto").value = IMP.massa_istruzioni_testo || ""; $("iMassaOggEn").value = IMP.massa_oggetto_en || ""; $("iMassaTestoEn").value = IMP.massa_istruzioni_en_testo || "";
+  $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaPrivOn").checked = !!IMP.barca_privata_on; $("iBarcaPPriv").value = IMP.barca_prezzo_privata;
+  $("iConsDest").innerHTML = (IMP.gruppi || []).filter(g => /^ricevimento/.test(g.id)).map(g => '<label class="sw"><input type="checkbox" value="' + esc(g.id) + '"' + ((IMP.consegne_dest || []).includes(g.id) ? ' checked' : '') + '> ' + esc(g.nome) + '</label>').join("");
   $("iTurniTab").value = IMP.turni_tabella || ""; $("iTurniScheda").value = IMP.turni_scheda || ""; $("iTurniAnno").value = +IMP.turni_anno || ""; $("iTurniRep").value = IMP.turni_reparto || ""; $("iTurniNotte").value = IMP.turni_notte || "";
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
   chiama({az:"app_turni", t:T, dal:oggi(), al:oggi()}).then(x => { if (x && x.foglio) $("iTurniLink").innerHTML = '<a class="btn" href="' + esc(x.foglio) + '" target="_blank" rel="noopener">Apri la tabella App turni</a>'; });
@@ -2543,13 +2761,13 @@ const RACCOGLI = {
   addebiti: () => ({addebiti_push:$("iAddPush").checked, addebiti_mail:$("iAddMail").value.trim()}),
   manut: () => ({manut_zone:$("iManZone").value.split(",").map(x => x.trim()).filter(String), manut_problemi:$("iManProb").value.split("\n").map(x => x.trim()).filter(String)}),
   massa: () => ({massa_tratt:leggiRighe("#iMassaTratt .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome), massa_upgr:leggiRighe("#iMassaUpgr .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome),
-    massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
-  barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked, barca_privata_on:$("iBarcaPrivOn").checked, barca_prezzo_privata:+$("iBarcaPPriv").value,
+    massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_mail_risposta:$("iMassaRisp").value.trim(), massa_oggetto:$("iMassaOgg").value.trim(), massa_istruzioni_testo:$("iMassaTesto").value.trim(), massa_oggetto_en:$("iMassaOggEn").value.trim(), massa_istruzioni_en_testo:$("iMassaTestoEn").value.trim(), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
+  barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_privata_on:$("iBarcaPrivOn").checked, barca_prezzo_privata:+$("iBarcaPPriv").value,
     barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value, barca_oggetto_en:$("iBarcaOggEn").value.trim(), barca_istruzioni_en_testo:$("iBarcaTestoEn").value}),
   consegne: () => ({consegne_dest:[...document.querySelectorAll("#iConsDest input:checked")].map(x => x.value)}),
   turni: () => ({turni_tabella:$("iTurniTab").value.trim(), turni_scheda:$("iTurniScheda").value.trim(), turni_anno:+$("iTurniAnno").value || 0, turni_reparto:$("iTurniRep").value.trim() || "Reception", turni_notte:$("iTurniNotte").value.trim() || "00-08"}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
-  sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : ""}; }
+  sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : "", sess_giorni:Math.max(1, +$("iSessGiorni").value || 30), sess_condiviso_ore:Math.max(1, Math.min(24, +$("iSessOre").value || 10))}; }
 };
 const TABS_IMP = ["utenti","gruppi","avvisi","consegne","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
@@ -2592,7 +2810,7 @@ $("vaiMenu").addEventListener("click", e => { if (IO) { e.preventDefault(); vai(
 
 /* ---------- avvio ---------- */
 if (!T) { vai(); }
-else chiama({az:"app_io", t:T}).then(x => { if (x && x.ok) { IO = x.io; IMP = x.io.imp; salvaT(T); vai(SEZ_URL || "menu"); } else { IO = null; vai(); } })
+else chiama({az:"app_io", t:T}).then(x => { if (x && x.ok) { IO = x.io; IMP = x.io.imp; salvaT(T); vai(SEZ_URL || "menu"); dopoAccesso(); } else { IO = null; vai(); } })
   .catch(() => { $("vAttesa").textContent = "Connessione assente. Riapri l'app quando c'è rete."; });
 }
 
