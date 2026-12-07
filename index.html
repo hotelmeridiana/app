@@ -106,9 +106,9 @@ input[type=color]{padding:4px;width:80px}
 @media (min-width:560px){.contatori{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cont{border:1.5px solid var(--bordo);border-radius:14px;padding:8px 10px;text-align:center}
 .cont small{display:block;color:var(--tenue);font-size:13px}
-.cont .pm{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
-.cont .pm button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--bordo);background:#fff;font-size:20px;cursor:pointer}
-.cont .pm b{font-size:22px;min-width:24px}
+#rxF .pm,.cont .pm{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+#rxF .pm button,.cont .pm button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--bordo);background:#fff;font-size:20px;cursor:pointer}
+#rxF .pm b,.cont .pm b{font-size:22px;min-width:24px}
 .totale{display:flex;justify-content:space-between;align-items:center;background:#f8f4ee;border-radius:14px;padding:14px 16px;margin-top:14px;font-size:18px}
 .totale b{font-size:24px}
 /* massaggi */
@@ -250,25 +250,88 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .agBlocco b{font-size:13px}.agBlocco small{font-size:12px;opacity:.85}
 .agLibero{position:absolute;left:48px;right:0;border:1.5px dashed #d5d2ca;border-radius:12px;background:transparent;color:var(--tenue);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .agPausa{position:absolute;left:48px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,#efede7 0 8px,#f6f4ef 8px 16px);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tenue)}
+
+/* ===== menu a sinistra e testata fissa (07/12/2026) ===== */
+body{padding-top:0}
+.testa{position:sticky;top:0;z-index:45;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);flex-wrap:nowrap;padding:calc(8px + env(safe-area-inset-top)) 2px 8px;margin:0 -2px;border-bottom:1px solid transparent}
+.testa.ombra{border-bottom-color:var(--bordo)}
+.tSx{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.tondo.piatto{border:0;background:transparent;width:44px;height:44px;color:var(--ink)}
+.tondo.piatto:hover{background:#f0eee8}
+.tTit{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tondo.piuT{background:var(--verde);border-color:var(--verde);color:#1f2a14}
+.destra{flex:none}
+.campana{position:fixed;top:calc(64px + env(safe-area-inset-top));z-index:46}
+section:not(#vMenu)>h1{display:none}
+@media print{section>h1{display:block!important}}
+.cassetto{transition:transform .22s ease}
+.cassetto:not(.aperto){transform:translateX(-105%);visibility:hidden}
+.cassVelo{position:fixed;inset:0;background:rgba(40,40,30,.35);z-index:60}
+.cassetto{position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);background:#fff;z-index:61;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(0,0,0,.18);overflow-y:auto}
+.cTesta{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px}
+.cLista{display:flex;flex-direction:column;gap:2px}
+.cVoce{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:14px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.cVoce:hover{background:#f4f2ec}.cVoce[aria-current=page]{background:#eef3e1}
+.cVoce .ico{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center}.cVoce .ico svg{width:18px;height:18px}
+.cVoce .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cVoce .cn{flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:12px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(34,40,31,.10);color:#4a5146}
+.cVoce .cn.fare{background:#e5484d;color:#fff}
+.cSep{height:1px;background:var(--bordo);margin:8px 6px}
+.cLeg{margin-top:auto;padding:12px 10px 4px;font-size:12px;color:var(--tenue);display:flex;gap:12px;flex-wrap:wrap}.cLeg span{display:flex;align-items:center;gap:6px}
+.velo .foglio h2{position:sticky;top:-18px;background:var(--card);margin:-18px -18px 10px;padding:14px 14px 10px 18px;z-index:2;border-bottom:1px solid #f0eee8}
+.foglio h2 .indF{border:0;background:#f1eee8;border-radius:50%;width:40px;height:40px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;margin-left:-6px}
+.foglio h2 .indF svg{width:20px;height:20px}
+.foglio h2>span{flex:1}
+@media (max-width:599px){
+  .testa .logo{font-size:22px}.testa .logo small{display:none}
+  .testa .tondo{width:42px;height:42px}.testa .destra{gap:6px}
+}
+/* ristorante: cruscotto */
+.gCop{font-size:10px!important;color:var(--tenue);line-height:1}.giornoB[aria-pressed=true] .gCop{color:#e6ece2}
+.giornoB{height:62px}
+.grandi.riNum{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.riNum .grande span{font-size:13px}.riServT .mini{white-space:nowrap;flex:none}.riNum .grande{padding:12px 14px;box-shadow:none}.riNum .grande b{font-size:26px}
+.riServizi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}.riServizi .card{margin:0}
+.riServ{padding:14px}.riServT{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.riRiga{display:flex;align-items:center;gap:8px;border-left:4px solid #ccc;border-radius:12px;background:#faf9f6;margin-top:8px;padding-right:8px}
+.riApri{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 4px 10px 10px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}
+.riOra{font-weight:700;font-size:15px;width:46px;flex:none}
+.riTx{flex:1;min-width:140px;display:flex;flex-direction:column}.riTx b{font-size:15px}.riTx small{font-size:13px;color:var(--tenue)}
+.riApri .etic{margin:0}
+.e-cam{background:#e6ece2;color:#3c4a37}
+.riPaga{flex:none;background:var(--ink);color:#fff}
+/* computer e tablet in orizzontale: il menu resta sempre aperto a sinistra */
+@media (min-width:1100px){
+  .cassetto,.cassetto:not(.aperto){transform:none;visibility:visible}
+  .cassetto{width:264px;box-shadow:none;border-right:1px solid var(--bordo);display:flex!important}
+  .cassVelo{display:none!important}
+  #cassChiudi,#menuBtn{display:none!important}
+  body.conMenu{padding-left:calc(264px + 24px)}
+  body.conMenu .testa .logo{display:none}
+  body.conMenu .tTit{display:block!important;font-size:22px}
+}
 </style>
 </head>
 <body>
+<div class="cassVelo nascosto" id="cassVelo"></div>
+<nav class="cassetto nascosto" id="cassetto" aria-label="Sezioni">
+  <div class="cTesta"><a class="logo" href="./" data-vai="menu">Meridiana<small>HOTEL MERIDIANA APP</small></a><button class="chiudi" type="button" id="cassChiudi" aria-label="Chiudi il menu">&times;</button></div>
+  <div class="cLista" id="cassLista"></div>
+</nav>
 <div class="wrap">
-<header class="testa">
-  <a class="logo" href="./" id="vaiMenu">Meridiana<small>HOTEL MERIDIANA APP</small></a>
+<header class="testa" id="testa">
+  <div class="tSx">
+    <button class="tondo piatto nascosto" type="button" id="menuBtn" aria-label="Apri il menu" aria-controls="cassetto" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="tondo piatto nascosto" type="button" id="indBtn" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="logo" href="./" id="vaiMenu">Meridiana<small>HOTEL MERIDIANA APP</small></a>
+    <span class="tTit nascosto" id="tTit"></span>
+  </div>
   <div class="destra nascosto" id="io">
+    <button class="tondo piuT nascosto" type="button" id="piuBtn" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="tondo" type="button" id="campBtn" aria-label="Messaggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="pallino nascosto" id="campN"></span></button>
     <button class="tondo" type="button" id="profBtn" aria-label="Il mio profilo"></button>
   </div>
 </header>
 <div class="campana nascosto" id="campana"></div>
-<nav class="barra nascosto" id="barra" aria-label="Navigazione">
-  <button type="button" data-vai="menu" data-bar="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Oggi</button>
-  <button type="button" data-vai="consegne" data-bar="consegne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Consegne</button>
-  <button type="button" class="piu" id="barPiu" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button type="button" data-vai="staff" data-bar="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Turni</button>
-  <button type="button" data-vai="profilo" data-bar="profilo"><span class="barIo" id="barIo"></span>Profilo</button>
-</nav>
 <div id="fogli"></div>
 
 <div id="vAttesa" class="attesa">Un momento...</div>
@@ -306,7 +369,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- SEZIONE IN ARRIVO -->
 <section id="vSezione" class="nascosto">
-  <button class="btn" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1 id="sTit"></h1>
   <p class="sub">Questa sezione è in arrivo. Qui sotto c'è cosa potrai fare.</p>
   <div class="card"><div id="sFun"></div></div>
@@ -314,7 +376,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- SCORCIATOIA -->
 <section id="vScorc" class="nascosto">
-  <button class="btn" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Scorciatoie sulla schermata Home</h1>
   <p class="sub">Ogni sezione può avere la sua icona: toccandola si entra direttamente lì.</p>
   <div class="card">
@@ -326,7 +387,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- PROFILO -->
 <section id="vProfilo" class="nascosto">
-  <button class="btn" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <div class="card" style="margin-top:14px">
     <div class="sw" style="gap:16px"><div class="foto-grande" id="prFoto"></div><div><h2 style="margin:0" id="prNome"></h2><div class="piccolo" id="prGruppo"></div></div></div>
     <div class="riga"><label class="btn" for="prFile" style="cursor:pointer">Cambia foto</label><input type="file" id="prFile" accept="image/*" class="nascosto"><button class="btn" type="button" id="prTogliFoto">Togli foto</button><span class="piccolo" id="prEsito"></span></div>
@@ -348,7 +408,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- ANIMAZIONE -->
 <section id="vAnim" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Animazione</h1>
   <div class="grandi" id="anConti"></div>
   <div class="tabs2" id="anTabs"><button class="tab2" data-at="presenti" aria-selected="true">Presenti</button><button class="tab2" data-at="pren" aria-selected="false">Prenotazioni nursery</button><button class="tab2" data-at="arch" aria-selected="false">Archivio bambini</button></div>
@@ -357,7 +416,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- BICICLETTE -->
 <section id="vBici" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Biciclette</h1>
   <div class="grandi g4" id="biConti"></div>
   <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Oggi</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Storico</button><button class="tab2" data-bt="parco" aria-selected="false">Parco bici</button></div>
@@ -366,22 +424,18 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- RISTORANTE -->
 <section id="vRisto" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Ristorante</h1>
-  <div class="tabs2"><button class="tab2" data-rt="nuova" aria-selected="true">Nuova prenotazione</button><button class="tab2" data-rt="elenco" aria-selected="false">Prenotazioni</button></div>
   <div id="riCorpo"></div>
 </section>
 
 <!-- CONSEGNE -->
 <section id="vConsegne" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Consegne</h1>
   <div id="coCorpo"></div>
 </section>
 
 <!-- MASSAGGI -->
 <section id="vMassa" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Massaggi</h1>
   <div class="tabs2"><button class="tab2" data-mst="agenda" aria-selected="true">Agenda</button><button class="tab2" data-mst="nuova" aria-selected="false">Nuova prenotazione</button><button class="tab2" data-mst="disp" aria-selected="false">Disponibilità</button></div>
   <div id="msCorpo"></div>
@@ -389,7 +443,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- BARCA -->
 <section id="vBarca" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Escursioni in barca</h1>
   <div class="tabs2"><button class="tab2" data-bat="prossime" aria-selected="true">Prossime uscite</button><button class="tab2" data-bat="passate" aria-selected="false">Passate</button></div>
   <div id="bkCorpo"></div>
@@ -397,7 +450,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- ADDEBITI -->
 <section id="vAddebiti" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Addebiti</h1>
   <p class="sub">Gli avvisi che arrivano da biciclette e ristorante. Quando l'hai addebitato in gestionale, segnalo come fatto.</p>
   <div id="adCorpo"></div>
@@ -405,7 +457,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- MANUTENZIONI -->
 <section id="vManut" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Manutenzioni</h1>
   <div class="riga" style="margin-top:0"><button class="btn pieno" type="button" id="maNuovo">+ Segnala un lavoro</button></div>
   <div class="tabs2" id="maTabs" style="margin-top:12px"><button class="tab2" data-mt="aperti" aria-selected="true">Da fare</button><button class="tab2" data-mt="miei" aria-selected="false">Segnalati da me</button><button class="tab2" data-mt="chiusi" aria-selected="false">Chiusi</button></div>
@@ -414,7 +465,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- TURNI -->
 <section id="vTurni" class="nascosto">
-  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Turni</h1>
   <div class="tabs2"><button class="tab2" data-tt="miei" aria-selected="true">I miei turni</button><button class="tab2" data-tt="cal" aria-selected="false">Calendario</button><button class="tab2" data-tt="tutti" aria-selected="false">Tutti i turni</button></div>
   <div id="tuCorpo"></div>
@@ -422,7 +472,6 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 
 <!-- IMPOSTAZIONI -->
 <section id="vImp" class="nascosto">
-  <button class="btn" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
   <h1>Impostazioni</h1>
   <div class="schede" role="tablist">
     <button class="tab" role="tab" data-t="utenti" aria-selected="true">Utenti</button>
@@ -634,8 +683,13 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 /* ---------- fogli (finestre) ---------- */
 function foglio(titolo, html){
   const v = document.createElement("div"); v.className = "velo";
-  v.innerHTML = '<div class="foglio" role="dialog" aria-modal="true"><h2><span>' + esc(titolo) + '</span><button class="chiudi" type="button" aria-label="Chiudi">&times;</button></h2>' + html + '</div>';
-  v.addEventListener("click", e => { if (e.target === v || e.target.closest(".chiudi")) v.remove(); });
+  // Sopra un'altra finestra: a sinistra la freccia torna a quella di prima, la X chiude tutto.
+  const sopra = $("fogli").children.length > 0;
+  v.innerHTML = '<div class="foglio" role="dialog" aria-modal="true"><h2>' + (sopra ? '<button class="indF" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : '') + '<span>' + esc(titolo) + '</span><button class="chiudi" type="button" aria-label="Chiudi">&times;</button></h2>' + html + '</div>';
+  v.addEventListener("click", e => {
+    if (e.target === v || e.target.closest(".indF")) { v.remove(); return; }
+    if (e.target.closest(".foglio h2 .chiudi")) chiudiFogli();
+  });
   $("fogli").appendChild(v);
   return v.querySelector(".foglio");
 }
@@ -653,8 +707,14 @@ const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + 
 function vai(v){
   ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
-  if (!IO) { $("vAccedi").classList.remove("nascosto"); aggiornaBarra("accedi"); return; }
-  disegnaTesta(); aggiornaBarra(SEZ.some(x => x.k === v) || ["profilo","imp","scorciatoie"].includes(v) ? v : "menu");
+  chiudiCassetto();
+  if (!IO) { $("vAccedi").classList.remove("nascosto"); aggiornaTesta("accedi"); return; }
+  if (!(SEZ.some(x => x.k === v && vede(x.k)) || ["profilo","scorciatoie"].includes(v))) v = "menu";
+  if (v === "imp" && !puo("imp","tutto")) v = "menu";
+  // La storia del browser: il tasto indietro (e lo scorrimento da sinistra su iPhone) torna alla schermata di prima.
+  if (!DA_STORIA && v !== VISTA) { try { history[VISTA ? "pushState" : "replaceState"]({v}, "", v === "menu" ? location.pathname : "?s=" + v); } catch (e) {} }
+  DA_STORIA = false; VISTA = v;
+  disegnaTesta(); aggiornaTesta(v); conteggi();
   const s = SEZ.find(x => x.k === v);
   if (v === "rinunce" && vede("rinunce")) { location.replace("/preventivo/pannello.html"); return; }
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
@@ -759,34 +819,39 @@ const mioGruppo = () => (((IMP && IMP.gruppi) || []).find(g => g.id === IO.grupp
 function disegnaMenu(){
   const ore = new Date().getHours();
   $("ciao").textContent = (ore < 13 ? "Buongiorno, " : ore < 18 ? "Buon pomeriggio, " : "Buonasera, ") + IO.nome;
-  const go = (((IMP && IMP.gruppi) || []).find(g => g.id === IO.gruppo) || {}).o || [];
-  const pos = k => { const i = go.indexOf(k); return i < 0 ? 100 + SEZ.findIndex(s => s.k === k) : i; };
-  const mie = SEZ.filter(s => vede(s.k)).sort((a, b) => pos(a.k) - pos(b.k));
+  const mie = mieSezioni();
   $("ciaoSub").textContent = mie.length ? new Date().toLocaleDateString("it-IT", {weekday:"long", day:"numeric", month:"long"}).replace(/^./, c => c.toUpperCase()) : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
   $("tessere").innerHTML = mie.map(s => '<button class="rep" type="button" data-vai="' + s.k + '" title="' + esc(s.d) + '">' + icoSez(s.k) + '<b>' + esc(s.t) + '</b></button>').join("") +
     '<button class="rep" type="button" data-vai="scorciatoie" title="Un\'icona sulla Home per ogni sezione">' + icoSez("scorciatoie") + '<b>Scorciatoie</b></button>';
   $("antScegli").classList.toggle("nascosto", !puo("imp","tutto"));
-  conteggi();
+  disegnaNumeri(); conteggi(true);
 }
 // Numeri sulle tessere: rosso = cose da fare, grigio = attive adesso
-function conteggi(){
+// I numeri arrivano una volta e servono sia alle tessere della home sia al menu a sinistra.
+let ANT = null;
+function conteggi(subito){
+  if (!subito && Date.now() - CNT_T < 60000) return;
+  CNT_T = Date.now();
   chiama({az:"app_conteggi", t:T}).then(x => {
     if (!x || !x.ok) return;
-    disegnaAnteprima(x.ant || []);
-    const solo = mioGruppo().n || {};
-    Object.keys(x.c).forEach(k => {
-      const r = document.querySelector('#tessere .rep[data-vai="' + k + '"]'), c = x.c[k];
-      if (!r || (!c.n && !c.testo)) return;
-      if (c.testo) { r.insertAdjacentHTML("beforeend", '<small>' + esc(c.testo) + '</small>'); return; }
-      const t = r.querySelector(".repIco"), b = document.createElement("span");
-      // rosso: sezione che ci riguarda (campanella e notifica); grigio: solo da tenere d'occhio
-      b.className = "contaT" + (solo[k] === "numero" ? "" : " fare");
-      b.textContent = c.n > 99 ? "99+" : c.n;
-      b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi", massa:"massaggi di oggi", consegne:"consegne da gestire", barca:"prenotazioni in barca oggi"}[k] || "";
-      t.appendChild(b);
-    });
+    CNT = x.c || {}; ANT = x.ant || [];
+    if (!$("vMenu").classList.contains("nascosto")) { disegnaAnteprima(ANT); disegnaNumeri(); }
+    disegnaCassetto();
   });
 }
+function disegnaNumeri(){
+  if (ANT) disegnaAnteprima(ANT);
+  document.querySelectorAll("#tessere .rep").forEach(r => {
+    const k = r.dataset.vai, c = CNT[k], t = r.querySelector(".repIco");
+    r.querySelectorAll(".contaT, small").forEach(x => x.remove());
+    if (!c) return;
+    if (c.testo) { r.insertAdjacentHTML("beforeend", '<small>' + esc(c.testo) + '</small>'); return; }
+    if (!c.n || !t) return;
+    t.insertAdjacentHTML("beforeend", contaHtml(k, "contaT"));
+    t.lastElementChild.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi", massa:"massaggi di oggi", consegne:"consegne da gestire", barca:"prenotazioni in barca oggi"}[k] || "";
+  });
+}
+setInterval(() => { if (IO && !document.hidden) conteggi(true); }, 120000);
 // Anteprima della home: le cose da gestire delle sezioni scelte per il gruppo, urgenti in cima.
 function disegnaAnteprima(l){
   const nomi = Object.fromEntries(SEZ.map(s => [s.k, s.t]));
@@ -800,24 +865,78 @@ document.addEventListener("click", e => {
   vai(a.dataset.ant);
 });
 $("antScegli").addEventListener("click", () => { vai("imp"); setTimeout(() => { const t = document.querySelector('[data-t="gruppi"]'); if (t) t.click(); }, 400); });
-// Barra in basso (telefono): Oggi, Consegne, +, Turni, Profilo
-function aggiornaBarra(v){
-  const su = !!IO && v !== "accedi";
-  $("barra").classList.toggle("nascosto", !su); document.body.classList.toggle("conBarra", su);
-  if (!su) return;
-  document.querySelector('[data-bar="consegne"]').classList.toggle("nascosto", !vede("consegne"));
-  document.querySelector('[data-bar="staff"]').classList.toggle("nascosto", !vede("staff"));
-  document.querySelectorAll("[data-bar]").forEach(b => b.setAttribute("aria-current", b.dataset.bar === v));
-  $("barIo").innerHTML = IO.foto ? '<img alt="" src="' + esc(IO.foto) + '">' : esc(iniziale(IO.nome));
+// Testata: a sinistra il menu (o la freccia per tornare indietro), il titolo; a destra +, campanella e profilo.
+let VISTA = "", DA_STORIA = false, CNT = {}, CNT_T = 0;
+const LIVELLO2 = ["profilo","scorciatoie"];
+function titoloVista(v){
+  if (v === "menu") return "Oggi";
+  if (v === "profilo") return "Il mio profilo";
+  if (v === "scorciatoie") return "Scorciatoie";
+  const s = SEZ.find(x => x.k === v); return s ? (v === "barca" ? "Escursioni in barca" : s.t) : "";
 }
-$("barPiu").addEventListener("click", () => {
+function aggiornaTesta(v){
+  const su = !!IO && v !== "accedi";
+  document.body.classList.toggle("conMenu", su);
+  $("cassetto").classList.toggle("nascosto", !su); if (!su) { $("cassVelo").classList.add("nascosto"); }
+  $("menuBtn").classList.toggle("nascosto", !su || LIVELLO2.includes(v));
+  $("indBtn").classList.toggle("nascosto", !su || !LIVELLO2.includes(v));
+  $("tTit").textContent = su ? titoloVista(v) : "";
+  $("tTit").classList.toggle("nascosto", !su || v === "menu");
+  $("vaiMenu").classList.toggle("nascosto", su && v !== "menu");
+  if (!su) return;
+  $("piuBtn").classList.toggle("nascosto", !azioniPiu().length);
+  disegnaCassetto();
+}
+function mieSezioni(){
+  const go = mioGruppo().o || [];
+  const pos = k => { const i = go.indexOf(k); return i < 0 ? 100 + SEZ.findIndex(s => s.k === k) : i; };
+  return SEZ.filter(s => vede(s.k) && s.k !== "imp" && !s.pres).sort((a, b) => pos(a.k) - pos(b.k));
+}
+function contaHtml(k, cls){
+  const c = CNT[k]; if (!c || !c.n) return "";
+  const solo = mioGruppo().n || {};
+  return '<span class="' + cls + (solo[k] === "numero" ? "" : " fare") + '">' + (c.n > 99 ? "99+" : c.n) + '</span>';
+}
+function disegnaCassetto(){
+  const voce = (k, t, ico) => '<button class="cVoce" type="button" data-vai="' + k + '"' + (VISTA === k ? ' aria-current="page"' : '') + '>' + ico + '<span class="nm">' + esc(t) + '</span>' + contaHtml(k, "cn") + '</button>';
+  const casa = '<span class="ico" style="background:#eef3e1;color:#4d5b47"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>';
+  $("cassLista").innerHTML = voce("menu", "Oggi", casa) + mieSezioni().map(s => voce(s.k, s.t, icoSez(s.k, "ico"))).join("") +
+    '<div class="cSep"></div>' + voce("scorciatoie", "Scorciatoie", icoSez("scorciatoie", "ico")) +
+    (puo("imp","tutto") ? voce("imp", "Impostazioni", icoSez("imp", "ico")) : "") +
+    '<div class="cLeg"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Da tenere d\'occhio</span></div>';
+}
+function apriCassetto(){ $("cassetto").classList.add("aperto"); $("cassVelo").classList.remove("nascosto"); $("menuBtn").setAttribute("aria-expanded", "true"); }
+function chiudiCassetto(){ $("cassetto").classList.remove("aperto"); $("cassVelo").classList.add("nascosto"); $("menuBtn").setAttribute("aria-expanded", "false"); }
+$("menuBtn").addEventListener("click", () => $("cassetto").classList.contains("aperto") ? chiudiCassetto() : apriCassetto());
+$("cassChiudi").addEventListener("click", chiudiCassetto);
+$("cassVelo").addEventListener("click", chiudiCassetto);
+$("indBtn").addEventListener("click", () => { if (history.state && history.length > 1) history.back(); else vai("menu"); });
+window.addEventListener("popstate", e => {
+  if ($("fogli").children.length) { chiudiFogli(); try { history.pushState({v:VISTA}, "", location.href); } catch (x) {} return; }
+  if (!IO) return;
+  const v = (e.state && e.state.v) || new URLSearchParams(location.search).get("s") || "menu";
+  DA_STORIA = true; vai(v);
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const f = $("fogli").lastElementChild; if (f) { f.remove(); return; }
+  chiudiCassetto(); $("campana").classList.add("nascosto");
+});
+window.addEventListener("scroll", () => $("testa").classList.toggle("ombra", window.scrollY > 4), {passive:true});
+function azioniPiu(){
   const az = [];
   if (puo("consegne","scrivi")) az.push(["consegne", "Nuova consegna", () => { vai("consegne"); setTimeout(() => formConsegna({data:oggi(), tipo:"fare", prio:"Media"}), 300); }]);
   if (puo("manut","segnala") || puo("manut","lavora")) az.push(["manut", "Segnala un lavoro", () => { vai("manut"); setTimeout(() => formManut({}), 300); }]);
   if (puo("massa","prenota")) az.push(["massa", "Prenota un massaggio", () => { MS.tab = "nuova"; vai("massa"); }]);
   if (puo("barca","prenota")) az.push(["barca", "Prenota la barca", () => vai("barca")]);
-  if (puo("risto","prenota")) az.push(["risto", "Prenota un tavolo", () => vai("risto")]);
+  if (puo("risto","prenota")) az.push(["risto", "Addebito pasto (senza prenotazione)", () => { vai("risto"); setTimeout(nuovoAddebitoRisto, 300); }]);
+  if (puo("risto","prenota")) az.push(["risto", "Addebito extra (vino, prodotti tipici...)", () => { vai("risto"); setTimeout(() => formExtra({data:oggi(), tipo:"interno", categoria:"vino", quantita:1}), 300); }]);
+  if (puo("risto","prenota")) az.push(["risto", "Prenota al ristorante", () => { vai("risto"); setTimeout(() => nuovaRisto(""), 300); }]);
   if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => vai("bici")]);
+  return az;
+}
+$("piuBtn").addEventListener("click", () => {
+  const az = azioniPiu();
   const f = foglio("Nuovo", az.length ? az.map((a, i) => '<button class="antRiga" type="button" data-piu="' + i + '">' + icoSez(a[0], "ico") + '<span class="tx"><b>' + esc(a[1]) + '</b></span></button>').join("") : '<p class="piccolo">Niente da creare con i tuoi permessi.</p>');
   f.addEventListener("click", e => { const b = e.target.closest("[data-piu]"); if (b) { chiudiFogli(); az[+b.dataset.piu][2](); } });
 });
@@ -1241,7 +1360,7 @@ function formBici(b){
 }
 
 /* =================== RISTORANTE =================== */
-let RI = {tab:"nuova", data:oggi(), righe:[]};
+let RI = {data:oggi(), righe:[], extra:[]};
 const servizio = id => (IMP.risto_servizi || []).find(s => s.id === id) || {};
 const serata = (data, sv) => (IMP.risto_serate || []).find(s => s.data === data && s.servizio === sv);
 function prezzoRisto(r){
@@ -1249,59 +1368,152 @@ function prezzoRisto(r){
   const p = se && se.prezzo !== "" && se.prezzo != null ? Number(se.prezzo) : Number(sv.prezzo || 0);
   return Math.round((p * (+r.adulti || 0) + p * (+IMP.risto_pct_ragazzi) / 100 * (+r.ragazzi || 0) + p * (+IMP.risto_pct_bambini) / 100 * (+r.bambini || 0)) * 100) / 100;
 }
+// Ristorante: si apre sul cruscotto del giorno (coperti per servizio, chi deve pagare, elenco per orario).
+const PAGA_R = {"Da pagare":["e-avv","#f0b429","Da pagare"], "Pagato":["e-ok","#3fae6a","Pagato"], "In camera":["e-cam","#4d5b47","Addebitato in camera"], "Incluso":["e-tema","#b9a6dd","Incluso"]};
+const persR = p => (+p.adulti || 0) + (+p.ragazzi || 0) + (+p.bambini || 0) + (+p.infanti || 0);
 function apriRisto(){
-  document.querySelector('[data-rt="nuova"]').classList.toggle("nascosto", !puo("risto","prenota"));
-  if (!puo("risto","prenota")) RI.tab = "elenco";
-  document.querySelectorAll("[data-rt]").forEach(x => x.setAttribute("aria-selected", x.dataset.rt === RI.tab));
-  disegnaRisto();
-}
-document.addEventListener("click", e => { const b = e.target.closest("[data-rt]"); if (b) { RI.tab = b.dataset.rt; document.querySelectorAll("[data-rt]").forEach(x => x.setAttribute("aria-selected", x === b)); disegnaRisto(); } });
-function disegnaRisto(){
   const c = $("riCorpo");
-  if (RI.tab === "nuova") { c.innerHTML = '<div class="card" id="riForm"></div>'; formRisto($("riForm"), {data:RI.data, servizio:"cena", tipo:"interno", adulti:2, ragazzi:0, bambini:0, infanti:0, stato:"Da pagare"}, () => { RI.tab = "elenco"; apriRisto(); }); return; }
-  c.innerHTML = '<div class="riga" style="margin-top:0"><button class="btn" type="button" data-rgiorno="-1">&larr;</button><input type="date" id="riData" value="' + RI.data + '" style="max-width:190px"><button class="btn" type="button" data-rgiorno="1">&rarr;</button></div><div id="riElenco" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
-  $("riData").addEventListener("change", () => { RI.data = $("riData").value || oggi(); disegnaRisto(); });
-  dati("risto", {dal:RI.data, al:RI.data}).then(x => {
-    RI.righe = ((x && x.righe) || []).filter(r => r.stato !== "Annullato");
-    $("riElenco").innerHTML = (IMP.risto_servizi || []).map(sv => {
-      const r = RI.righe.filter(p => p.servizio === sv.id).sort((a, b) => String(a.ora).localeCompare(b.ora));
-      const pers = r.reduce((t, p) => t + (+p.adulti) + (+p.ragazzi) + (+p.bambini) + (+p.infanti), 0), se = serata(RI.data, sv.id);
-      return '<h2 style="margin-top:14px">' + esc(sv.nome) + ' <span class="piccolo">' + esc(sv.dalle) + '-' + esc(sv.alle) + ' · ' + pers + (pers === 1 ? ' persona' : ' persone') + '</span></h2>' + (se ? '<div class="banda tema">' + esc(se.nome) + (se.prezzo !== "" ? ' · ' + euro(se.prezzo) + ' a persona' : '') + '</div>' : '') +
-        '<div class="lista l2">' + (r.length ? r.map(p => '<button class="voce" type="button" data-risto="' + esc(p.id) + '" style="border-left-color:' + ({"Pagato":"#a9d49f","In camera":"#6b7b66","Incluso":"#c9bfe0","Da pagare":"#e3c56f"}[p.stato] || "#e9dcc9") + '"><div class="su"><h3>' + esc(p.ora || "") + ' · ' + esc(p.tipo === "interno" ? "Camera " + p.camera : p.nome) + '</h3><span class="q">' + ((+p.adulti) + (+p.ragazzi) + (+p.bambini) + (+p.infanti)) + ' pers.</span></div><div class="sub">' + esc([p.tipo === "interno" && p.nome ? p.nome : "", p.tavolo ? "tavolo " + p.tavolo : "", p.nota].filter(String).join(" · ")) + '</div><span class="etic ' + ({"Pagato":"e-ok","In camera":"e-ok","Incluso":"e-tema","Da pagare":"e-avv"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span><span class="etic e-neutro">' + euro(p.importo) + '</span>' + (p.tipo === "esterno" ? '<span class="etic e-neutro">esterno</span>' : '') + '</button>').join("") : '<div class="vuoto">Nessuna prenotazione.</div>') + '</div>';
-    }).join("");
+  const lun = piuGiorni(RI.data, -((daIso(RI.data).getDay() + 6) % 7)), giorni = [];
+  for (let i = 0; i < 7; i++) giorni.push(piuGiorni(lun, i));
+  const ng = ["L","M","M","G","V","S","D"];
+  c.innerHTML = '<div class="riga" style="margin-top:0;align-items:center"><button class="btn" type="button" data-rgiorno="-7" aria-label="Settimana prima">&larr;</button><b style="flex:1;text-align:center">' + esc(itLungo(RI.data)) + '</b><button class="btn" type="button" data-rgiorno="7" aria-label="Settimana dopo">&rarr;</button></div>' +
+    '<div class="settimana">' + giorni.map((g, i) => '<button type="button" class="giornoB" data-rdata="' + g + '" aria-pressed="' + (g === RI.data) + '"' + (g === oggi() ? ' data-oggi="1"' : '') + '><small>' + ng[i] + '</small><b>' + +g.slice(8) + '</b><small class="gCop" data-gcop="' + g + '"></small></button>').join("") + '</div>' +
+    '<div class="riga">' + (puo("risto","prenota") ? '<button class="btn pieno" type="button" data-rnuova="">+ Nuova prenotazione</button><button class="btn" type="button" id="riAdd">+ Addebito pasto</button><button class="btn" type="button" id="riExtra">+ Addebito extra</button>' : '') + (RI.data !== oggi() ? '<button class="btn" type="button" data-rdata="' + oggi() + '">Oggi</button>' : '') + '</div>' +
+    '<div id="riElenco"><div class="vuoto">Carico...</div></div>';
+  Promise.all([dati("risto", {dal:giorni[0], al:giorni[6]}), dati("risto_extra", {dal:RI.data, al:RI.data})]).then(([x, xe]) => {
+    const tutte = ((x && x.righe) || []).filter(r => r.stato !== "Annullato");
+    RI.extra = ((xe && xe.righe) || []).filter(r => r.stato !== "Annullato");
+    giorni.forEach(g => { const n = tutte.filter(r => r.data === g).reduce((t, p) => t + persR(p), 0), el = document.querySelector('[data-gcop="' + g + '"]'); if (el) el.textContent = n ? n + " cop." : ""; });
+    RI.righe = tutte.filter(r => r.data === RI.data);
+    disegnaRisto();
+    if ($("riAdd")) $("riAdd").addEventListener("click", nuovoAddebitoRisto);
+    if ($("riExtra")) $("riExtra").addEventListener("click", () => formExtra({data:RI.data, tipo:"interno", categoria:"vino", quantita:1}));
+    if (ID_URL && !idAperto) { const r = tutte.find(y => y.id === ID_URL); if (r) { idAperto = true; apriPrenRisto(r); } }
   });
 }
+function disegnaRisto(){
+  const servizi = IMP.risto_servizi || [];
+  const dapag = RI.righe.filter(p => p.stato === "Da pagare").concat((RI.extra || []).filter(p => p.stato === "Da pagare"));
+  const tot = RI.righe.reduce((t, p) => t + persR(p), 0);
+  const testa = '<div class="grandi riNum">' +
+    '<div class="grande" style="background:#eef3e1"><b>' + tot + '</b><span>coperti</span></div>' +
+    servizi.map(sv => { const n = RI.righe.filter(p => p.servizio === sv.id).reduce((t, p) => t + persR(p), 0); return '<div class="grande" style="background:#f4f2ec"><b>' + n + '</b><span>' + esc(sv.nome.toLowerCase()) + '</span></div>'; }).join("") +
+    '<div class="grande" style="background:' + (dapag.length ? '#fbf1d9' : '#f4f2ec') + '"><b>' + dapag.length + '</b><span>da pagare' + (dapag.length ? ' · ' + euro(dapag.reduce((t, p) => t + (+p.importo || 0), 0)) : '') + '</span></div></div>';
+  const card = sv => {
+    const r = RI.righe.filter(p => p.servizio === sv.id).sort((a, b) => String(a.ora).localeCompare(b.ora));
+    const som = k => r.reduce((t, p) => t + (+p[k] || 0), 0), se = serata(RI.data, sv.id);
+    const int = r.filter(p => p.tipo === "interno").reduce((t, p) => t + persR(p), 0), est = r.filter(p => p.tipo === "esterno").reduce((t, p) => t + persR(p), 0);
+    return '<div class="card riServ"><div class="riServT"><div><h2 style="margin:0">' + esc(sv.nome) + ' <span class="piccolo">' + esc(sv.dalle) + '-' + esc(sv.alle) + '</span></h2>' +
+      '<div class="piccolo">' + (r.length ? [som("adulti") + " adulti", som("ragazzi") ? som("ragazzi") + " ragazzi" : "", som("bambini") ? som("bambini") + " bambini" : "", som("infanti") ? som("infanti") + " infant" : ""].filter(Boolean).join(" · ") + ' · ' + int + ' hotel, ' + est + ' esterni' : 'Nessuna prenotazione') + '</div></div>' +
+      (puo("risto","prenota") ? '<button class="mini" type="button" data-rnuova="' + esc(sv.id) + '" aria-label="Nuova prenotazione per ' + esc(sv.nome) + '">+ Aggiungi</button>' : '') + '</div>' +
+      (se ? '<div class="banda tema">' + esc(se.nome) + (se.prezzo !== "" ? ' · ' + euro(se.prezzo) + ' a persona' : '') + '</div>' : '') +
+      r.map(p => { const pg = PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]; return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + esc(p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)") + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + (+p.importo ? ' · ' + euro(p.importo) : '') + '</span></button>' +
+        (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
+  };
+  const ex = (RI.extra || []).slice().sort((a, b) => String(a.ora).localeCompare(String(b.ora)));
+  const cardEx = '<div class="card riServ"><div class="riServT"><div><h2 style="margin:0">Extra</h2><div class="piccolo">' + (ex.length ? ex.length + ' addebiti · ' + euro(ex.reduce((t, p) => t + (+p.importo || 0), 0)) : 'Vino, prodotti tipici e altro') + '</div></div>' + (puo("risto","prenota") ? '<button class="mini" type="button" data-rextra="nuovo">+ Aggiungi</button>' : '') + '</div>' +
+    ex.map(p => { const pg = PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]; return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
+      (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rxpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
+  $("riElenco").innerHTML = testa + '<div class="riServizi">' + servizi.map(card).join("") + cardEx + '</div>';
+}
+// Extra: vino, prodotti tipici o altro dal ristorante. Ospite dell'hotel in camera, esterno da pagare.
+const CAT_EX = {vino:"Vino", tipici:"Prodotti tipici", risto:"Ristorante"};
+function formExtra(r){
+  const ro = !puo("risto","prenota");
+  const f = foglio(r.id ? "Addebito extra" : "Nuovo addebito extra", '<div id="rxF"></div>'), box = f.querySelector("#rxF"), q = sel => box.querySelector(sel);
+  box.innerHTML = '<div class="passo" style="border-top:0;padding-top:0"><b>1. Cosa</b>' + chips("xcat", [["vino","Vino"],["tipici","Prodotti tipici"],["risto","Altro dal ristorante"]], r.categoria || "vino") +
+    '<label class="campo" for="rxDesc">Descrizione *</label><input type="text" id="rxDesc" value="' + esc(r.descrizione || "") + '">' +
+    '<div class="duecol"><div><label class="campo">Quantità</label><div class="pm" style="justify-content:flex-start"><button type="button" data-xq="-1">−</button><b id="rxQ">' + (+r.quantita || 1) + '</b><button type="button" data-xq="1">+</button></div></div><div>' + campo("rxPrezzo", "Prezzo a pezzo (€) *", "number", r.prezzo, ' min="0" step="0.5" inputmode="decimal"') + '</div></div></div>' +
+    '<div class="passo"><b>2. A chi</b>' + chips("xtipo", [["interno","Ospite dell'hotel"],["esterno","Esterno"]], r.tipo || "interno") +
+    '<div class="duecol"><div id="rxCamBox">' + campo("rxCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("rxNome", "Nome", "text", r.nome) + '</div></div></div>' +
+    '<div class="totale"><span>Totale</span><b id="rxTot"></b></div><p class="piccolo" id="rxNota"></p><div class="err" id="rxErr"></div>' +
+    (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="rxSalva" style="flex:1">' + (r.id ? 'Salva le modifiche' : 'Registra l\'addebito') + '</button>' + (r.id ? '<button class="btn rosso" type="button" id="rxAnn">Annulla</button>' : '') + '</div>');
+  const ph = {vino:"es. Sangiovese Superiore, bottiglia", tipici:"es. piadina, squacquerone, vasetto di miele", risto:"es. dolce, caffè, acqua"};
+  const leggi = () => ({id:r.id, data:r.data || oggi(), ora:r.ora || "", categoria:valChip(box, "xcat"), descrizione:q("#rxDesc").value.trim(), quantita:+q("#rxQ").textContent, prezzo:q("#rxPrezzo").value,
+    tipo:valChip(box, "xtipo"), camera:q("#rxCam").value.trim(), nome:q("#rxNome").value.trim(), stato:r.stato || ""});
+  const agg = () => {
+    const x = leggi();
+    q("#rxDesc").placeholder = ph[x.categoria] || "";
+    q("#rxCamBox").classList.toggle("nascosto", x.tipo === "esterno");
+    q("#rxNome").previousElementSibling.textContent = x.tipo === "esterno" ? "Nome *" : "Nome";
+    q("#rxTot").textContent = euro(x.quantita * (Number(String(x.prezzo).replace(",", ".")) || 0));
+    q("#rxNota").textContent = x.tipo === "interno" ? "Va addebitato in camera: parte l'avviso per la reception." : "Esterno: resta da pagare finché non lo segni pagato.";
+  };
+  box.addEventListener("click", e => { const b = e.target.closest("[data-xq]"); if (b) { q("#rxQ").textContent = Math.max(1, Math.min(99, +q("#rxQ").textContent + +b.dataset.xq)); agg(); } });
+  box.addEventListener("change", agg); box.addEventListener("input", agg); agg();
+  if (ro) box.querySelectorAll("input,button").forEach(x => { if (!x.closest(".chiudi")) x.disabled = true; });
+  const fine = () => { chiudiFogli(); apriRisto(); };
+  if (q("#rxSalva")) q("#rxSalva").addEventListener("click", () => {
+    const x = leggi();
+    if (!x.descrizione) { q("#rxErr").textContent = "Scrivi cosa addebitare."; return; }
+    if (x.prezzo === "") { q("#rxErr").textContent = "Manca il prezzo."; return; }
+    if (x.tipo === "interno" && !x.camera) { q("#rxErr").textContent = "Per un ospite dell'hotel serve la camera."; return; }
+    if (x.tipo === "esterno" && !x.nome) { q("#rxErr").textContent = "Per un esterno serve il nome."; return; }
+    q("#rxSalva").disabled = true;
+    salva("risto_extra", x).then(y => { if (y && y.ok) fine(); else { q("#rxErr").textContent = (y && y.errore) || "Non salvato."; q("#rxSalva").disabled = false; } });
+  });
+  if (q("#rxAnn")) q("#rxAnn").addEventListener("click", () => salva("risto_extra", Object.assign(leggi(), {stato:"Annullato"})).then(y => { if (y && y.ok) fine(); }));
+}
+function apriPrenRisto(p){ const f = foglio("Prenotazione", '<div id="riMod"></div>'); formRisto(f.querySelector("#riMod"), p, () => { chiudiFogli(); apriRisto(); }); }
+// Chi entra al ristorante senza aver prenotato: si registra subito, con l'ora di adesso.
+function nuovoAddebitoRisto(){
+  const servizi = IMP.risto_servizi || [], d = new Date(), adesso = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const sv = servizi.find(s => s.dalle && s.alle && adesso >= s.dalle && adesso <= s.alle) || servizi.filter(s => s.dalle > adesso).sort((a, b) => a.dalle.localeCompare(b.dalle))[0] || servizi[servizi.length - 1] || {};
+  const f = foglio("Nuovo addebito pasto", '<p class="piccolo" style="margin-top:0">Per chi viene al ristorante senza aver prenotato. Scegli camera o esterno e le persone: il totale si calcola da solo.</p><div id="riAddF"></div>');
+  formRisto(f.querySelector("#riAddF"), {data:oggi(), servizio:sv.id, tipo:"interno", adulti:2, ragazzi:0, bambini:0, infanti:0, stato:"In camera", senza:true}, () => { chiudiFogli(); RI.data = oggi(); apriRisto(); });
+}
+function nuovaRisto(sv){
+  const servizi = IMP.risto_servizi || [], ora = new Date().getHours();
+  const def = sv || ((servizi.find(s => s.id === "pranzo") && ora < 15 && RI.data === oggi()) ? "pranzo" : (servizi.find(s => s.id === "cena") ? "cena" : (servizi[0] || {}).id));
+  const f = foglio("Nuova prenotazione", '<div id="riNuova"></div>');
+  formRisto(f.querySelector("#riNuova"), {data:RI.data, servizio:def, tipo:"interno", adulti:2, ragazzi:0, bambini:0, infanti:0, stato:"Da pagare"}, () => { chiudiFogli(); apriRisto(); });
+}
 document.addEventListener("click", e => {
-  const g = e.target.closest("[data-rgiorno]"); if (g) { RI.data = piuGiorni(RI.data, +g.dataset.rgiorno); disegnaRisto(); return; }
-  const r = e.target.closest("[data-risto]"); if (r) { const p = RI.righe.find(x => x.id === r.dataset.risto); if (p) { const f = foglio("Prenotazione", '<div id="riMod"></div>'); formRisto(f.querySelector("#riMod"), p, () => { chiudiFogli(); disegnaRisto(); }); } }
+  const d = e.target.closest("[data-rdata]"); if (d) { RI.data = d.dataset.rdata; apriRisto(); return; }
+  const g = e.target.closest("[data-rgiorno]"); if (g) { RI.data = piuGiorni(RI.data, +g.dataset.rgiorno); apriRisto(); return; }
+  const n = e.target.closest("[data-rnuova]"); if (n) { nuovaRisto(n.dataset.rnuova); return; }
+  const pg = e.target.closest("[data-rpagato]"); if (pg) { const p = RI.righe.find(x => x.id === pg.dataset.rpagato); if (p) { pg.disabled = true; pg.textContent = "..."; salva("risto", Object.assign({}, p, {stato:"Pagato"})).then(y => { if (y && y.ok) apriRisto(); else { pg.disabled = false; pg.textContent = "Pagato"; } }); } return; }
+  const r = e.target.closest("[data-risto]"); if (r) { const p = RI.righe.find(x => x.id === r.dataset.risto); if (p) apriPrenRisto(p); return; }
+  const xe = e.target.closest("[data-rextra]"); if (xe) { if (xe.dataset.rextra === "nuovo") formExtra({data:RI.data, tipo:"interno", categoria:"vino", quantita:1}); else { const p = (RI.extra || []).find(x => x.id === xe.dataset.rextra); if (p) formExtra(p); } return; }
+  const xp = e.target.closest("[data-rxpagato]"); if (xp) { const p = (RI.extra || []).find(x => x.id === xp.dataset.rxpagato); if (p) { xp.disabled = true; salva("risto_extra", Object.assign({}, p, {stato:"Pagato"})).then(() => apriRisto()); } }
 });
 // Prenotazione guidata: giorno e servizio, orario, chi, persone, stato. Il totale si aggiorna da solo.
 function formRisto(box, r, fatto){
-  const ro = !puo("risto","prenota");
+  const ro = !puo("risto","prenota"), add = !!r.senza;   // add: addebito di chi arriva senza prenotazione
   const servizi = IMP.risto_servizi || [];
   const slot = sv => { const out = []; if (!sv.dalle || !sv.alle) return out; let [h, m] = sv.dalle.split(":").map(Number); const [h2, m2] = sv.alle.split(":").map(Number); while (h * 60 + m < h2 * 60 + m2) { out.push(pad(h) + ":" + pad(m)); m += 15; if (m >= 60) { h++; m -= 60; } } return out; };
   const cont = (k, et, sub) => '<div class="cont"><small>' + et + '</small><small>' + sub + '</small><div class="pm"><button type="button" data-meno="' + k + '">−</button><b id="c_' + k + '">' + (+r[k] || 0) + '</b><button type="button" data-piu="' + k + '">+</button></div></div>';
   box.innerHTML =
     '<div class="passo" style="border-top:0;padding-top:0"><b>1. Giorno e servizio</b>' + campo("rData", "Giorno", "date", r.data) + '<div style="margin-top:10px">' + chips("serv", servizi.map(s => [s.id, s.nome + " " + s.dalle + "-" + s.alle]), r.servizio) + '</div><div id="rTema"></div></div>' +
-    '<div class="passo"><b>2. Orario</b><div id="rOre"></div></div>' +
+    '<div class="passo' + (add ? ' nascosto' : '') + '"><b>2. Orario</b><div id="rOre"></div></div>' +
     '<div class="passo"><b>3. Chi viene</b>' + chips("tipo", [["interno","Ospite dell'hotel"],["esterno","Ospite esterno"]], r.tipo) +
       '<div class="duecol"><div id="rCamBox">' + campo("rCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("rNome", "Nome", "text", r.nome) + '</div></div>' + campo("rTel", "Telefono", "tel", r.telefono) + '</div>' +
     '<div class="passo"><b>4. Quante persone</b><div class="contatori">' + cont("adulti", "Adulti", "14 anni e più") + cont("ragazzi", "Ragazzi", "7-13 anni") + cont("bambini", "Bambini", "2-6 anni") + cont("infanti", "Infant", "0-1, gratis") + '</div></div>' +
-    '<div class="passo"><b>5. Tavolo e note</b><div class="duecol"><div>' + campo("rTav", "Tavolo", "text", r.tavolo) + '</div><div></div></div><label class="campo" for="rNota">Note (allergie, seggiolone...)</label><textarea id="rNota">' + esc(r.nota || "") + '</textarea></div>' +
-    '<div class="passo"><b>6. Pagamento</b>' + chips("stato", [["Da pagare","Da pagare"],["Pagato","Pagato"],["In camera","Addebito in camera"],["Incluso","Incluso nella formula"]], r.stato || "Da pagare") + '</div>' +
-    '<div class="totale"><span>Totale</span><b id="rTot"></b></div><p class="piccolo" id="rTotNota"></p>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') +
-    '<div class="err" id="rErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="rSalva" style="flex:1">' + (r.id ? 'Salva le modifiche' : 'Conferma la prenotazione') + '</button>' + (r.id ? '<button class="btn rosso" type="button" id="rAnn">Annulla</button>' : '') + '</div>');
+    '<div class="passo"><b>5. Note</b><label class="campo" for="rNota">Allergie, seggiolone, richieste...</label><textarea id="rNota">' + esc(r.nota || "") + '</textarea></div>' +
+    '<div class="passo' + (add ? ' nascosto' : '') + '"><b>6. Pagamento</b>' + chips("stato", [["Da pagare","Da pagare"],["Pagato","Pagato"],["In camera","Addebitato in camera"]].concat(r.stato === "Incluso" ? [["Incluso","Incluso nella formula"]] : []), r.stato || "Da pagare") + '</div>' +
+    '<div class="totale"><span>Totale</span><b id="rTot"></b></div><p class="piccolo" id="rCalc"></p>' +
+    '<div class="riga" style="margin-top:4px"><button class="mini" type="button" id="rCambiaP">' + (r.prezzo_man !== "" && r.prezzo_man != null ? "Torna al prezzo del listino" : "Cambia il prezzo") + '</button></div>' +
+    '<div id="rPrezzoBox" class="' + (r.prezzo_man !== "" && r.prezzo_man != null ? "" : "nascosto") + '"><div style="max-width:200px">' + campo("rPrezzo", "Prezzo finale (€)", "number", r.prezzo_man, ' min="0" step="0.5" inputmode="decimal"') + '</div>' + campo("rMotivo", "Motivo *", "text", r.motivo, ' placeholder="es. sconto amici, ospite della direzione"') + '</div>' +
+    (add ? '<p class="piccolo" id="rAddNota"></p>' : '') +
+    '<p class="piccolo" id="rTotNota"></p>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') +
+    '<div class="err" id="rErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="rSalva" style="flex:1">' + (r.id ? 'Salva le modifiche' : add ? 'Registra l\'addebito' : 'Conferma la prenotazione') + '</button>' + (r.id ? '<button class="btn rosso" type="button" id="rAnn">Annulla</button>' : '') + '</div>');
   const q = sel => box.querySelector(sel);
-  const leggi = () => ({id:r.id, data:q("#rData").value, servizio:valChip(box, "serv"), ora:valChip(box, "ora"), tipo:valChip(box, "tipo"), camera:q("#rCam").value.trim(), nome:q("#rNome").value.trim(), telefono:q("#rTel").value.trim(),
-    adulti:+q("#c_adulti").textContent, ragazzi:+q("#c_ragazzi").textContent, bambini:+q("#c_bambini").textContent, infanti:+q("#c_infanti").textContent, tavolo:q("#rTav").value.trim(), nota:q("#rNota").value.trim(), stato:valChip(box, "stato")});
+  const leggi = () => ({id:r.id, data:q("#rData").value, servizio:valChip(box, "serv"), ora:valChip(box, "ora") || (add ? r.ora || "" : ""), tipo:valChip(box, "tipo"), camera:q("#rCam").value.trim(), nome:q("#rNome").value.trim(), telefono:q("#rTel").value.trim(),
+    adulti:+q("#c_adulti").textContent, ragazzi:+q("#c_ragazzi").textContent, bambini:+q("#c_bambini").textContent, infanti:+q("#c_infanti").textContent, tavolo:r.tavolo || "", nota:q("#rNota").value.trim(), stato:valChip(box, "stato"),
+    prezzo_man:q("#rPrezzoBox").classList.contains("nascosto") ? "" : q("#rPrezzo").value, motivo:q("#rPrezzoBox").classList.contains("nascosto") ? "" : q("#rMotivo").value.trim(), senza:add});
   const oreDi = () => { const sv = servizio(valChip(box, "serv")), att = valChip(box, "ora") || r.ora; q("#rOre").innerHTML = chips("ora", slot(sv).map(o => [o, o]), slot(sv).includes(att) ? att : ""); };
   const agg = () => {
     const x = leggi(), sv = servizio(x.servizio), se = serata(x.data, x.servizio);
     q("#rTema").innerHTML = (se ? '<div class="banda tema">' + esc(se.nome) + (se.prezzo !== "" ? ' · ' + euro(se.prezzo) + ' a persona' : '') + '</div>' : '') + (sv.menu ? '<p class="piccolo" style="white-space:pre-line">' + esc(sv.menu) + '</p>' : '');
     q("#rCamBox").querySelector("label").textContent = x.tipo === "interno" ? "Camera *" : "Camera";
     q("#rNome").previousElementSibling.textContent = x.tipo === "esterno" ? "Nome *" : "Nome";
-    const tot = x.stato === "Incluso" ? 0 : prezzoRisto(x);
+    const ch = box.querySelector('[data-chips="stato"] [data-v="In camera"]');
+    if (ch) { ch.classList.toggle("nascosto", x.tipo === "esterno"); if (x.tipo === "esterno" && x.stato === "In camera") { box.querySelector('[data-chips="stato"] [data-v="Da pagare"]').click(); return; } }
+    const listino = x.stato === "Incluso" ? 0 : prezzoRisto(x), mano = x.prezzo_man !== "" && !isNaN(Number(x.prezzo_man));
+    const tot = mano ? Math.max(0, Number(x.prezzo_man)) : listino;
     q("#rTot").textContent = euro(tot);
+    if (q("#rAddNota")) q("#rAddNota").textContent = x.tipo === "interno" ? "Va addebitato in camera: parte l'avviso per la reception." : "Esterno: resta da pagare finché non lo segni pagato.";
+    q("#rCalc").textContent = mano ? "Prezzo cambiato a mano. Listino: " + euro(listino) + (x.motivo ? " · " + x.motivo : "") : "";
     q("#rTotNota").textContent = x.stato === "In camera" && tot > 0 && !r.addebito ? "Confermando parte l'avviso di addebito per la reception." : "";
   };
   box.addEventListener("click", e => {
@@ -1310,14 +1522,24 @@ function formRisto(box, r, fatto){
   });
   box.addEventListener("change", e => { if (e.target.closest('[data-chips="serv"]') || e.target.id === "rData") oreDi(); agg(); });
   box.addEventListener("input", agg);
+  q("#rCambiaP").addEventListener("click", () => {
+    const b = q("#rPrezzoBox"), apri = b.classList.contains("nascosto");
+    b.classList.toggle("nascosto", !apri); q("#rCambiaP").textContent = apri ? "Torna al prezzo del listino" : "Cambia il prezzo";
+    if (apri) { if (q("#rPrezzo").value === "") q("#rPrezzo").value = prezzoRisto(leggi()); q("#rPrezzo").focus(); }
+    agg();
+  });
   oreDi(); agg();
-  if (ro) box.querySelectorAll("input,textarea,button.chip,.pm button").forEach(x => x.disabled = true);
+  if (add) { let n = 0; box.querySelectorAll(".passo:not(.nascosto) > b").forEach(b => { b.textContent = b.textContent.replace(/^\d+\./, ++n + "."); }); }
+  if (add && !valChip(box, "ora")) { const d = new Date(); r.ora = pad(d.getHours()) + ":" + pad(d.getMinutes() - d.getMinutes() % 15); }
+  if (ro) box.querySelectorAll("input,textarea,button.chip,.pm button,#rCambiaP").forEach(x => x.disabled = true);
   if (q("#rSalva")) q("#rSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.servizio) { q("#rErr").textContent = "Scegli il servizio."; return; }
     if (x.tipo === "interno" && !x.camera) { q("#rErr").textContent = "Per un ospite dell'hotel serve la camera."; return; }
     if (x.tipo === "esterno" && !x.nome) { q("#rErr").textContent = "Per un ospite esterno serve il nome."; return; }
     if (!(x.adulti + x.ragazzi + x.bambini + x.infanti)) { q("#rErr").textContent = "Quante persone?"; return; }
+    if (x.prezzo_man !== "" && !x.motivo) { q("#rErr").textContent = "Scrivi il motivo del prezzo cambiato."; q("#rMotivo").focus(); return; }
+    if (add) x.stato = x.tipo === "interno" ? "In camera" : (r.stato === "Pagato" ? "Pagato" : "Da pagare");
     q("#rSalva").disabled = true;
     salva("risto", x).then(y => { if (!y || !y.ok) { q("#rErr").textContent = (y && y.errore) || "Non salvata."; q("#rSalva").disabled = false; return; } RI.data = x.data; fatto(); });
   });
