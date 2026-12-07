@@ -247,6 +247,8 @@ body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .agenda{position:relative;margin-top:6px}
 .agOra{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;pointer-events:none}.agOra span{width:40px;font-size:11px;color:var(--tenue);text-align:right}.agOra i{flex:1;height:1px;background:#e7e4dd}
 .agBlocco{position:absolute;left:48px;right:0;border:0;border-radius:12px;text-align:left;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:pointer;font:inherit;color:var(--ink)}
+.agBlocco.basso{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;white-space:nowrap}
+.agGiorni{display:grid;gap:14px}.agTit{font-size:14px;font-weight:700;margin:4px 0 6px 48px}.agTit.oggi{color:#7ea212}
 .agBlocco b{font-size:13px}.agBlocco small{font-size:12px;opacity:.85}
 .agLibero{position:absolute;left:48px;right:0;border:1.5px dashed #d5d2ca;border-radius:12px;background:transparent;color:var(--tenue);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .agPausa{position:absolute;left:48px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,#efede7 0 8px,#f6f4ef 8px 16px);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tenue)}
@@ -289,6 +291,14 @@ section:not(#vMenu)>h1{display:none}
 .logoImg{display:block;height:40px;width:auto}
 .cTesta .logoImg{height:44px}
 @media (max-width:599px){.testa .logoImg{height:34px}}
+/* utenti a tabella */
+.uFiltri{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.uFiltri input{flex:2 1 220px;margin:0}.uFiltri select{flex:1 1 150px;margin:0;width:auto}.uFiltri .btn{flex:none}
+.tabU{overflow-x:auto;border:1px solid var(--bordo);border-radius:16px;background:#fff}
+.tabU table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.tabU th{text-align:left;font-size:12px;font-weight:600;color:var(--tenue);padding:10px 12px;border-bottom:1px solid var(--bordo);background:#faf9f6;white-space:nowrap}
+.tabU td{padding:10px 12px;border-bottom:1px solid #f0eee8;white-space:nowrap}
+.tabU tbody tr{cursor:pointer}.tabU tbody tr:hover{background:#f7f6f1}.tabU tr:last-child td{border-bottom:0}
+.tabU .stato{font-size:12px}.tabU .vuotoT{text-align:center;color:var(--tenue);padding:24px;cursor:default;white-space:normal}
 /* rinunce */
 .rnCard{margin:0;padding:14px 16px}.rnCard .su{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .rnNome{border:0;background:none;padding:0;font:inherit;font-size:17px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
@@ -315,6 +325,7 @@ section:not(#vMenu)>h1{display:none}
 /* computer e tablet in orizzontale: il menu resta sempre aperto a sinistra */
 @media (min-width:1100px){
   .cassetto,.cassetto:not(.aperto){transform:none;visibility:visible}
+  .cassetto.nascosto{display:none!important}
   .cassetto{width:264px;box-shadow:none;border-right:1px solid var(--bordo);display:flex!important}
   .cassVelo{display:none!important}
   #cassChiudi,#menuBtn{display:none!important}
@@ -403,6 +414,13 @@ section:not(#vMenu)>h1{display:none}
   <div class="card" style="margin-top:14px">
     <div class="sw" style="gap:16px"><div class="foto-grande" id="prFoto"></div><div><h2 style="margin:0" id="prNome"></h2><div class="piccolo" id="prGruppo"></div></div></div>
     <div class="riga"><label class="btn" for="prFile" style="cursor:pointer">Cambia foto</label><input type="file" id="prFile" accept="image/*" class="nascosto"><button class="btn" type="button" id="prTogliFoto">Togli foto</button><span class="piccolo" id="prEsito"></span></div>
+  </div>
+  <div class="card">
+    <h2>I miei dati</h2>
+    <p class="piccolo" style="margin-top:0">Per entrare usi <b id="prLogin"></b> (le maiuscole non contano). Il nome che si vede è quello che compare in giro per l'app.</p>
+    <label class="campo" for="prMostra">Nome che si vede</label><input type="text" id="prMostra" placeholder="es. Ale" maxlength="30">
+    <div class="duecol"><div><label class="campo" for="prTel">Cellulare</label><input type="tel" id="prTel" inputmode="tel" autocomplete="tel"></div><div><label class="campo" for="prEmail">Mail</label><input type="email" id="prEmail" autocomplete="email"></div></div>
+    <div class="riga"><button class="btn pieno" type="button" id="prSalvaD">Salva</button><span class="piccolo" id="prDEsito"></span></div>
   </div>
   <div class="card" id="cNotifiche">
     <h2>Notifiche su questo dispositivo</h2>
@@ -511,9 +529,8 @@ section:not(#vMenu)>h1{display:none}
     <button class="tab" role="tab" data-t="sicurezza" aria-selected="false">Sicurezza</button>
   </div>
 
-  <div id="tUtenti" class="due">
-    <div><div id="elencoU"></div><button class="btn" type="button" id="nuovoU" style="width:100%">+ Aggiungi utente</button></div>
-    <div class="card" id="edU"></div>
+  <div id="tUtenti">
+    <div id="elencoU"></div>
   </div>
 
   <div id="tGruppi" class="due nascosto">
@@ -702,7 +719,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-121154";
+const VERSIONE = "20261207-151934";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1010,6 +1027,8 @@ function disegnaProfilo(){
   $("prNome").textContent = IO.nome;
   $("prGruppo").textContent = IO.admin ? "Amministratore" : (((IMP.gruppi || []).find(g => g.id === IO.gruppo) || {}).nome || "");
   $("prTogliFoto").classList.toggle("nascosto", !IO.foto);
+  $("prMostra").value = IO.mostra || ""; $("prTel").value = IO.tel || ""; $("prEmail").value = IO.email || "";
+  $("prLogin").textContent = IO.login || IO.nome; $("prDEsito").textContent = "";
   statoNotifiche();
 }
 $("prFile").addEventListener("change", () => {
@@ -1025,6 +1044,14 @@ $("prFile").addEventListener("change", () => {
   };
   img.onerror = () => { $("prEsito").textContent = "Non riesco a leggere questa immagine."; };
   img.src = url;
+});
+$("prSalvaD").addEventListener("click", () => {
+  const b = $("prSalvaD"); b.disabled = true; $("prDEsito").textContent = "Salvo...";
+  chiama({az:"app_profilo_salva", t:T, mostra:$("prMostra").value.trim(), tel:$("prTel").value.trim(), email:$("prEmail").value.trim()}).then(x => {
+    b.disabled = false;
+    if (!x || !x.ok) { $("prDEsito").textContent = (x && x.errore) || "Non salvato."; return; }
+    IO = Object.assign(IO, x.io); $("prDEsito").textContent = "Salvato."; disegnaTesta(); disegnaCassetto(); $("prNome").textContent = IO.nome;
+  }).catch(() => { b.disabled = false; $("prDEsito").textContent = "Connessione assente."; });
 });
 function mandaFoto(f){
   chiama({az:"app_foto", t:T, foto:f}).then(x => {
@@ -1789,34 +1816,49 @@ function disegnaMassa(){
   if (MS.tab === "disp") { disegnaDispM(); return; }
   c.innerHTML = navGiornoM() + '<div id="xMaDentro" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
   $("xMaData").addEventListener("change", () => { MS.data = $("xMaData").value || oggi(); disegnaMassa(); });
-  caricaGiornoM(MS.data).then(() => {
+  // Sul computer (schermo largo) tre giorni affiancati, sul telefono uno.
+  const nG = (MS.tab !== "nuova" && window.innerWidth >= 1100) ? 3 : 1, giorni = [];
+  for (let k = 0; k < nG; k++) giorni.push(piuGiorni(MS.data, k));
+  Promise.all([dati("massa_disp", {dal:giorni[0], al:giorni[nG - 1]}), dati("massa", {dal:giorni[0], al:giorni[nG - 1]})]).then(([d, p]) => {
+    const tutteD = ((d && d.righe) || []).sort((a, b) => a.dalle.localeCompare(b.dalle));
+    const tutteP = ((p && p.righe) || []).filter(r => r.stato !== "Annullato").sort((a, b) => a.ora.localeCompare(b.ora));
+    MS.giorni = {}; giorni.forEach(g => { MS.giorni[g] = {disp:tutteD.filter(w => w.data === g), pren:tutteP.filter(r => r.data === g)}; });
+    MS.disp = MS.giorni[MS.data].disp; MS.pren = MS.giorni[MS.data].pren; MS.tutte = tutteP;
     if (MS.tab === "nuova") { $("xMaDentro").innerHTML = '<div class="card" id="xMaForm"></div>'; formMassa($("xMaForm"), {data:MS.data, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { MS.tab = "agenda"; apriMassa(); }); return; }
-    if (!MS.disp.length) { $("xMaDentro").innerHTML = legendaM() + '<div class="vuoto">La massaggiatrice non ha messo disponibilità per questo giorno.</div>'; return; }
+    const conDisp = giorni.filter(g => MS.giorni[g].disp.length);
+    if (!conDisp.length) { $("xMaDentro").innerHTML = legendaM() + '<div class="vuoto">La massaggiatrice non ha messo disponibilità ' + (nG > 1 ? 'in questi giorni' : 'per questo giorno') + '.</div>'; return; }
     // Giornata a blocchi: ogni massaggio alla sua ora, gli spazi liberi tratteggiati, le pause rigate.
-    const K = 1.4, ini = Math.floor(o2m(MS.disp[0].dalle) / 60) * 60, fin = Math.ceil(Math.max(...MS.disp.map(w => o2m(w.alle))) / 60) * 60;
+    const tutteW = conDisp.flatMap(g => MS.giorni[g].disp);
+    const K = 1.4, ini = Math.floor(Math.min(...tutteW.map(w => o2m(w.dalle))) / 60) * 60, fin = Math.ceil(Math.max(...tutteW.map(w => o2m(w.alle))) / 60) * 60;
     const y = m => Math.round((m - ini) * K);
-    let h = legendaM() + '<div class="agenda" style="height:' + (y(fin) + 12) + 'px">';
-    for (let m = ini; m <= fin; m += 60) h += '<div class="agOra" style="top:' + y(m) + 'px"><span>' + m2o(m) + '</span><i></i></div>';
-    MS.disp.forEach((w, i) => { const nx = MS.disp[i + 1]; if (nx && o2m(nx.dalle) > o2m(w.alle)) h += '<div class="agPausa" style="top:' + (y(o2m(w.alle)) + 2) + 'px;height:' + (y(o2m(nx.dalle)) - y(o2m(w.alle)) - 4) + 'px">Massaggiatrice non disponibile</div>'; });
-    MS.disp.forEach(w => {
-      let t = o2m(w.dalle);
-      const libero = (a, b) => { if (b - a >= 15) h += '<button class="agLibero" type="button" data-mlibero="' + m2o(a) + '" style="top:' + (y(a) + 2) + 'px;height:' + Math.max(22, y(b) - y(a) - 4) + 'px">+ Libero ' + m2o(a) + '-' + m2o(b) + '</button>'; };
-      MS.pren.filter(p => p.ora >= w.dalle && p.ora < w.alle).forEach(p => {
-        if (o2m(p.ora) > t) libero(t, o2m(p.ora));
-        const c = colM(p.cliente), hh = Math.max(26, y(o2m(p.fine)) - y(o2m(p.ora)) - 3);
-        h += '<button class="agBlocco" type="button" data-massa="' + esc(p.id) + '" style="top:' + (y(o2m(p.ora)) + 1) + 'px;height:' + hh + 'px;background:' + c + '22;box-shadow:inset 4px 0 0 ' + c + (hh < 44 ? ';flex-direction:row;align-items:center;gap:8px' : '') + '"><b>' + esc(p.ora) + ' ' + esc(p.nome + " " + p.cognome) + '</b><small>' + esc([p.camera ? "camera " + p.camera : "esterno", NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? " + upgrade" : ""), p.min + " min", p.stato !== "Prenotato" ? p.stato : ""].filter(Boolean).join(" · ")) + '</small></button>';
-        t = Math.max(t, o2m(p.fine));
+    const colonna = g => {
+      const D = MS.giorni[g].disp, P = MS.giorni[g].pren;
+      let h = '';
+      for (let m = ini; m <= fin; m += 60) h += '<div class="agOra" style="top:' + y(m) + 'px"><span>' + m2o(m) + '</span><i></i></div>';
+      if (!D.length) return h + '<div class="agPausa" style="top:2px;height:' + (y(fin) - 4) + 'px">Nessuna disponibilità</div>';
+      D.forEach((w, i) => { const nx = D[i + 1]; if (nx && o2m(nx.dalle) > o2m(w.alle)) h += '<div class="agPausa" style="top:' + (y(o2m(w.alle)) + 2) + 'px;height:' + (y(o2m(nx.dalle)) - y(o2m(w.alle)) - 4) + 'px">Non disponibile</div>'; });
+      D.forEach(w => {
+        let t = o2m(w.dalle);
+        const libero = (a, b) => { if (b - a >= 15) h += '<button class="agLibero" type="button" data-mlibero="' + m2o(a) + '" data-mdata="' + g + '" style="top:' + (y(a) + 2) + 'px;height:' + Math.max(22, y(b) - y(a) - 4) + 'px">+ Libero ' + m2o(a) + '-' + m2o(b) + '</button>'; };
+        P.filter(p => p.ora >= w.dalle && p.ora < w.alle).forEach(p => {
+          if (o2m(p.ora) > t) libero(t, o2m(p.ora));
+          const c = colM(p.cliente), hh = Math.max(26, y(o2m(p.fine)) - y(o2m(p.ora)) - 3);
+          h += '<button class="agBlocco' + (hh < 44 ? ' basso' : '') + '" type="button" data-massa="' + esc(p.id) + '" style="top:' + (y(o2m(p.ora)) + 1) + 'px;height:' + hh + 'px;background:' + c + '22;box-shadow:inset 4px 0 0 ' + c + '"><b>' + esc(p.ora) + ' ' + esc(p.nome + " " + p.cognome) + '</b><small>' + esc([p.camera ? "camera " + p.camera : "esterno", NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? " + upgrade" : ""), p.min + " min", p.stato !== "Prenotato" ? p.stato : ""].filter(Boolean).join(" · ")) + '</small></button>';
+          t = Math.max(t, o2m(p.fine));
+        });
+        libero(t, o2m(w.alle));
       });
-      libero(t, o2m(w.alle));
-    });
-    h += '</div>';
+      return h;
+    };
+    let h = legendaM() + '<div class="agGiorni" style="grid-template-columns:repeat(' + nG + ',minmax(0,1fr))">' + giorni.map(g => (nG > 1 ? '<div><div class="agTit' + (g === oggi() ? ' oggi' : '') + '">' + esc(itLungo(g)) + '</div>' : '<div>') + '<div class="agenda" style="height:' + (y(fin) + 12) + 'px">' + colonna(g) + '</div></div>').join("") + '</div>';
     $("xMaDentro").innerHTML = h;
   });
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-mgiorno]"); if (g) { MS.data = piuGiorni(MS.data, +g.dataset.mgiorno); disegnaMassa(); return; }
-  const l = e.target.closest("[data-mlibero]"); if (l && puo("massa","prenota")) { const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), {data:MS.data, ora:l.dataset.mlibero, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); disegnaMassa(); }); return; }
-  const m = e.target.closest("[data-massa]"); if (m) { const p = MS.pren.find(x => x.id === m.dataset.massa); if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), p, () => { chiudiFogli(); disegnaMassa(); }); } }
+  const l = e.target.closest("[data-mlibero]"); if (l && puo("massa","prenota") && l.dataset.mdata && MS.giorni && MS.giorni[l.dataset.mdata]) { MS.data = l.dataset.mdata; MS.disp = MS.giorni[MS.data].disp; MS.pren = MS.giorni[MS.data].pren; }
+  if (l && puo("massa","prenota")) { const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), {data:MS.data, ora:l.dataset.mlibero, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); disegnaMassa(); }); return; }
+  const m = e.target.closest("[data-massa]"); if (m) { const p = (MS.tutte || MS.pren).find(x => x.id === m.dataset.massa); if (p && MS.giorni && MS.giorni[p.data]) { MS.data = p.data; MS.disp = MS.giorni[p.data].disp; MS.pren = MS.giorni[p.data].pren; } if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), p, () => { chiudiFogli(); disegnaMassa(); }); } }
 });
 // Scelta di un trattamento come scheda con foto e descrizione.
 function schedeM(nome, voci, val, nessuna){
@@ -2221,26 +2263,73 @@ function apriManut(id){
 
 /* =================== IMPOSTAZIONI =================== */
 function caricaImp(){
-  $("edU").innerHTML = '<p class="piccolo">Carico...</p>';
+  $("elencoU").innerHTML = '<p class="piccolo">Carico...</p>';
   Promise.all([chiama({az:"app_utenti", t:T}), chiama({az:"app_imp", t:T})]).then(([a, b]) => {
-    if (!a.ok || !b.ok) { $("edU").innerHTML = '<p class="err">' + esc(a.errore || b.errore || "Errore") + '</p>'; return; }
+    if (!a.ok || !b.ok) { $("elencoU").innerHTML = '<p class="err">' + esc(a.errore || b.errore || "Errore") + '</p>'; return; }
     U = a.utenti; IMP = b.imp;
-    if (SELU === null || !U.some(u => u.id === SELU)) SELU = U[0] ? U[0].id : null;
     disegnaU(); disegnaG(); riempiImp();
   });
 }
 const nomeG = id => ((IMP.gruppi || []).find(g => g.id === id) || {nome:"senza gruppo"}).nome;
 const permG = id => id === "admin" ? Object.fromEntries(SEZ.map(s => [s.k, s.f.map(f => f[0])])) : (((IMP.gruppi || []).find(g => g.id === id) || {}).p || {});
+// Utenti a tabella (Ale, 07/12): Staff e Clienti, filtri per gruppo e stato, la scheda si apre in una finestra.
+let UF = {tipo:"staff", gruppo:"", stato:"", cerca:""};
+const statoU = u => !u.attivo ? ["off","disattivato"] : u.scaduto ? ["off","scaduto"] : (u.scade && u.scade <= piuGiorni(oggi(), 14)) ? ["avv","scade il " + it(u.scade)] : u.haPw ? ["on","attivo"] : ["avv","primo accesso"];
 function disegnaU(){
-  $("elencoU").innerHTML = U.map(u => '<button class="voceU" type="button" data-u="' + u.id + '" aria-current="' + (u.id === SELU) + '"><span><b>' + esc(u.mostra || u.nome || "Nuovo utente") + '</b><small>' + esc((u.mostra ? "entra come " + u.nome + " · " : "") + nomeG(u.gruppo)) + (u.push ? ' · notifiche su ' + u.push + (u.push === 1 ? ' telefono' : ' telefoni') : '') + '</small></span><span class="stato ' + (!u.attivo ? 'off">disattivato' : u.scaduto ? 'off">scaduto' : (u.scade && u.scade <= piuGiorni(oggi(), 14)) ? 'avv">scade il ' + it(u.scade) : (u.haPw ? 'on">attivo' : 'avv">primo accesso')) + '</span></button>').join("");
+  const tipo = u => u.tipo === "cliente" ? "cliente" : "staff";
+  const conta = t => U.filter(u => u.id && tipo(u) === t).length;
+  const f = UF.cerca.trim().toLowerCase();
+  const righe = U.filter(u => u.id && tipo(u) === UF.tipo && (!UF.gruppo || u.gruppo === UF.gruppo) &&
+    (!UF.stato || (UF.stato === "attivi" ? u.attivo && !u.scaduto : UF.stato === "primo" ? u.attivo && !u.haPw : (!u.attivo || u.scaduto))) &&
+    (!f || [u.nome, u.mostra, u.tel, u.email, (u.cli || {}).cognome, (u.cli || {}).camera].join(" ").toLowerCase().includes(f)))
+    .sort((a, b) => (a.mostra || a.nome).localeCompare(b.mostra || b.nome));
+  const gruppi = (IMP.gruppi || []).filter(g => UF.tipo === "cliente" ? g.id === "clienti" || U.some(u => u.gruppo === g.id && tipo(u) === "cliente") : g.id !== "clienti");
+  const cli = UF.tipo === "cliente";
+  $("elencoU").innerHTML =
+    '<div class="tabs2"><button class="tab2" type="button" data-ut="staff" aria-selected="' + !cli + '">Staff ' + conta("staff") + '</button><button class="tab2" type="button" data-ut="cliente" aria-selected="' + cli + '">Clienti ' + conta("cliente") + '</button></div>' +
+    '<div class="uFiltri"><input type="search" id="uCerca" placeholder="Cerca nome, cellulare, mail' + (cli ? ', camera' : '') + '" value="' + esc(UF.cerca) + '">' +
+    '<select id="uFG" aria-label="Gruppo"><option value="">' + (cli ? 'Tutti i gruppi' : 'Tutti i reparti') + '</option>' + gruppi.map(g => '<option value="' + esc(g.id) + '"' + (g.id === UF.gruppo ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join("") + '</select>' +
+    '<select id="uFS" aria-label="Stato"><option value="">Tutti</option><option value="attivi"' + (UF.stato === "attivi" ? ' selected' : '') + '>Attivi</option><option value="primo"' + (UF.stato === "primo" ? ' selected' : '') + '>Primo accesso</option><option value="spenti"' + (UF.stato === "spenti" ? ' selected' : '') + '>Scaduti o disattivati</option></select>' +
+    '<button class="btn pieno" type="button" id="nuovoU">+ Aggiungi</button></div>' +
+    '<div class="tabU"><table><thead><tr>' + (cli ? '<th>Nome</th><th>Camera</th><th>Soggiorno</th><th>Cellulare</th><th>Mail</th><th>Stato</th>' : '<th>Nome</th><th>Entra come</th><th>Reparto</th><th>Cellulare</th><th>Mail</th><th>Stato</th><th>Ultimo accesso</th>') + '</tr></thead><tbody>' +
+    (righe.length ? righe.map(u => { const st = statoU(u), c = u.cli || {};
+      return '<tr data-u="' + u.id + '" tabindex="0">' + (cli
+        ? '<td><b>' + esc(((u.mostra || u.nome) + " " + (c.cognome || "")).trim()) + '</b></td><td>' + esc(c.camera || "") + '</td><td>' + (c.arrivo ? it(c.arrivo) + (c.partenza ? " - " + it(c.partenza) : "") : "") + '</td>'
+        : '<td><b>' + esc(u.mostra || u.nome) + '</b></td><td>' + esc(u.nome) + '</td><td>' + esc(nomeG(u.gruppo)) + '</td>') +
+        '<td>' + (u.tel ? '<a href="tel:' + esc(u.tel.replace(/\s/g, "")) + '">' + esc(u.tel) + '</a>' : '') + '</td><td>' + esc(u.email || "") + '</td><td><span class="stato ' + st[0] + '">' + esc(st[1]) + '</span></td>' +
+        (cli ? '' : '<td class="piccolo">' + (u.ultimo ? new Date(u.ultimo).toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"}) : "mai") + '</td>') + '</tr>'; }).join("")
+      : '<tr><td colspan="7" class="vuotoT">' + (U.some(u => u.id && tipo(u) === UF.tipo) ? 'Nessun utente con questi filtri.' : cli ? 'Ancora nessun cliente: arriveranno con l\'area ospiti, o li aggiungi tu.' : 'Nessun utente.') + '</td></tr>') +
+    '</tbody></table></div>';
+  $("uCerca").addEventListener("input", e => { UF.cerca = e.target.value; const p = e.target.selectionStart; disegnaU(); const c = $("uCerca"); c.focus(); try { c.setSelectionRange(p, p); } catch (x) {} });
+  $("uFG").addEventListener("change", e => { UF.gruppo = e.target.value; disegnaU(); });
+  $("uFS").addEventListener("change", e => { UF.stato = e.target.value; disegnaU(); });
+  $("nuovoU").addEventListener("click", () => {
+    U = U.filter(u => u.id);
+    U.push({id:0, nome:"", gruppo:UF.tipo === "cliente" ? "clienti" : "", tipo:UF.tipo, attivo:true, extra:{}, p:{}, cli:{}, haPw:false, scade:UF.tipo === "cliente" ? "" : scadenzaBase()});
+    apriU(0);
+  });
+}
+function apriU(id){
+  SELU = id;
+  const u = U.find(x => x.id === id);
+  foglio(u && u.id ? (u.mostra || u.nome) : (UF.tipo === "cliente" ? "Nuovo cliente" : "Nuovo utente"), '<div id="edU"></div>');
+  disegnaEdU();
+  if (!id) $("uNome").focus();
+}
+function disegnaEdU(){
   const u = U.find(x => x.id === SELU);
   if (!u) { $("edU").innerHTML = '<p class="piccolo">Nessun utente.</p>'; return; }
   const gp = permG(u.gruppo), ex = u.extra || {};
   $("edU").innerHTML =
-    '<h2>' + esc(u.nome ? "Modifica " + (u.mostra || u.nome) : "Nuovo utente") + '</h2>' +
+    '<label class="campo" style="margin-top:0">Tipo</label>' + chips("uTipo", [["staff","Staff"],["cliente","Cliente"]], u.tipo === "cliente" ? "cliente" : "staff") +
     '<div class="duecol"><div><label class="campo" for="uNome">Nome per entrare</label><input type="text" id="uNome" value="' + esc(u.nome) + '" autocapitalize="none" autocomplete="off"></div>' +
     '<div><label class="campo" for="uMostra">Nome che si vede</label><input type="text" id="uMostra" value="' + esc(u.mostra || "") + '" placeholder="es. Ale"></div></div>' +
     '<p class="piccolo" style="margin-top:4px">Per entrare le maiuscole non contano. Il nome che si vede compare in giro per l\'app (saluto, consegne, rinunce, messaggi); se è vuoto si usa quello per entrare. Nella tabella dei turni va bene uno dei due.</p>' +
+    '<div class="duecol"><div>' + campo("uTel", "Cellulare", "tel", u.tel || "", ' inputmode="tel" autocomplete="off"') + '</div><div>' + campo("uEmail", "Mail", "email", u.email || "", ' autocomplete="off"') + '</div></div>' +
+    '<div id="uCli" class="' + (u.tipo === "cliente" ? '' : 'nascosto') + '"><div class="duecol"><div>' + campo("uCog", "Cognome", "text", (u.cli || {}).cognome || "") + '</div><div>' + campo("uCam", "Camera", "text", (u.cli || {}).camera || "") + '</div></div>' +
+      '<div class="duecol"><div>' + campo("uArr", "Arrivo", "date", (u.cli || {}).arrivo || "") + '</div><div>' + campo("uPar", "Partenza", "date", (u.cli || {}).partenza || "") + '</div></div>' +
+      '<label class="campo">Lingua</label>' + chips("uLin", [["it","Italiano"],["en","Inglese"]], (u.cli || {}).lingua === "en" ? "en" : "it") +
+      '<label class="campo" for="uNoteC">Note</label><textarea id="uNoteC">' + esc((u.cli || {}).note || "") + '</textarea></div>' +
     '<label class="campo" for="uGruppo">Gruppo</label><select id="uGruppo"><option value="">Nessun gruppo</option>' + (IMP.gruppi || []).map(g => '<option value="' + esc(g.id) + '"' + (g.id === u.gruppo ? ' selected' : '') + '>' + esc(g.nome) + '</option>').join("") + '</select>' +
     '<label class="campo" for="uPw">Password nuova</label><input type="text" id="uPw" placeholder="' + (u.haPw ? 'lascia vuoto per non cambiarla' : 'vuoto: la sceglie lui al primo accesso') + '" autocomplete="off">' +
     (u.id && u.haPw ? '<label class="sw" style="margin-top:10px"><input type="checkbox" id="uAzzera"> Azzera la password: al prossimo accesso ne sceglie una nuova</label>' : '') +
@@ -2250,6 +2339,7 @@ function disegnaU(){
     '<div id="uPerm">' + permHtml(gp, ex, u.gruppo === "admin") + '</div>' +
     '<div class="riga"><button class="btn pieno" type="button" id="uSalva">Salva</button><span class="piccolo" id="uEsito"></span></div>' +
     (u.ultimo ? '<p class="piccolo">Ultimo accesso: ' + new Date(u.ultimo).toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"}) + '</p>' : '');
+  $("edU").querySelector('[data-chips="uTipo"]').addEventListener("click", () => setTimeout(() => $("uCli").classList.toggle("nascosto", valChip($("edU"), "uTipo") !== "cliente"), 0));
   $("uGruppo").addEventListener("change", () => { $("uPerm").innerHTML = permHtml(permG($("uGruppo").value), leggiPerm("#uPerm"), $("uGruppo").value === "admin"); });
   $("uSalva").addEventListener("click", salvaU);
   if ($("uNoScade")) $("uNoScade").addEventListener("click", () => { $("uScade").value = ""; });
@@ -2283,20 +2373,18 @@ function leggiPerm(sel){
 }
 function salvaU(){
   const u = U.find(x => x.id === SELU), b = $("uSalva");
-  const d = {id:u.id || 0, nome:$("uNome").value.trim(), mostra:$("uMostra").value.trim(), gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
+  const ed = $("edU"), cliente = valChip(ed, "uTipo") === "cliente";
+  const d = {id:u.id || 0, nome:$("uNome").value.trim(), mostra:$("uMostra").value.trim(), tel:$("uTel").value.trim(), email:$("uEmail").value.trim(), tipo:cliente ? "cliente" : "staff",
+    cli:cliente ? {cognome:$("uCog").value.trim(), camera:$("uCam").value.trim(), arrivo:$("uArr").value, partenza:$("uPar").value, lingua:valChip(ed, "uLin"), note:$("uNoteC").value.trim()} : {}, gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
   if (!d.nome) { $("uEsito").textContent = "Manca il nome."; return; }
   b.disabled = true;
   chiama({az:"app_utente_salva", t:T, u:d}).then(x => {
     b.disabled = false;
     if (!x || !x.ok) { $("uEsito").textContent = (x && x.errore) || "Non salvato."; return; }
-    SELU = x.id; caricaImp();
+    SELU = x.id; UF.tipo = d.tipo; chiudiFogli(); caricaImp();
     if (u.id === IO.id) chiama({az:"app_io", t:T}).then(y => { if (y && y.ok) IO = y.io; });
   }).catch(() => { b.disabled = false; $("uEsito").textContent = "Connessione assente."; });
 }
-$("nuovoU").addEventListener("click", () => {
-  if (U.some(u => !u.id)) return;
-  U.push({id:0, nome:"", gruppo:"", attivo:true, extra:{}, p:{}, haPw:false, scade:scadenzaBase()}); SELU = 0; disegnaU(); $("uNome").focus();
-});
 function disegnaG(){
   const G = IMP.gruppi || [];
   if (!SELG || !G.some(g => g.id === SELG)) SELG = G[0] && G[0].id;
@@ -2418,7 +2506,8 @@ const RACCOGLI = {
 const TABS_IMP = ["utenti","gruppi","avvisi","consegne","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-vai]"); if (v) { e.preventDefault(); vai(v.dataset.vai); return; }
-  const u = e.target.closest("[data-u]"); if (u) { SELU = +u.dataset.u; disegnaU(); return; }
+  const ut = e.target.closest("[data-ut]"); if (ut) { UF.tipo = ut.dataset.ut; UF.gruppo = ""; disegnaU(); return; }
+  const u = e.target.closest("tr[data-u]"); if (u && !e.target.closest("a")) { apriU(+u.dataset.u); return; }
   const g = e.target.closest("[data-g]"); if (g) { SELG = g.dataset.g; disegnaG(); return; }
   const t = e.target.closest(".tab");
   if (t) {
