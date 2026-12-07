@@ -470,6 +470,7 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
   </div>
   <div id="tSicurezza" class="card nascosto">
     <div class="reg"><label class="sw"><input type="checkbox" id="iLinkChiave"> <b>Lasciare aperti i vecchi link delle rinunce</b></label><span class="piccolo">Il pannello, le statistiche e le schede aperti dai link delle mail funzionano anche senza login finché questa casella è spuntata. Quando tutti hanno il loro accesso, toglila: da lì in poi serve sempre nome e password.</span></div>
+    <div class="reg"><span class="lab">Scadenza degli utenti nuovi</span><span class="piccolo">Quando crei un utente gli propongo questa scadenza (giorno/mese, nella stagione in corso), così gli stagionali non restano dentro dopo la fine. Per chi lavora tutto l'anno premi "Nessuna scadenza". Lascia vuoto per non proporla.</span><div class="val" style="max-width:120px"><input type="text" id="iScadBase" placeholder="30/09" inputmode="numeric"></div></div>
     <div class="reg"><span class="lab">Cosa protegge l'app</span><span class="piccolo">Senza nome e password non si vede nessun dato: le pagine contengono solo la grafica. Dopo 5 password sbagliate lo stesso nome resta bloccato 15 minuti. Le password sono salvate cifrate, l'accesso dura 30 giorni e si annulla disattivando l'utente o cambiando la password.</span></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="sicurezza">Salva</button><span class="piccolo" data-esito="sicurezza"></span></div>
   </div>
@@ -1647,7 +1648,7 @@ function caricaImp(){
 const nomeG = id => ((IMP.gruppi || []).find(g => g.id === id) || {nome:"senza gruppo"}).nome;
 const permG = id => id === "admin" ? Object.fromEntries(SEZ.map(s => [s.k, s.f.map(f => f[0])])) : (((IMP.gruppi || []).find(g => g.id === id) || {}).p || {});
 function disegnaU(){
-  $("elencoU").innerHTML = U.map(u => '<button class="voceU" type="button" data-u="' + u.id + '" aria-current="' + (u.id === SELU) + '"><span><b>' + esc(u.nome || "Nuovo utente") + '</b><small>' + esc(nomeG(u.gruppo)) + (u.push ? ' · notifiche su ' + u.push + (u.push === 1 ? ' telefono' : ' telefoni') : '') + '</small></span><span class="stato ' + (!u.attivo ? 'off">disattivato' : (u.haPw ? 'on">attivo' : 'avv">primo accesso')) + '</span></button>').join("");
+  $("elencoU").innerHTML = U.map(u => '<button class="voceU" type="button" data-u="' + u.id + '" aria-current="' + (u.id === SELU) + '"><span><b>' + esc(u.nome || "Nuovo utente") + '</b><small>' + esc(nomeG(u.gruppo)) + (u.push ? ' · notifiche su ' + u.push + (u.push === 1 ? ' telefono' : ' telefoni') : '') + '</small></span><span class="stato ' + (!u.attivo ? 'off">disattivato' : u.scaduto ? 'off">scaduto' : (u.scade && u.scade <= piuGiorni(oggi(), 14)) ? 'avv">scade il ' + it(u.scade) : (u.haPw ? 'on">attivo' : 'avv">primo accesso')) + '</span></button>').join("");
   const u = U.find(x => x.id === SELU);
   if (!u) { $("edU").innerHTML = '<p class="piccolo">Nessun utente.</p>'; return; }
   const gp = permG(u.gruppo), ex = u.extra || {};
@@ -1658,12 +1659,19 @@ function disegnaU(){
     '<label class="campo" for="uPw">Password nuova</label><input type="text" id="uPw" placeholder="' + (u.haPw ? 'lascia vuoto per non cambiarla' : 'vuoto: la sceglie lui al primo accesso') + '" autocomplete="off">' +
     (u.id && u.haPw ? '<label class="sw" style="margin-top:10px"><input type="checkbox" id="uAzzera"> Azzera la password: al prossimo accesso ne sceglie una nuova</label>' : '') +
     '<label class="sw" style="margin-top:12px"><input type="checkbox" id="uAttivo"' + (u.attivo ? ' checked' : '') + '> Utente attivo</label>' +
+    (u.id === IO.id ? '' : '<label class="campo" for="uScade">Scade il (dopo questo giorno non entra più)</label><div class="riga" style="margin-top:0"><input type="date" id="uScade" value="' + esc(u.scade || "") + '" style="max-width:200px"><button class="btn" type="button" id="uNoScade">Nessuna scadenza</button></div>' + (u.scaduto ? '<p class="err" style="margin:6px 0 0">Scaduto: per farlo rientrare sposta la data in avanti.</p>' : '')) +
     '<label class="campo" style="margin-top:16px">Cosa può fare</label><p class="piccolo" style="margin:0">Le voci grigie vengono dal gruppo; spunta le altre per dargli qualcosa in più.</p>' +
     '<div id="uPerm">' + permHtml(gp, ex, u.gruppo === "admin") + '</div>' +
     '<div class="riga"><button class="btn pieno" type="button" id="uSalva">Salva</button><span class="piccolo" id="uEsito"></span></div>' +
     (u.ultimo ? '<p class="piccolo">Ultimo accesso: ' + new Date(u.ultimo).toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"}) + '</p>' : '');
   $("uGruppo").addEventListener("change", () => { $("uPerm").innerHTML = permHtml(permG($("uGruppo").value), leggiPerm("#uPerm"), $("uGruppo").value === "admin"); });
   $("uSalva").addEventListener("click", salvaU);
+  if ($("uNoScade")) $("uNoScade").addEventListener("click", () => { $("uScade").value = ""; });
+}
+// Scadenza proposta per un utente nuovo: il giorno impostato (mese-giorno) della stagione in corso.
+function scadenzaBase(){
+  const md = String(IMP.utenti_scadenza || ""); if (!/^\d{2}-\d{2}$/.test(md)) return "";
+  const y = +oggi().slice(0, 4), d = y + "-" + md; return d >= oggi() ? d : (y + 1) + "-" + md;
 }
 function permHtml(gp, ex, admin){
   if (admin) return '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese.</p>';
@@ -1680,7 +1688,7 @@ function leggiPerm(sel){
 }
 function salvaU(){
   const u = U.find(x => x.id === SELU), b = $("uSalva");
-  const d = {id:u.id || 0, nome:$("uNome").value.trim(), gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), azzera:!!($("uAzzera") && $("uAzzera").checked)};
+  const d = {id:u.id || 0, nome:$("uNome").value.trim(), gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
   if (!d.nome) { $("uEsito").textContent = "Manca il nome."; return; }
   b.disabled = true;
   chiama({az:"app_utente_salva", t:T, u:d}).then(x => {
@@ -1692,7 +1700,7 @@ function salvaU(){
 }
 $("nuovoU").addEventListener("click", () => {
   if (U.some(u => !u.id)) return;
-  U.push({id:0, nome:"", gruppo:"", attivo:true, extra:{}, p:{}, haPw:false}); SELU = 0; disegnaU(); $("uNome").focus();
+  U.push({id:0, nome:"", gruppo:"", attivo:true, extra:{}, p:{}, haPw:false, scade:scadenzaBase()}); SELU = 0; disegnaU(); $("uNome").focus();
 });
 function disegnaG(){
   const G = IMP.gruppi || [];
@@ -1766,6 +1774,7 @@ function riempiImp(){
   $("iSerate").innerHTML = (IMP.risto_serate || []).slice().sort((a, b) => a.data.localeCompare(b.data)).map(rigaSerata).join("");
   $("iAddPush").checked = !!IMP.addebiti_push; $("iAddMail").value = IMP.addebiti_mail || "";
   $("iLinkChiave").checked = !!IMP.link_chiave;
+  $("iScadBase").value = /^\d{2}-\d{2}$/.test(IMP.utenti_scadenza || "") ? IMP.utenti_scadenza.slice(3) + "/" + IMP.utenti_scadenza.slice(0, 2) : "";
   $("iTgChat").value = IMP.tg_chat || ""; $("iTgAdd").checked = !!IMP.tg_addebiti; $("iTgManU").checked = !!IMP.tg_manut_urgenti; $("iTgManT").checked = !!IMP.tg_manut_tutte; $("iTgRin").checked = !!IMP.tg_rinunce; $("iTgProm").checked = !!IMP.tg_promemoria;
   chiama({az:"app_tg_stato", t:T}).then(x => { $("iTgStato").textContent = x && x.token ? "Bot collegato." : "Nessun bot collegato."; });
   $("iMassaTratt").innerHTML = (IMP.massa_tratt || []).map(voceM).join(""); $("iMassaUpgr").innerHTML = (IMP.massa_upgr || []).map(voceM).join(""); caricaFoto($("iMassaTratt")); caricaFoto($("iMassaUpgr"));
@@ -1804,7 +1813,7 @@ const RACCOGLI = {
     barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value, barca_oggetto_en:$("iBarcaOggEn").value.trim(), barca_istruzioni_en_testo:$("iBarcaTestoEn").value}),
   turni: () => ({turni_tabella:$("iTurniTab").value.trim(), turni_scheda:$("iTurniScheda").value.trim(), turni_anno:+$("iTurniAnno").value || 0, turni_reparto:$("iTurniRep").value.trim() || "Reception", turni_notte:$("iTurniNotte").value.trim() || "00-08"}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
-  sicurezza: () => ({link_chiave:$("iLinkChiave").checked})
+  sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : ""}; }
 };
 const TABS_IMP = ["utenti","gruppi","avvisi","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
