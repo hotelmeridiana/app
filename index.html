@@ -286,6 +286,16 @@ section:not(#vMenu)>h1{display:none}
   .testa .logo{font-size:22px}.testa .logo small{display:none}
   .testa .tondo{width:42px;height:42px}.testa .destra{gap:6px}
 }
+/* rinunce */
+.rnCard{margin:0;padding:14px 16px}.rnCard .su{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rnNome{border:0;background:none;padding:0;font:inherit;font-size:17px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
+.rnAz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.rnB{display:flex;align-items:center;justify-content:center;min-height:44px;height:auto;padding:0 6px;margin:0;line-height:1.2;border-radius:12px;border:1px solid var(--bordo);background:#fff;font:inherit;font-size:14px;font-weight:650;color:var(--ink);cursor:pointer;text-align:center}
+.rnB.attesa{background:#fbf1d9;border-color:#f0d58e;color:#8a5a00}.rnB.tardi{background:#fde7e8;border-color:#f3a9ac;color:#b42318}
+.rnB.fatto{background:#e8f4e4;border-color:#bfe0b8;color:#2f7d3b;cursor:default}.rnB.vuoto2{background:#f4f2ec;color:#a39c90;cursor:default}
+.rnB.apri{background:var(--ink);border-color:var(--ink);color:#fff}
+.frameIn{display:block;width:100%;border:0;height:calc(100vh - 200px);min-height:520px;border-radius:16px;background:var(--bg)}
+.frameIn.alto{height:calc(100vh - 80px - env(safe-area-inset-top))}
 /* ristorante: cruscotto */
 .gCop{font-size:10px!important;color:var(--tenue);line-height:1}.giornoB[aria-pressed=true] .gCop{color:#e6ece2}
 .giornoB{height:62px}
@@ -427,6 +437,13 @@ section:not(#vMenu)>h1{display:none}
   <h1>Ristorante</h1>
   <div id="riCorpo"></div>
 </section>
+
+<!-- RINUNCE -->
+<section id="vRinunce" class="nascosto">
+  <h1>Rinunce</h1>
+  <div id="rnCorpo"></div>
+</section>
+<section id="vFrame" class="nascosto"><iframe id="frame" class="frameIn alto" title="Scheda" src="about:blank"></iframe></section>
 
 <!-- CONSEGNE -->
 <section id="vConsegne" class="nascosto">
@@ -612,7 +629,7 @@ section:not(#vMenu)>h1{display:none}
 const MOTORE = "https://script.google.com/macros/s/AKfycbwpf06WKj5uA_cGpVYQrpWY1qTzKflr8j6Uv9x-wndwry01Z4l0rOfj8HCXgkjdwSYe/exec";
 // Sezioni e funzioni: la stessa lista sta nel motore (APP_SEZIONI in Codice.gs).
 const SEZ = [
-  {k:"rinunce", t:"Rinunce", d:"Preventivi rinunciati da lavorare", f:[["vedi","Vedere l'elenco e le schede"],["lavora","Segnare reminder e proposte"],["annulla","Annullare richieste doppie o sbagliate"],["stat","Statistiche"],["statop","Statistiche degli operatori"]]},
+  {k:"rinunce", t:"Rinunce", d:"Preventivi rinunciati da lavorare", v:"vRinunce", f:[["vedi","Vedere l'elenco e le schede"],["lavora","Segnare reminder e proposte"],["annulla","Annullare richieste doppie o sbagliate"],["stat","Statistiche"],["statop","Statistiche degli operatori"]]},
   {k:"consegne", t:"Consegne", d:"Il libro delle consegne della reception", v:"vConsegne", f:[["vedi","Vedere le consegne per sé e spuntarle"],["scrivi","Scrivere consegne"],["tutte","Vedere tutte le consegne, anche non per sé"]]},
   {k:"anim", t:"Animazione", d:"Ludoteca e nursery", v:"vAnim", f:[["vedi","Vedere i bambini presenti e le prenotazioni"],["gestisci","Prendere in carico, riconsegnare, prenotare"],["database","Modificare l'archivio dei bambini"]]},
   {k:"bici", t:"Biciclette", d:"Noleggio e planning", v:"vBici", f:[["vedi","Vedere planning e noleggi"],["noleggia","Fare e modificare i noleggi"],["parco","Gestire il parco bici"]]},
@@ -705,22 +722,24 @@ document.addEventListener("click", e => {
 const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + '">' + et + '</label><input type="' + (tipo || "text") + '" id="' + id + '" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + '>';
 
 function vai(v){
-  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne"].forEach(x => $(x).classList.add("nascosto"));
+  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne","vRinunce","vFrame"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
   chiudiCassetto();
   if (!IO) { $("vAccedi").classList.remove("nascosto"); aggiornaTesta("accedi"); return; }
-  if (!(SEZ.some(x => x.k === v && vede(x.k)) || ["profilo","scorciatoie"].includes(v))) v = "menu";
+  if (v === "rinuncia" && !RN.link) v = "rinunce";
+  if (!(SEZ.some(x => x.k === v && vede(x.k)) || ["profilo","scorciatoie"].includes(v) || (v === "rinuncia" && vede("rinunce")))) v = "menu";
   if (v === "imp" && !puo("imp","tutto")) v = "menu";
   // La storia del browser: il tasto indietro (e lo scorrimento da sinistra su iPhone) torna alla schermata di prima.
   if (!DA_STORIA && v !== VISTA) { try { history[VISTA ? "pushState" : "replaceState"]({v}, "", v === "menu" ? location.pathname : "?s=" + v); } catch (e) {} }
   DA_STORIA = false; VISTA = v;
   disegnaTesta(); aggiornaTesta(v); conteggi();
   const s = SEZ.find(x => x.k === v);
-  if (v === "rinunce" && vede("rinunce")) { location.replace("/preventivo/pannello.html"); return; }
+  if (v !== "rinuncia") { $("frame").src = "about:blank"; }
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
+  else if (v === "rinuncia") { $("vFrame").classList.remove("nascosto"); if (!$("frame").src.includes(RN.link)) $("frame").src = RN.link; }
   else if (v === "scorciatoie") { $("vScorc").classList.remove("nascosto"); disegnaScorc(); }
   else if (v === "profilo") { $("vProfilo").classList.remove("nascosto"); disegnaProfilo(); }
-  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca, consegne:apriConsegne})[v](); }
+  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca, consegne:apriConsegne, rinunce:apriRinunce})[v](); }
   else if (s && vede(v)) { apriSezione(v); }
   else { $("vMenu").classList.remove("nascosto"); disegnaMenu(); }
   window.scrollTo(0, 0);
@@ -804,6 +823,8 @@ document.addEventListener("click", e => {
     const u = new URL(m.dataset.link, location.href), s = u.searchParams.get("s"), id = u.searchParams.get("id");
     $("campana").classList.add("nascosto");
     if (s || u.pathname === location.pathname) { if (id) { ID_URL = id; idAperto = false; } vai(s || "menu"); }
+    else if (/\/preventivo\/scheda\.html/.test(u.pathname)) apriRinuncia(u.pathname + u.search, "Rinuncia");
+    else if (/\/preventivo\/(pannello|statistiche)\.html/.test(u.pathname)) { RN.tab = /statistiche/.test(u.pathname) ? "stat" : "aperte"; vai("rinunce"); }
     else location.href = u.href;
     return;
   }
@@ -867,11 +888,12 @@ document.addEventListener("click", e => {
 $("antScegli").addEventListener("click", () => { vai("imp"); setTimeout(() => { const t = document.querySelector('[data-t="gruppi"]'); if (t) t.click(); }, 400); });
 // Testata: a sinistra il menu (o la freccia per tornare indietro), il titolo; a destra +, campanella e profilo.
 let VISTA = "", DA_STORIA = false, CNT = {}, CNT_T = 0;
-const LIVELLO2 = ["profilo","scorciatoie"];
+const LIVELLO2 = ["profilo","scorciatoie","rinuncia"];
 function titoloVista(v){
   if (v === "menu") return "Oggi";
   if (v === "profilo") return "Il mio profilo";
   if (v === "scorciatoie") return "Scorciatoie";
+  if (v === "rinuncia") return RN.titolo || "Rinuncia";
   const s = SEZ.find(x => x.k === v); return s ? (v === "barca" ? "Escursioni in barca" : s.t) : "";
 }
 function aggiornaTesta(v){
@@ -1358,6 +1380,55 @@ function formBici(b){
     chiudiFogli(); caricaBici();
   });
 }
+
+/* =================== RINUNCE =================== */
+// L'elenco e' dell'app; la scheda e le statistiche sono le pagine di sempre, aperte dentro l'app (stesso accesso, niente "chi lavora").
+let RN = {tab:"aperte", righe:[], cerca:"", link:"", titolo:"", stat:"", ore:24, lavora:false};
+function apriRinuncia(link, titolo){
+  RN.link = link + (link.includes("?") ? "&" : "?") + "in=app"; RN.titolo = titolo || "Rinuncia"; vai("rinuncia");
+}
+function apriRinunce(){
+  $("rnCorpo").innerHTML = '<div class="vuoto">Carico...</div>';
+  chiama({az:"pannello", t:T}).then(x => {
+    if (!x || !x.ok) { $("rnCorpo").innerHTML = '<div class="vuoto">Non riesco a caricare le rinunce.</div>'; return; }
+    RN.righe = x.righe || []; RN.stat = x.stat || ""; RN.ore = +x.oreRosso || 24; RN.lavora = !!(x.io && x.io.lavora);
+    disegnaRinunce();
+  }).catch(() => { $("rnCorpo").innerHTML = '<div class="vuoto">Connessione assente. Riprova.</div>'; });
+}
+function disegnaRinunce(){
+  const f = RN.cerca.trim().toLowerCase();
+  const per = {aperte:[], fatte:[]};
+  RN.righe.forEach(r => { if (r.st.eliminata) return; if (f && (r.n + " " + r.cg + " " + r.c).toLowerCase().indexOf(f) < 0) return; per[r.st.chiusa ? "fatte" : "aperte"].push(r); });
+  const tabs = '<div class="tabs2"><button class="tab2" type="button" data-rnt="aperte" aria-selected="' + (RN.tab === "aperte") + '">Da lavorare ' + per.aperte.length + '</button><button class="tab2" type="button" data-rnt="fatte" aria-selected="' + (RN.tab === "fatte") + '">Fatte ' + per.fatte.length + '</button>' + (RN.stat ? '<button class="tab2" type="button" data-rnt="stat" aria-selected="' + (RN.tab === "stat") + '">Statistiche</button>' : '') + '</div>';
+  if (RN.tab === "stat") { $("rnCorpo").innerHTML = tabs + '<iframe class="frameIn" title="Statistiche delle rinunce" src="/preventivo/statistiche.html?in=app"></iframe>'; return; }
+  const corta = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
+  const tasto = (testo, az, r, tardi) => RN.lavora ? '<button class="rnB ' + (tardi ? "tardi" : "attesa") + '" type="button" data-rnaz="' + az + '" data-rnr="' + esc(r.r) + '">' + testo + '</button>' : '<span class="rnB vuoto2">' + testo + '</span>';
+  const fatto = t => '<span class="rnB fatto">✓ ' + t + '</span>';
+  const lista = per[RN.tab];
+  $("rnCorpo").innerHTML = tabs + '<input type="search" id="rnCerca" placeholder="Cerca per nome o numero di preventivo" value="' + esc(RN.cerca) + '" style="margin:10px 0">' +
+    (RN.tab === "aperte" ? '<div class="legenda" style="margin:0 2px 10px"><span><i class="lg" style="background:#f0b429"></i>Da fare</span><span><i class="lg fare"></i>In attesa da più di ' + RN.ore + ' ore</span><span><i class="lg" style="background:#3fae6a"></i>Fatto</span></div>' : '') +
+    (lista.length ? '<div class="lista l2">' + lista.map(r => {
+      const tardi = r.q && (Date.now() - new Date(r.q).getTime()) > RN.ore * 3600000;
+      const nome = (r.n + " " + r.cg).trim() || "Cliente senza nome";
+      return '<div class="card rnCard"><div class="su"><button class="rnNome" type="button" data-rnapri="' + esc(r.r) + '">' + esc(nome) + '</button><span class="piccolo">' + esc((r.quando || "").slice(0, 10)) + '</span></div>' +
+        '<div class="piccolo">Preventivo ' + esc(r.c || "senza codice") + (r.a ? ' · ' + corta(r.a) + ' - ' + corta(r.p) : '') + '</div>' +
+        '<div><span class="etic ' + (r.m ? 'e-neutro' : 'e-tema') + '">' + esc(r.m || "Senza motivo") + '</span>' + (r.b ? '<span class="etic e-neutro">Budget ' + esc(r.b) + '</span>' : '') + '</div>' +
+        (r.no ? '<p class="piccolo" style="font-style:italic;margin:6px 0 0">Nota: ' + esc(r.no) + '</p>' : '') +
+        (r.k ? '<div class="rnAz">' + (r.st.reminder ? fatto("Reminder") : tasto("Reminder", "reminder", r, tardi)) +
+          (!r.st.serveProposta ? '<span class="rnB vuoto2">Non serve</span>' : r.st.esito ? fatto(r.st.esito === "inviata" ? "Proposta" : "Nessuna sol.") : tasto("Proposta", "inviata", r, tardi)) +
+          '<button class="rnB apri" type="button" data-rnapri="' + esc(r.r) + '">Apri</button></div>' : '') + '</div>';
+    }).join("") + '</div>' : '<div class="vuoto">' + (f ? "Nessuna rinuncia trovata qui." : RN.tab === "aperte" ? "Niente da lavorare: tutte le rinunce sono state gestite." : "Ancora nessuna rinuncia chiusa.") + '</div>');
+  $("rnCerca").addEventListener("input", e => { RN.cerca = e.target.value; const p = e.target.selectionStart; disegnaRinunce(); const c = $("rnCerca"); c.focus(); try { c.setSelectionRange(p, p); } catch (x) {} });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-rnt]"); if (t) { RN.tab = t.dataset.rnt; disegnaRinunce(); return; }
+  const a = e.target.closest("[data-rnapri]"); if (a) { const r = RN.righe.find(x => String(x.r) === a.dataset.rnapri); if (r && r.k) apriRinuncia("/preventivo/scheda.html?r=" + encodeURIComponent(r.r) + "&k=" + encodeURIComponent(r.k), (r.n + " " + r.cg).trim() || "Rinuncia"); return; }
+  const z = e.target.closest("[data-rnaz]"); if (z) {
+    const r = RN.righe.find(x => String(x.r) === z.dataset.rnr); if (!r) return;
+    z.disabled = true; z.textContent = "Salvo...";
+    chiama({az:"lavora", r:r.r, k:r.k, azione:z.dataset.rnaz, t:T}).then(x => { if (x && x.ok) { r.st = x.stato; r.lav = x.lavorazione; disegnaRinunce(); conteggi(true); } else { z.disabled = false; z.textContent = "Riprova"; } }).catch(() => { z.disabled = false; z.textContent = "Riprova"; });
+  }
+});
 
 /* =================== RISTORANTE =================== */
 let RI = {data:oggi(), righe:[], extra:[]};
