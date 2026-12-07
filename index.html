@@ -846,7 +846,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-171410";
+const VERSIONE = "20261207-171603";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -2629,6 +2629,7 @@ function gestisciFoto(id, lista){
   $(id + "Box").addEventListener("click", e => { const i = e.target.dataset.togliFoto; if (i !== undefined) { lista.splice(+i, 1); $(id).dispatchEvent(new Event("change")); } });
 }
 function formManut(m, poi){
+  if (!(MA.manutentori || []).length && !m._car) return chiama({az:"app_manut_lista", t:T}).then(x => { if (x && x.ok) { MA.manutentori = x.manutentori || []; MA.problemi = x.problemi || MA.problemi; } formManut(Object.assign({}, m, {_car:1}), poi); });
   const fotoN = [], ass = MA.manutentori || [];
   const f = foglio(m.bici ? "Manutenzione bici" : "Segnala un lavoro",
     '<label class="campo">Dove</label>' + chips("zona", (IMP.manut_zone || []).map(z => [z, z]), m.zona || "") +
@@ -2673,11 +2674,12 @@ function apriManut(id){
   chiama({az:"app_manut_dettaglio", t:T, id}).then(x => {
     if (!x || !x.ok) return;
     const m = x.riga, lav = puo("manut","lavora"), fotoR = [];
+    if (x.manutentori && x.manutentori.length) MA.manutentori = x.manutentori;
     const f = foglio(m.problema,
       '<p class="piccolo" style="margin-top:0">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + ' · segnalato da ' + avatar(m.da) + esc(m.da) + ' il ' + esc(it(m.creato)) + ' alle ' + esc(oraDi(m.creato)) + '</p>' +
       '<span class="etic ' + ({Urgente:"e-no", Normale:"e-avv", Bassa:"e-neutro"}[m.priorita] || "e-avv") + '">Priorità ' + esc((m.priorita || "Normale").toLowerCase()) + '</span>' + (quandoM(m).slice(0, 16) !== String(m.creato).slice(0, 16) ? '<span class="etic e-tema">da fare il ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' alle ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.chiuso ? '<span class="etic e-neutro">chiuso da ' + esc(m.chiuso_da) + ' il ' + esc(it(m.chiuso)) + '</span>' : '') +
       (m.note ? '<p style="white-space:pre-line">' + esc(m.note) + '</p>' : '') + fotoSegna(m.foto) +
-      (lav ? '<div class="passo" style="margin-top:12px"><b>Chi ci lavora</b><select id="dAss"><option value="">Da assegnare</option>' + MA.manutentori.map(u => '<option' + (u.nome === m.assegnato ? ' selected' : '') + '>' + esc(u.nome) + '</option>').join("") + '</select>' +
+      (lav ? '<div class="passo" style="margin-top:12px"><b>Chi ci lavora</b><p class="piccolo" style="margin:2px 0 6px">Si puo\' passare a un altro manutentore: gli arriva la notifica.</p><select id="dAss"><option value="">Da assegnare</option>' + MA.manutentori.map(u => '<option' + (u.nome === m.assegnato ? ' selected' : '') + '>' + esc(u.nome) + '</option>').join("") + '</select>' +
         '<label class="campo">Priorità</label>' + chips("dPrio", [["Bassa","Bassa"],["Normale","Normale"],["Urgente","Urgente"]], m.priorita || "Normale") + campo("dQuando", "Da fare il", "datetime-local", quandoM(m).slice(0, 16)) + '</div>'
            : (m.assegnato ? '<p>Assegnato a <b>' + esc(m.assegnato) + '</b></p>' : '')) +
       '<div class="passo"><b>Risposte</b>' + (x.messaggi.length ? x.messaggi.map(r => '<div class="msgM' + (r.da === IO.nome ? ' mio' : '') + '"><small>' + esc(r.da) + ' · ' + esc(it(r.quando)) + ' ' + esc(oraDi(r.quando)) + (r.stato ? ' · ' + esc(r.stato) : '') + '</small>' + (r.testo ? '<div style="white-space:pre-line">' + esc(r.testo) + '</div>' : '') + fotoSegna(r.foto) + '</div>').join("") : '<p class="piccolo">Ancora nessuna risposta.</p>') + '</div>' +
