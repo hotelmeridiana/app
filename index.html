@@ -405,9 +405,9 @@ section:not(#vMenu)>h1{display:none}
     <div class="riga"><label class="btn" for="prFile" style="cursor:pointer">Cambia foto</label><input type="file" id="prFile" accept="image/*" class="nascosto"><button class="btn" type="button" id="prTogliFoto">Togli foto</button><span class="piccolo" id="prEsito"></span></div>
   </div>
   <div class="card" id="cNotifiche">
-    <h2>Notifiche su questo telefono</h2>
+    <h2>Notifiche su questo dispositivo</h2>
     <p class="piccolo" id="nStato"></p>
-    <div class="riga"><button class="btn pieno" type="button" id="nAttiva">Attiva le notifiche</button><button class="btn nascosto" type="button" id="nProva">Manda una prova</button><button class="btn nascosto" type="button" id="nTogli">Spegni su questo telefono</button></div>
+    <div class="riga"><button class="btn pieno" type="button" id="nAttiva">Attiva le notifiche</button><button class="btn nascosto" type="button" id="nProva">Manda una prova</button><button class="btn nascosto" type="button" id="nTogli">Spegni qui</button></div>
     <div class="err" id="nErr"></div>
   </div>
   <div class="card">
@@ -416,7 +416,7 @@ section:not(#vMenu)>h1{display:none}
     <label class="campo" for="pNuova">Password nuova</label><input type="password" id="pNuova" autocomplete="new-password">
     <div class="riga"><button class="btn" type="button" id="pCambia">Cambia password</button><span id="pEsito" class="piccolo"></span></div>
   </div>
-  <button class="btn rosso" type="button" id="esci" style="width:100%">Esci da questo telefono</button>
+  <button class="btn rosso" type="button" id="esci" style="width:100%">Esci</button>
 </section>
 
 <!-- ANIMAZIONE -->
@@ -527,7 +527,7 @@ section:not(#vMenu)>h1{display:none}
     <div class="reg"><span class="lab">Giorni</span><div class="giorni" id="iGiorni"></div></div>
     <div class="reg"><span class="lab">Mail a</span><div class="val" style="max-width:420px"><input type="email" id="iPromMail"></div></div>
     <div class="reg"><label class="sw"><input type="checkbox" id="iPromVuoto"> Manda la mail anche quando non c'è niente da fare</label></div>
-    <div class="reg"><label class="sw"><input type="checkbox" id="iPromPush"> Promemoria anche come notifica sul telefono</label><span class="piccolo">Arriva a chi può lavorare le rinunce e ha attivato le notifiche.</span></div>
+    <div class="reg"><label class="sw"><input type="checkbox" id="iPromPush"> Promemoria anche come notifica (telefono e computer)</label><span class="piccolo">Arriva a chi può lavorare le rinunce e ha attivato le notifiche.</span></div>
     <div class="reg"><label class="sw"><input type="checkbox" id="iPushNuove"> Notifica a ogni rinuncia nuova</label></div>
     <div class="reg"><label class="sw"><input type="checkbox" id="iAvvDiretti"> I messaggi rivolti a una persona (un lavoro assegnato a lei, la risposta a una sua segnalazione) le arrivano sempre, anche se il suo gruppo ha "Solo il numero" per quella sezione</label></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="avvisi">Salva</button><button class="btn" type="button" id="iPromProva">Manda il promemoria adesso</button><span class="piccolo" data-esito="avvisi"></span></div>
@@ -556,7 +556,7 @@ section:not(#vMenu)>h1{display:none}
     <div class="riga"><button class="btn pieno" type="button" data-salva="risto">Salva</button><span class="piccolo" data-esito="risto"></span></div>
   </div>
   <div id="tAddebiti" class="card nascosto">
-    <div class="reg"><label class="sw"><input type="checkbox" id="iAddPush"> Notifica sul telefono a chi vede gli Addebiti</label></div>
+    <div class="reg"><label class="sw"><input type="checkbox" id="iAddPush"> Notifica (telefono e computer) a chi vede gli Addebiti</label></div>
     <div class="reg"><span class="lab">Mail per gli addebiti (facoltativa)</span><div class="val" style="max-width:420px"><input type="email" id="iAddMail" placeholder="es. reception@..."></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="addebiti">Salva</button><span class="piccolo" data-esito="addebiti"></span></div>
   </div>
@@ -768,6 +768,7 @@ $("fLogin").addEventListener("submit", e => {
 });
 $("lNome").addEventListener("input", () => { if (primo) { primo = false; $("lTit").textContent = "Accedi"; $("lPrimo").classList.add("nascosto"); $("lBis").classList.add("nascosto"); $("lVai").textContent = "Entra"; } });
 $("esci").addEventListener("click", () => { salvaT(""); IO = null; vai(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-esci]")) { salvaT(""); IO = null; vai(); } });
 
 /* ---------- intestazione: profilo e campanella ---------- */
 // Nome della sezione a cui porta un messaggio, per l'etichetta nell'elenco.
@@ -928,6 +929,7 @@ function disegnaCassetto(){
   $("cassLista").innerHTML = voce("menu", "Oggi", casa) + mieSezioni().map(s => voce(s.k, s.t, icoSez(s.k, "ico"))).join("") +
     '<div class="cSep"></div>' + voce("scorciatoie", "Scorciatoie", icoSez("scorciatoie", "ico")) +
     (puo("imp","tutto") ? voce("imp", "Impostazioni", icoSez("imp", "ico")) : "") +
+    '<button class="cVoce" type="button" data-esci="1"><span class="ico" style="background:#f4f2ec;color:#5f665b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span class="nm">Esci (' + esc(IO.nome) + ')</span></button>' +
     '<div class="cLeg"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Da tenere d\'occhio</span></div>';
 }
 function apriCassetto(){ $("cassetto").classList.add("aperto"); $("cassVelo").classList.remove("nascosto"); $("menuBtn").setAttribute("aria-expanded", "true"); }
@@ -1025,12 +1027,12 @@ async function statoNotifiche(){
   ["nAttiva","nProva","nTogli"].forEach(x => $(x).classList.add("nascosto"));
   if (iOS && !standalone) { st.textContent = "Su iPhone le notifiche funzionano solo dall'app aggiunta alla schermata Home: in Safari tocca Condividi, poi Aggiungi alla schermata Home, e apri l'app da lì."; return; }
   if (!pushOk) { st.textContent = "Questo browser non riceve notifiche."; return; }
-  if (Notification.permission === "denied") { st.textContent = "Le notifiche sono bloccate nelle impostazioni del telefono per questa app."; return; }
+  if (Notification.permission === "denied") { st.textContent = "Le notifiche sono bloccate nelle impostazioni di questo dispositivo o del browser per questa app."; return; }
   try {
     const reg = REG || await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
     if (sub) { st.textContent = "Attive: qui arrivano le notifiche per " + IO.nome + "."; $("nProva").classList.remove("nascosto"); $("nTogli").classList.remove("nascosto"); }
-    else { st.textContent = "Spente su questo telefono."; $("nAttiva").classList.remove("nascosto"); }
+    else { st.textContent = "Spente su questo dispositivo."; $("nAttiva").classList.remove("nascosto"); }
   } catch (e) { st.textContent = "Notifiche non disponibili qui."; }
 }
 $("nAttiva").addEventListener("click", async () => {
