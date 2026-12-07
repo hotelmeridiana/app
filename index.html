@@ -109,6 +109,13 @@ input[type=color]{padding:4px;width:80px}
 .cont .pm b{font-size:22px;min-width:24px}
 .totale{display:flex;justify-content:space-between;align-items:center;background:#f8f4ee;border-radius:14px;padding:14px 16px;margin-top:14px;font-size:18px}
 .totale b{font-size:24px}
+/* massaggi */
+.ma-fascia{margin:14px 0 6px;font-weight:700;color:var(--salvia2)}
+.ma-libero{border:1.5px dashed var(--bordo);border-radius:14px;padding:10px 14px;color:var(--tenue);background:transparent;width:100%;text-align:left;font:inherit;cursor:pointer}
+.legenda{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--tenue);margin:6px 0}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.posti{height:10px;border-radius:5px;background:#f1eee8;overflow:hidden;margin-top:8px}
+.posti i{display:block;height:100%;background:var(--salvia2)}
 .banda{border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:600}
 .banda.tema{background:#f0ebf7;color:#5d4a86}
 /* sezioni */
@@ -290,6 +297,22 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
   <div id="riCorpo"></div>
 </section>
 
+<!-- MASSAGGI -->
+<section id="vMassa" class="nascosto">
+  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
+  <h1>Massaggi</h1>
+  <div class="tabs2"><button class="tab2" data-mst="agenda" aria-selected="true">Agenda</button><button class="tab2" data-mst="nuova" aria-selected="false">Nuova prenotazione</button><button class="tab2" data-mst="disp" aria-selected="false">Disponibilità</button></div>
+  <div id="msCorpo"></div>
+</section>
+
+<!-- BARCA -->
+<section id="vBarca" class="nascosto">
+  <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
+  <h1>Escursioni in barca</h1>
+  <div class="tabs2"><button class="tab2" data-bat="prossime" aria-selected="true">Prossime uscite</button><button class="tab2" data-bat="passate" aria-selected="false">Passate</button></div>
+  <div id="bkCorpo"></div>
+</section>
+
 <!-- ADDEBITI -->
 <section id="vAddebiti" class="nascosto">
   <button class="btn noprint" type="button" data-vai="menu" style="margin-top:12px">&larr; Menu</button>
@@ -329,6 +352,8 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <button class="tab" role="tab" data-t="risto" aria-selected="false">Ristorante</button>
     <button class="tab" role="tab" data-t="addebiti" aria-selected="false">Addebiti</button>
     <button class="tab" role="tab" data-t="manut" aria-selected="false">Manutenzioni</button>
+    <button class="tab" role="tab" data-t="massa" aria-selected="false">Massaggi</button>
+    <button class="tab" role="tab" data-t="barca" aria-selected="false">Barca</button>
     <button class="tab" role="tab" data-t="turni" aria-selected="false">Turni</button>
     <button class="tab" role="tab" data-t="telegram" aria-selected="false">Telegram</button>
     <button class="tab" role="tab" data-t="sicurezza" aria-selected="false">Sicurezza</button>
@@ -383,6 +408,19 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="reg"><span class="lab">Mail per gli addebiti (facoltativa)</span><div class="val" style="max-width:420px"><input type="email" id="iAddMail" placeholder="es. reception@..."></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="addebiti">Salva</button><span class="piccolo" data-esito="addebiti"></span></div>
   </div>
+  <div id="tMassa" class="card nascosto">
+    <div class="reg"><span class="lab">Massaggi a pagamento</span><span class="piccolo">Nome, durata in minuti e prezzo.</span><div id="iMassaTratt"></div><div><button class="btn" type="button" id="iMassaTrattNuovo">+ Aggiungi massaggio</button></div></div>
+    <div class="reg"><span class="lab">Formula Plus</span><div class="sw" style="flex-wrap:wrap"><span>Massaggio gratuito di</span><input type="number" min="5" max="120" step="5" id="iMassaPlusMin" style="width:90px"><span>minuti</span></div>
+      <div class="sw" style="flex-wrap:wrap;margin-top:8px"><span>Upgrade a</span><select id="iMassaUpgTratt" style="max-width:230px"></select><span>al prezzo di</span><input type="number" min="0" step="0.5" id="iMassaUpg" style="width:100px"><span>€</span></div></div>
+    <div class="reg"><span class="lab">Colori in agenda</span><div class="sw" style="flex-wrap:wrap;gap:14px"><label class="sw"><input type="color" id="iColMEst"> Esterni</label><label class="sw"><input type="color" id="iColMInt"> Interni</label><label class="sw"><input type="color" id="iColMPlus"> Plus</label></div></div>
+    <div class="riga"><button class="btn pieno" type="button" data-salva="massa">Salva</button><span class="piccolo" data-esito="massa"></span></div>
+  </div>
+  <div id="tBarca" class="card nascosto">
+    <div class="reg"><span class="lab">Posti sulla barca (proposti per ogni uscita nuova)</span><div class="val" style="max-width:140px"><input type="number" min="1" max="200" id="iBarcaPosti"></div></div>
+    <div class="reg"><span class="lab">Prezzi a persona (€)</span><div class="sw" style="flex-wrap:wrap;gap:10px"><span>Adulti (14+)</span><input type="number" min="0" step="0.5" id="iBarcaPA" style="width:90px"><span>Bambini e ragazzi (2-13)</span><input type="number" min="0" step="0.5" id="iBarcaPR" style="width:90px"><span>Infant (0-1)</span><input type="number" min="0" step="0.5" id="iBarcaPI" style="width:90px"></div></div>
+    <div class="reg"><label class="sw"><input type="checkbox" id="iBarcaInfPosto"> Anche gli infant occupano un posto</label></div>
+    <div class="riga"><button class="btn pieno" type="button" data-salva="barca">Salva</button><span class="piccolo" data-esito="barca"></span></div>
+  </div>
   <div id="tManut" class="card nascosto">
     <div class="reg"><span class="lab">Zone</span><span class="piccolo">Dove può essere il lavoro. Separate da virgola.</span><input type="text" id="iManZone"></div>
     <div class="reg"><span class="lab">Lavori già noti</span><span class="piccolo">Uno per riga: vengono proposti mentre si scrive il problema. Si aggiungono da soli anche quelli scritti a mano nelle segnalazioni.</span><textarea id="iManProb" rows="8"></textarea></div>
@@ -424,6 +462,8 @@ const SEZ = [
   {k:"addebiti", t:"Addebiti", d:"Da addebitare in reception", v:"vAddebiti", f:[["vedi","Vedere gli addebiti e segnarli fatti (riceve gli avvisi)"]]},
   {k:"staff", t:"Turni", d:"I turni di lavoro", v:"vTurni", f:[["turni","Vedere i propri turni"],["reparto","Vedere i turni del proprio reparto"],["gestisci","Vedere tutti i turni e stamparli"]]},
   {k:"manut", t:"Manutenzioni", d:"Guasti, lavori e interventi", v:"vManut", f:[["segnala","Segnalare un lavoro e seguire i propri"],["lavora","Vedere tutti i lavori, assegnarli, rispondere e chiuderli"],["storico","Vedere lo storico dei lavori chiusi"]]},
+  {k:"massa", t:"Massaggi", d:"Agenda della massaggiatrice", v:"vMassa", f:[["vedi","Vedere l'agenda"],["prenota","Prendere e modificare le prenotazioni"],["agenda","Mettere le proprie disponibilità (massaggiatrice)"]]},
+  {k:"barca", t:"Barca", d:"Escursioni in barca", v:"vBarca", f:[["vedi","Vedere le uscite e i posti"],["prenota","Prenotare gli ospiti"],["uscite","Creare le uscite e vedere i dati degli ospiti (barca)"]]},
   {k:"crm", t:"Clienti", d:"Il CRM degli ospiti", pres:true, f:[["vedi","Cercare e vedere i clienti"],["modifica","Modificare i dati"],["esporta","Esportare elenchi"]]},
   {k:"imp", t:"Impostazioni", d:"Utenti, gruppi e regole", f:[["tutto","Gestire utenti e impostazioni (amministratore)"]]}
 ];
@@ -435,6 +475,8 @@ const ICONE = {
   addebiti:'<svg viewBox="0 0 40 40"><rect x="6" y="9" width="28" height="22" rx="4" fill="#e9dcc9"/><rect x="6" y="14" width="28" height="4" fill="#6b7b66"/><circle cx="28" cy="25" r="3" fill="#e95770"/></svg>',
   staff:'<svg viewBox="0 0 40 40"><rect x="6" y="8" width="28" height="26" rx="4" fill="#e9dcc9"/><rect x="6" y="8" width="28" height="7" rx="3" fill="#6b7b66"/><circle cx="25" cy="25" r="7" fill="#fff" stroke="#9ec617" stroke-width="2.5"/><path d="M25 21v4l3 2" stroke="#6b7b66" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   manut:'<svg viewBox="0 0 40 40"><path d="M27 6a8 8 0 0 0-9 10L7 27a3 3 0 0 0 5 5l11-11a8 8 0 0 0 10-9l-5 5-4-1-1-4z" fill="#6b7b66"/><circle cx="10" cy="29.5" r="1.6" fill="#f4eee5"/></svg>',
+  massa:'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="30" rx="15" ry="5" fill="#e9dcc9"/><circle cx="12" cy="22" r="5" fill="#6b7b66"/><path d="M17 24h17a3 3 0 0 0-3-5H17z" fill="#6b7b66"/><path d="M24 6c3 3 3 6 0 9M30 6c3 3 3 6 0 9" stroke="#9ec617" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+  barca:'<svg viewBox="0 0 40 40"><path d="M20 5v20M20 7l10 14H20z" fill="#e9dcc9" stroke="#6b7b66" stroke-width="2" stroke-linejoin="round"/><path d="M5 25h30l-5 7H10z" fill="#6b7b66"/><path d="M3 35c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2" stroke="#4aa3df" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   crm:'<svg viewBox="0 0 40 40"><circle cx="15" cy="14" r="6" fill="#6b7b66"/><path d="M4 33c1-7 6-10 11-10s10 3 11 10z" fill="#6b7b66"/><circle cx="28" cy="16" r="5" fill="#9ec617"/><path d="M22 33c1-5 3-8 7-8s7 3 8 8z" fill="#9ec617"/></svg>',
   imp:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="#6b7b66" stroke-width="5" stroke-dasharray="5 4.4"/><circle cx="20" cy="20" r="7" fill="#e9dcc9" stroke="#6b7b66" stroke-width="3"/></svg>'
 };
@@ -499,7 +541,7 @@ document.addEventListener("click", e => {
 const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + '">' + et + '</label><input type="' + (tipo || "text") + '" id="' + id + '" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + '>';
 
 function vai(v){
-  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut"].forEach(x => $(x).classList.add("nascosto"));
+  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
   if (!IO) { $("vAccedi").classList.remove("nascosto"); return; }
   disegnaTesta();
@@ -508,7 +550,7 @@ function vai(v){
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
   else if (v === "scorciatoie") { $("vScorc").classList.remove("nascosto"); disegnaScorc(); }
   else if (v === "profilo") { $("vProfilo").classList.remove("nascosto"); disegnaProfilo(); }
-  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut})[v](); }
+  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca})[v](); }
   else if (s && vede(v)) { apriSezione(v); }
   else { $("vMenu").classList.remove("nascosto"); disegnaMenu(); }
   window.scrollTo(0, 0);
@@ -595,7 +637,7 @@ function conteggi(){
       const b = document.createElement("span");
       b.className = "contaT" + (c.testo ? " testo" : (c.fare || c.urgenti ? " fare" : ""));
       b.textContent = c.testo ? c.testo : (c.n > 99 ? "99+" : c.n);
-      b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi"}[k] || "";
+      b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi", massa:"massaggi di oggi", barca:"prenotazioni in barca oggi"}[k] || "";
       t.appendChild(b);
     });
   });
@@ -1103,6 +1145,220 @@ function formRisto(box, r, fatto){
   if (q("#rAnn")) q("#rAnn").addEventListener("click", () => salva("risto", Object.assign(leggi(), {stato:"Annullato"})).then(y => { if (y && y.ok) fatto(); else q("#rErr").textContent = (y && y.errore) || "Non annullata."; }));
 }
 
+/* =================== MASSAGGI =================== */
+// Una massaggiatrice, un massaggio alla volta. Lei mette le sue disponibilità; reception prenota negli spazi liberi.
+let MS = {tab:"agenda", data:oggi(), disp:[], pren:[]};
+const colM = c => ({esterno:IMP.massa_col_est || "#e95770", interno:IMP.massa_col_int || "#4aa3df", plus:IMP.massa_col_plus || "#9ec617"})[c] || "#e9dcc9";
+const NOMI_CL = {interno:"Interno", esterno:"Esterno", plus:"Plus"};
+const m2o = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60), o2m = o => { const p = String(o).split(":"); return +p[0] * 60 + +p[1]; };
+const trattM = id => (IMP.massa_tratt || []).find(t => t.id === id) || {};
+function apriMassa(){
+  document.querySelector('[data-mst="nuova"]').classList.toggle("nascosto", !puo("massa","prenota"));
+  document.querySelector('[data-mst="disp"]').classList.toggle("nascosto", !puo("massa","agenda"));
+  if ((MS.tab === "nuova" && !puo("massa","prenota")) || (MS.tab === "disp" && !puo("massa","agenda"))) MS.tab = "agenda";
+  document.querySelectorAll("[data-mst]").forEach(x => x.setAttribute("aria-selected", x.dataset.mst === MS.tab));
+  disegnaMassa();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-mst]"); if (b) { MS.tab = b.dataset.mst; apriMassa(); } });
+function caricaGiornoM(data){
+  return Promise.all([dati("massa_disp", {dal:data, al:data}), dati("massa", {dal:data, al:data})]).then(([d, p]) => {
+    MS.disp = ((d && d.righe) || []).sort((a, b) => a.dalle.localeCompare(b.dalle));
+    MS.pren = ((p && p.righe) || []).filter(r => r.stato !== "Annullato").sort((a, b) => a.ora.localeCompare(b.ora));
+  });
+}
+// Orari liberi per una durata: dentro le disponibilità, senza toccare altri massaggi (passo di 15 minuti).
+function liberiM(durata, tranne){
+  const out = [];
+  MS.disp.forEach(w => { for (let m = o2m(w.dalle); m + durata <= o2m(w.alle); m += 15) {
+    const a = m, b = m + durata;
+    if (!MS.pren.some(p => p.id !== tranne && o2m(p.ora) < b && o2m(p.fine) > a) && !(MS.data === oggi() && a < new Date().getHours() * 60 + new Date().getMinutes())) out.push(m2o(a));
+  } });
+  return out;
+}
+const legendaM = () => '<div class="legenda">' + ["interno","esterno","plus"].map(c => '<span><i style="background:' + colM(c) + '"></i>' + NOMI_CL[c] + '</span>').join("") + '</div>';
+const navGiornoM = () => '<div class="riga" style="margin-top:0"><button class="btn" type="button" data-mgiorno="-1">&larr;</button><input type="date" id="xMaData" value="' + MS.data + '" style="max-width:190px"><button class="btn" type="button" data-mgiorno="1">&rarr;</button><b style="margin-left:6px">' + esc(itLungo(MS.data)) + '</b></div>';
+function disegnaMassa(){
+  const c = $("msCorpo");
+  if (MS.tab === "disp") { disegnaDispM(); return; }
+  c.innerHTML = navGiornoM() + '<div id="xMaDentro" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
+  $("xMaData").addEventListener("change", () => { MS.data = $("xMaData").value || oggi(); disegnaMassa(); });
+  caricaGiornoM(MS.data).then(() => {
+    if (MS.tab === "nuova") { $("xMaDentro").innerHTML = '<div class="card" id="xMaForm"></div>'; formMassa($("xMaForm"), {data:MS.data, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { MS.tab = "agenda"; apriMassa(); }); return; }
+    if (!MS.disp.length) { $("xMaDentro").innerHTML = legendaM() + '<div class="vuoto">La massaggiatrice non ha messo disponibilità per questo giorno.</div>'; return; }
+    let h = legendaM();
+    MS.disp.forEach(w => {
+      h += '<div class="ma-fascia">' + esc(w.dalle) + '-' + esc(w.alle) + (w.chi ? ' · ' + esc(w.chi) : '') + '</div><div class="lista l2">';
+      let t = o2m(w.dalle);
+      const dentro = MS.pren.filter(p => p.ora >= w.dalle && p.ora < w.alle);
+      dentro.forEach(p => {
+        if (o2m(p.ora) > t) h += '<button class="ma-libero" type="button" data-mlibero="' + m2o(t) + '">Libero ' + m2o(t) + '-' + esc(p.ora) + '</button>';
+        h += '<button class="voce" type="button" data-massa="' + esc(p.id) + '" style="border-left-color:' + colM(p.cliente) + '"><div class="su"><h3>' + esc(p.ora) + '-' + esc(p.fine) + ' · ' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + esc(p.min) + "'" + '</span></div><div class="sub">' + esc([p.camera ? "Camera " + p.camera : "", p.cel, p.nota].filter(String).join(" · ")) + '</div>' +
+          '<span class="etic" style="background:' + colM(p.cliente) + ';color:#fff">' + NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade === "si" ? ' + upgrade' : '') + '</span><span class="etic ' + ({Fatto:"e-ok", Prenotato:"e-avv"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + '</span>' : '') + '</button>';
+        t = Math.max(t, o2m(p.fine));
+      });
+      if (t < o2m(w.alle)) h += '<button class="ma-libero" type="button" data-mlibero="' + m2o(t) + '">Libero ' + m2o(t) + '-' + esc(w.alle) + '</button>';
+      h += '</div>';
+    });
+    $("xMaDentro").innerHTML = h;
+  });
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-mgiorno]"); if (g) { MS.data = piuGiorni(MS.data, +g.dataset.mgiorno); disegnaMassa(); return; }
+  const l = e.target.closest("[data-mlibero]"); if (l && puo("massa","prenota")) { const f = foglio("Nuovo massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), {data:MS.data, ora:l.dataset.mlibero, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); disegnaMassa(); }); return; }
+  const m = e.target.closest("[data-massa]"); if (m) { const p = MS.pren.find(x => x.id === m.dataset.massa); if (p) { const f = foglio("Massaggio", '<div id="xMaMod"></div>'); formMassa(f.querySelector("#xMaMod"), Object.assign({}, p, {upgrade:p.upgrade === "si"}), () => { chiudiFogli(); disegnaMassa(); }); } }
+});
+function formMassa(box, r, fatto){
+  const ro = !puo("massa","prenota") && !puo("massa","agenda"), nuovo = !r.id;
+  const tratt = IMP.massa_tratt || [], up = trattM(IMP.massa_upgrade_tratt);
+  box.innerHTML =
+    '<div class="passo" style="border-top:0;padding-top:0"><b>1. Chi è</b>' + chips("cl", [["interno","Interno"],["esterno","Esterno"],["plus","Plus"]], r.cliente) + '</div>' +
+    '<div class="passo"><b>2. Quale massaggio</b><div id="xMTr"></div></div>' +
+    '<div class="passo"><b>3. Giorno e ora</b>' + campo("xMData", "Giorno", "date", r.data) + '<div id="xMOre" style="margin-top:10px"></div></div>' +
+    '<div class="passo"><b>4. Dati dell\'ospite</b><div class="duecol"><div>' + campo("xMNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xMCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xMCamBox">' + campo("xMCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xMCel", "Cellulare *", "tel", r.cel) + '</div></div><label class="campo" for="xMNota">Note</label><textarea id="xMNota">' + esc(r.nota || "") + '</textarea></div>' +
+    '<div class="passo" id="xMPagBox"><b>5. Pagamento</b><div id="xMPag"></div></div>' +
+    '<div class="totale"><span>Totale</span><b id="xMTot"></b></div>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') +
+    '<div class="err" id="xMErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xMSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' +
+      (!nuovo && r.stato === "Prenotato" ? '<button class="btn" type="button" data-maz="fatto">Fatto</button>' : '') + (!nuovo && r.pagamento === "Da pagare" ? '<button class="btn" type="button" data-maz="pagato">Pagato</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-maz="annulla">Annulla</button>' : '') + '</div>');
+  const q = sel => box.querySelector(sel);
+  const durata = () => { const cl = valChip(box, "cl"); if (cl === "plus") return q("#xMUpg") && q("#xMUpg").checked ? (+up.min || 60) : (+IMP.massa_plus_min || 15); return +trattM(valChip(box, "tr")).min || 30; };
+  const prezzo = () => { const cl = valChip(box, "cl"); if (cl === "plus") return q("#xMUpg") && q("#xMUpg").checked ? +IMP.massa_upgrade || 0 : 0; return +trattM(valChip(box, "tr")).prezzo || 0; };
+  const disTr = () => {
+    const cl = valChip(box, "cl");
+    q("#xMTr").innerHTML = cl === "plus" ? '<p style="margin:0">Massaggio Plus di ' + esc(IMP.massa_plus_min) + ' minuti, gratuito.</p>' + (up.id ? '<label class="sw" style="margin-top:8px"><input type="checkbox" id="xMUpg"' + (r.upgrade ? ' checked' : '') + '> Upgrade a ' + esc(up.nome) + ' (' + euro(IMP.massa_upgrade) + ')</label>' : '')
+      : chips("tr", tratt.map(t => [t.id, t.nome + " · " + t.min + "' · " + euro(t.prezzo)]), r.tratt || (tratt[0] || {}).id);
+    q("#xMCamBox").querySelector("label").textContent = cl === "esterno" ? "Camera" : "Camera *";
+  };
+  const disPag = () => { const cl = valChip(box, "cl"), att = valChip(box, "pag") || r.pagamento; const sc = [["Da pagare","Da pagare"],["Pagato","Pagato"]].concat(cl !== "esterno" ? [["In camera","Addebito in camera"]] : []); q("#xMPag").innerHTML = chips("pag", sc, sc.some(s => s[0] === att) ? att : "Da pagare"); };
+  const disOre = () => {
+    const d = q("#xMData").value, att = valChip(box, "ora") || r.ora;
+    const fai = () => { const lib = liberiM(durata(), r.id); if (r.id && d === r.data && att && !lib.includes(att) && lib.length >= 0 && att === r.ora && durata() === +r.min) lib.unshift(att);
+      q("#xMOre").innerHTML = lib.length ? chips("ora", [...new Set(lib)].sort().map(o => [o, o]), lib.includes(att) ? att : "") + '<p class="piccolo">Durata ' + durata() + ' minuti.</p>' : '<p class="piccolo">Nessun orario libero per ' + durata() + ' minuti in questo giorno.</p>'; };
+    if (d !== MS.data) { MS.data = d; caricaGiornoM(d).then(fai); } else fai();
+  };
+  const agg = () => { const p = prezzo(); q("#xMTot").textContent = p ? euro(p) : "Gratis"; q("#xMPagBox").classList.toggle("nascosto", !p); };
+  box.addEventListener("change", e => {
+    if (e.target.closest('[data-chips="cl"]')) { disTr(); disPag(); disOre(); }
+    else if (e.target.closest('[data-chips="tr"]') || e.target.id === "xMUpg" || e.target.id === "xMData") disOre();
+    agg();
+  });
+  disTr(); disPag(); disOre(); agg();
+  if (ro) box.querySelectorAll("input,textarea,button.chip").forEach(x => x.disabled = true);
+  const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:!!(q("#xMUpg") && q("#xMUpg").checked), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim(), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "pag") || "Da pagare"});
+  if (q("#xMSalva")) q("#xMSalva").addEventListener("click", () => {
+    const x = leggi();
+    if (!x.ora) { q("#xMErr").textContent = "Scegli l'orario."; return; }
+    if (!x.nome || !x.cognome) { q("#xMErr").textContent = "Servono nome e cognome."; return; }
+    if (x.cliente !== "esterno" && !x.camera) { q("#xMErr").textContent = "Il numero della camera è obbligatorio."; return; }
+    if (!x.cel) { q("#xMErr").textContent = "Serve il cellulare."; return; }
+    q("#xMSalva").disabled = true;
+    salva("massa", x).then(y => { if (!y || !y.ok) { q("#xMErr").textContent = (y && y.errore) || "Non salvato."; q("#xMSalva").disabled = false; return; } MS.data = x.data; fatto(); });
+  });
+  box.querySelectorAll("[data-maz]").forEach(b => b.addEventListener("click", () => salva("massa", {id:r.id, azione:b.dataset.maz}).then(y => { if (y && y.ok) fatto(); else q("#xMErr").textContent = (y && y.errore) || "Non salvato."; })));
+}
+// Disponibilità: la massaggiatrice mette le fasce orarie, anche ripetute ogni settimana.
+function disegnaDispM(){
+  const c = $("msCorpo");
+  c.innerHTML = '<div class="card"><b>Aggiungi disponibilità</b><div class="duecol"><div>' + campo("xDGiorno", "Giorno", "date", MS.data) + '</div><div><label class="campo" for="xDRip">Ripeti ogni settimana</label><select id="xDRip">' + [0,1,2,3,4,6,8,12,16,20].map(n => '<option value="' + n + '">' + (n ? "per altre " + n + " settimane" : "solo quel giorno") + '</option>').join("") + '</select></div></div><div class="duecol"><div>' + campo("xDDalle", "Dalle", "time", "15:00") + '</div><div>' + campo("xDAlle", "Alle", "time", "19:00") + '</div></div><div class="err" id="xDErr"></div><div class="riga"><button class="btn pieno" type="button" id="xDAgg">Aggiungi</button></div></div><h2 style="margin-top:16px">Le prossime disponibilità</h2><div id="xDElenco"><div class="vuoto">Carico...</div></div>';
+  $("xDAgg").addEventListener("click", () => {
+    const x = {data:$("xDGiorno").value, dalle:$("xDDalle").value, alle:$("xDAlle").value, ripeti:+$("xDRip").value};
+    if (!x.data || !x.dalle || !x.alle || x.alle <= x.dalle) { $("xDErr").textContent = "Controlla giorno e orari."; return; }
+    $("xDAgg").disabled = true;
+    salva("massa_disp", x).then(y => { $("xDAgg").disabled = false; if (!y || !y.ok) { $("xDErr").textContent = (y && y.errore) || "Non salvata."; return; } disegnaDispM(); });
+  });
+  Promise.all([dati("massa_disp", {dal:oggi(), al:piuGiorni(oggi(), 180)}), dati("massa", {dal:oggi(), al:piuGiorni(oggi(), 180)})]).then(([d, p]) => {
+    const w = ((d && d.righe) || []).sort((a, b) => (a.data + a.dalle).localeCompare(b.data + b.dalle)), pr = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
+    $("xDElenco").innerHTML = w.length ? '<div class="lista l2">' + w.map(x => { const n = pr.filter(m => m.data === x.data && m.ora < x.alle && m.fine > x.dalle).length;
+      return '<div class="voce" style="cursor:default"><div class="su"><h3>' + esc(itLungo(x.data)) + '</h3><span class="q">' + esc(x.dalle) + '-' + esc(x.alle) + '</span></div><div class="sub">' + (n ? n + (n === 1 ? ' massaggio prenotato' : ' massaggi prenotati') : 'Nessun massaggio prenotato') + (x.chi ? ' · ' + esc(x.chi) : '') + '</div>' + (n ? '' : '<div class="riga" style="margin-top:8px"><button class="btn" type="button" data-dtogli="' + esc(x.id) + '">Togli</button></div>') + '</div>'; }).join("") + '</div>' : '<div class="vuoto">Nessuna disponibilità nei prossimi mesi.</div>';
+  });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-dtogli]"); if (b) { b.disabled = true; salva("massa_disp", {id:b.dataset.dtogli}).then(y => { if (y && y.ok) disegnaDispM(); else { b.disabled = false; alertLocal((y && y.errore) || "Non tolta."); } }); } });
+
+/* =================== BARCA =================== */
+// Uscite con un numero di posti; la barca (utente suo) crea le uscite e vede i dati degli ospiti per contattarli.
+let BA = {tab:"prossime", uscite:[], pren:[]};
+const postiPren = p => (+p.adulti) + (+p.ragazzi) + (IMP.barca_infant_posto ? (+p.infant) : 0);
+const persone = p => (+p.adulti) + (+p.ragazzi) + (+p.infant);
+function apriBarca(){ document.querySelectorAll("[data-bat]").forEach(x => x.setAttribute("aria-selected", x.dataset.bat === BA.tab)); caricaBarca(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-bat]"); if (b) { BA.tab = b.dataset.bat; apriBarca(); } });
+function caricaBarca(){
+  const c = $("bkCorpo"), pross = BA.tab === "prossime";
+  const dal = pross ? oggi() : piuGiorni(oggi(), -365), al = pross ? piuGiorni(oggi(), 365) : piuGiorni(oggi(), -1);
+  c.innerHTML = '<div class="vuoto">Carico...</div>';
+  Promise.all([dati("barca_uscite", {dal, al, tutte:true}), dati("barca", {dal, al})]).then(([u, p]) => {
+    BA.uscite = ((u && u.righe) || []).sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora)); if (!pross) BA.uscite.reverse();
+    BA.pren = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
+    c.innerHTML = (puo("barca","uscite") && pross ? '<div class="riga" style="margin-top:0"><button class="btn pieno" type="button" id="xBaNuova">+ Nuova uscita</button></div>' : '') +
+      (BA.uscite.length ? '<div class="lista l2" style="margin-top:12px">' + BA.uscite.map(cartaUscita).join("") + '</div>' : '<div class="vuoto">' + (pross ? 'Nessuna uscita in programma.' : 'Nessuna uscita passata.') + '</div>');
+    if ($("xBaNuova")) $("xBaNuova").addEventListener("click", () => formUscita({data:oggi(), ora:"09:30", nome:"", posti:IMP.barca_posti || 8}));
+  });
+}
+function cartaUscita(u){
+  const pr = BA.pren.filter(p => p.uscita === u.id), occ = pr.reduce((t, p) => t + postiPren(p), 0), ann = u.stato === "Annullata", lib = Math.max(0, +u.posti - occ);
+  return '<div class="voce" style="cursor:default;border-left-color:' + (ann ? "#e95770" : lib ? "#9ec617" : "#e3c56f") + '"><div class="su"><h3>' + esc(itLungo(u.data)) + (u.ora ? ' · ' + esc(u.ora) : '') + '</h3><span class="q">' + occ + '/' + esc(u.posti) + '</span></div><div class="sub">' + esc(u.nome) + (u.nota ? ' · ' + esc(u.nota) : '') + '</div>' +
+    '<div class="posti"><i style="width:' + Math.min(100, Math.round(occ / (+u.posti || 1) * 100)) + '%"></i></div>' +
+    (ann ? '<span class="etic e-no">Annullata</span>' : '<span class="etic ' + (lib ? "e-ok" : "e-avv") + '">' + (lib ? lib + (lib === 1 ? ' posto libero' : ' posti liberi') : 'Piena') + '</span>') + '<span class="etic e-neutro">' + pr.length + (pr.length === 1 ? ' prenotazione' : ' prenotazioni') + '</span>' +
+    '<div class="riga" style="margin-top:10px">' + (!ann && lib && puo("barca","prenota") && u.data >= oggi() ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + '<button class="btn" type="button" data-busc="' + esc(u.id) + '">Apri</button></div></div>';
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-bpren]"); if (p) { const u = BA.uscite.find(x => x.id === p.dataset.bpren); formBarca(u, {cliente:"interno", adulti:2, ragazzi:0, infant:0, pagamento:"Da pagare"}); return; }
+  const a = e.target.closest("[data-busc]"); if (a) { apriUscita(a.dataset.busc); return; }
+  const b = e.target.closest("[data-bmod]"); if (b) { const r = BA.pren.find(x => x.id === b.dataset.bmod); if (r) formBarca(BA.uscite.find(x => x.id === r.uscita), r); }
+});
+function apriUscita(id){
+  const u = BA.uscite.find(x => x.id === id); if (!u) return;
+  const pr = BA.pren.filter(p => p.uscita === id), occ = pr.reduce((t, p) => t + postiPren(p), 0), dati_ = puo("barca","uscite") || puo("barca","prenota");
+  const tot = k => pr.reduce((t, p) => t + (+p[k]), 0);
+  const f = foglio(u.nome, '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + occ + ' posti occupati su ' + esc(u.posti) + (u.stato === "Annullata" ? ' · <b>annullata</b>' : '') + '</p>' +
+    '<p style="margin:6px 0">' + tot("adulti") + ' adulti, ' + tot("ragazzi") + ' bambini e ragazzi, ' + tot("infant") + ' infant</p>' +
+    '<div class="lista l2">' + (pr.length ? pr.map(p => '<button class="voce" type="button" data-bmod="' + esc(p.id) + '" style="border-left-color:' + (p.cliente === "esterno" ? colM("esterno") : colM("interno")) + '"><div class="su"><h3>' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + persone(p) + ' pers.</span></div>' +
+      (dati_ ? '<div class="sub">' + esc([p.camera ? "Camera " + p.camera : "esterno", p.cel].filter(String).join(" · ")) + '</div>' : '') + '<div class="sub">' + (+p.adulti) + ' ad. · ' + (+p.ragazzi) + ' bamb./rag. · ' + (+p.infant) + ' inf.' + (p.nota ? ' · ' + esc(p.nota) : '') + '</div>' +
+      (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + '</span>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
+    (puo("barca","uscite") && pr.length ? '<p class="piccolo">Per chiamare un ospite tocca il suo numero qui sotto.</p><div class="riga">' + pr.filter(p => p.cel).map(p => '<a class="btn" href="tel:' + esc(String(p.cel).replace(/[^\d+]/g, "")) + '">' + esc(p.cognome) + ' ' + esc(p.cel) + '</a>').join("") + '</div>' : '') +
+    '<div class="riga" style="margin-top:14px">' + (u.stato !== "Annullata" && puo("barca","prenota") && occ < +u.posti ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + (puo("barca","uscite") ? '<button class="btn" type="button" id="xUsMod">Modifica uscita</button>' : '') + '</div>');
+  if (f.querySelector("#xUsMod")) f.querySelector("#xUsMod").addEventListener("click", () => { chiudiFogli(); formUscita(u); });
+}
+function formUscita(u){
+  const f = foglio(u.id ? "Modifica uscita" : "Nuova uscita", campo("xUNomeE", "Nome dell'uscita", "text", u.nome, ' placeholder="es. Uscita al tramonto"') + '<div class="duecol"><div>' + campo("xUData", "Giorno", "date", u.data) + '</div><div>' + campo("xUOra", "Partenza", "time", u.ora) + '</div></div>' + campo("xUPosti", "Posti", "number", u.posti, ' min="1" max="200"') + '<label class="campo" for="xUNotaE">Note (ritrovo, cosa portare...)</label><textarea id="xUNotaE">' + esc(u.nota || "") + '</textarea><div class="err" id="xUErr"></div><div class="riga"><button class="btn pieno" type="button" id="xUSalvaE">Salva</button>' + (u.id && u.stato !== "Annullata" ? '<button class="btn rosso" type="button" id="xUAnnE">Annulla l\'uscita</button>' : '') + '</div>');
+  const q = s => f.querySelector(s);
+  const manda = st => { q("#xUSalvaE").disabled = true; salva("barca_uscite", {id:u.id, nome:q("#xUNomeE").value.trim(), data:q("#xUData").value, ora:q("#xUOra").value, posti:+q("#xUPosti").value, nota:q("#xUNotaE").value.trim(), stato:st}).then(y => { if (!y || !y.ok) { q("#xUErr").textContent = (y && y.errore) || "Non salvata."; q("#xUSalvaE").disabled = false; return; } chiudiFogli(); caricaBarca(); }); };
+  q("#xUSalvaE").addEventListener("click", () => manda(u.stato === "Annullata" ? "Annullata" : "Aperta"));
+  if (q("#xUAnnE")) q("#xUAnnE").addEventListener("click", () => manda("Annullata"));
+}
+function formBarca(u, r){
+  if (!u) return;
+  const nuovo = !r.id, ro = !puo("barca","prenota") && !puo("barca","uscite");
+  const occ = BA.pren.filter(p => p.uscita === u.id && p.id !== r.id).reduce((t, p) => t + postiPren(p), 0), lib = +u.posti - occ;
+  const cont = (k, et, sub) => '<div class="cont"><small>' + et + '</small><small>' + sub + '</small><div class="pm"><button type="button" data-meno="' + k + '">−</button><b id="b_' + k + '">' + (+r[k] || 0) + '</b><button type="button" data-piu="' + k + '">+</button></div></div>';
+  const f = foglio(nuovo ? "Prenota: " + u.nome : "Prenotazione in barca", '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + lib + ' posti disponibili</p>' +
+    chips("bcl", [["interno","Ospite dell'hotel"],["esterno","Ospite esterno"]], r.cliente) +
+    '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xBCel", "Cellulare *", "tel", r.cel) + '</div></div>' +
+    '<div class="contatori" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">' + cont("adulti", "Adulti", "14+") + cont("ragazzi", "Bambini e ragazzi", "2-13") + cont("infant", "Infant", "0-1") + '</div>' +
+    '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label><div id="xBPag"></div></div>' +
+    '<div class="totale"><span>Totale</span><b id="xBTot"></b></div><p class="piccolo" id="xBPosti"></p>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') + '<div class="err" id="xBErr"></div>' +
+    (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo && r.pagamento === "Da pagare" ? '<button class="btn" type="button" data-baz="pagato">Pagato</button>' : '') + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
+  const q = s => f.querySelector(s);
+  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim(), adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag") || "Da pagare"});
+  const disPag = () => { const cl = valChip(f, "bcl"), att = valChip(f, "bpag") || r.pagamento; const sc = [["Da pagare","Da pagare"],["Pagato","Pagato"]].concat(cl !== "esterno" ? [["In camera","Addebito in camera"]] : []); q("#xBPag").innerHTML = chips("bpag", sc, sc.some(s => s[0] === att) ? att : "Da pagare"); q("#xBCamBox").querySelector("label").textContent = cl === "esterno" ? "Camera" : "Camera *"; };
+  const agg = () => { const x = leggi(), tot = x.adulti * (+IMP.barca_prezzo_adulti || 0) + x.ragazzi * (+IMP.barca_prezzo_ragazzi || 0) + x.infant * (+IMP.barca_prezzo_infant || 0), serve = postiPren(x);
+    q("#xBTot").textContent = tot ? euro(tot) : "Gratis"; q("#xBPagBox").classList.toggle("nascosto", !tot);
+    q("#xBPosti").textContent = serve > lib ? "Troppe persone: restano " + lib + (lib === 1 ? " posto." : " posti.") : "Occupa " + serve + (serve === 1 ? " posto" : " posti") + (IMP.barca_infant_posto ? "" : " (gli infant non contano)") + "."; };
+  f.addEventListener("click", e => { const m = e.target.closest("[data-meno]"), p = e.target.closest("[data-piu]"); if (m || p) { const k = (m || p).dataset[m ? "meno" : "piu"], el = q("#b_" + k); el.textContent = Math.max(0, +el.textContent + (m ? -1 : 1)); agg(); } });
+  f.addEventListener("change", e => { if (e.target.closest('[data-chips="bcl"]')) disPag(); agg(); });
+  disPag(); agg();
+  if (ro) f.querySelectorAll("input,textarea,button.chip,.pm button").forEach(x => x.disabled = true);
+  if (q("#xBSalva")) q("#xBSalva").addEventListener("click", () => {
+    const x = leggi();
+    if (!x.nome || !x.cognome) { q("#xBErr").textContent = "Servono nome e cognome."; return; }
+    if (x.cliente === "interno" && !x.camera) { q("#xBErr").textContent = "Il numero della camera è obbligatorio."; return; }
+    if (!x.cel) { q("#xBErr").textContent = "Serve il cellulare."; return; }
+    if (!persone(x)) { q("#xBErr").textContent = "Quante persone?"; return; }
+    if (postiPren(x) > lib) { q("#xBErr").textContent = "Restano solo " + lib + (lib === 1 ? " posto." : " posti."); return; }
+    q("#xBSalva").disabled = true;
+    salva("barca", x).then(y => { if (!y || !y.ok) { q("#xBErr").textContent = (y && y.errore) || "Non salvata."; q("#xBSalva").disabled = false; return; } chiudiFogli(); caricaBarca(); });
+  });
+  f.querySelectorAll("[data-baz]").forEach(b => b.addEventListener("click", () => salva("barca", {id:r.id, azione:b.dataset.baz}).then(y => { if (y && y.ok) { chiudiFogli(); caricaBarca(); } else q("#xBErr").textContent = (y && y.errore) || "Non salvato."; })));
+}
+
 /* =================== ADDEBITI =================== */
 let AD = [];
 function caricaAddebiti(){
@@ -1401,6 +1657,8 @@ function rigaServ(s){ return '<div class="grp" data-serv="' + esc(s.id) + '"><b>
 function rigaSerata(s){ return '<div class="ed-riga" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto"><input type="date" value="' + esc(s.data || "") + '" data-c="data"><select data-c="servizio">' + (IMP.risto_servizi || []).map(v => '<option value="' + esc(v.id) + '"' + (v.id === (s.servizio || "cena") ? ' selected' : '') + '>' + esc(v.nome) + '</option>').join("") + '</select><input type="text" placeholder="es. Cena di pesce" value="' + esc(s.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(s.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 document.addEventListener("click", e => { const t = e.target.closest("[data-togli-riga]"); if (t) t.closest(".ed-riga").remove(); });
 $("iBiciTipoNuovo").addEventListener("click", () => $("iBiciTipi").insertAdjacentHTML("beforeend", rigaTipo({})));
+function rigaTratt(t){ return '<div class="ed-riga" data-id="' + esc(t.id || "") + '"><input type="hidden" data-c="id" value="' + esc(t.id || "") + '"><input type="text" placeholder="es. Massaggio 1 ora" value="' + esc(t.nome || "") + '" data-c="nome"><input type="number" min="5" step="5" placeholder="minuti" value="' + esc(t.min || "") + '" data-c="min"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(t.prezzo === undefined ? "" : t.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
+$("iMassaTrattNuovo").addEventListener("click", () => $("iMassaTratt").insertAdjacentHTML("beforeend", rigaTratt({})));
 $("iSerataNuova").addEventListener("click", () => $("iSerate").insertAdjacentHTML("beforeend", rigaSerata({})));
 function riempiImp(){
   $("iPromOn").checked = !!IMP.prom_on;
@@ -1420,6 +1678,11 @@ function riempiImp(){
   $("iLinkChiave").checked = !!IMP.link_chiave;
   $("iTgChat").value = IMP.tg_chat || ""; $("iTgAdd").checked = !!IMP.tg_addebiti; $("iTgManU").checked = !!IMP.tg_manut_urgenti; $("iTgManT").checked = !!IMP.tg_manut_tutte; $("iTgRin").checked = !!IMP.tg_rinunce; $("iTgProm").checked = !!IMP.tg_promemoria;
   chiama({az:"app_tg_stato", t:T}).then(x => { $("iTgStato").textContent = x && x.token ? "Bot collegato." : "Nessun bot collegato."; });
+  $("iMassaTratt").innerHTML = (IMP.massa_tratt || []).map(rigaTratt).join("");
+  $("iMassaPlusMin").value = IMP.massa_plus_min; $("iMassaUpg").value = IMP.massa_upgrade;
+  $("iMassaUpgTratt").innerHTML = (IMP.massa_tratt || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === IMP.massa_upgrade_tratt ? ' selected' : '') + '>' + esc(t.nome) + '</option>').join("");
+  $("iColMEst").value = IMP.massa_col_est || "#e95770"; $("iColMInt").value = IMP.massa_col_int || "#4aa3df"; $("iColMPlus").value = IMP.massa_col_plus || "#9ec617";
+  $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaInfPosto").checked = !!IMP.barca_infant_posto;
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
   chiama({az:"app_turni", t:T, dal:oggi(), al:oggi()}).then(x => { if (x && x.foglio) $("iTurniLink").innerHTML = '<a class="btn" href="' + esc(x.foglio) + '" target="_blank" rel="noopener">Apri la tabella App turni</a>'; });
 }
@@ -1442,10 +1705,12 @@ const RACCOGLI = {
     risto_pct_ragazzi:+$("iPctR").value, risto_pct_bambini:+$("iPctB").value, risto_serate:leggiRighe("#iSerate .ed-riga", ["data","servizio","nome","prezzo"]).filter(s => s.data && s.nome)}),
   addebiti: () => ({addebiti_push:$("iAddPush").checked, addebiti_mail:$("iAddMail").value.trim()}),
   manut: () => ({manut_zone:$("iManZone").value.split(",").map(x => x.trim()).filter(String), manut_problemi:$("iManProb").value.split("\n").map(x => x.trim()).filter(String)}),
+  massa: () => ({massa_tratt:leggiRighe("#iMassaTratt .ed-riga", ["id","nome","min","prezzo"]).filter(t => t.nome), massa_plus_min:+$("iMassaPlusMin").value, massa_upgrade:+$("iMassaUpg").value, massa_upgrade_tratt:$("iMassaUpgTratt").value, massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
+  barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
   sicurezza: () => ({link_chiave:$("iLinkChiave").checked})
 };
-const TABS_IMP = ["utenti","gruppi","avvisi","rinunce","anim","bici","risto","addebiti","manut","turni","telegram","sicurezza"];
+const TABS_IMP = ["utenti","gruppi","avvisi","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-vai]"); if (v) { e.preventDefault(); vai(v.dataset.vai); return; }
   const u = e.target.closest("[data-u]"); if (u) { SELU = +u.dataset.u; disegnaU(); return; }
