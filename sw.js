@@ -25,6 +25,8 @@ self.addEventListener("push", function (e) {
       await self.registration.showNotification(n.titolo, {body: n.testo, icon: "/app/icona-192.png", badge: "/app/icona-192.png",
         data: {link: n.link || "/app/"}, tag: "mer-" + Date.now() + "-" + i});
     }
+    // Pallino sull'icona dell'app installata (computer e iPhone), come per WhatsApp; il numero giusto lo mette la pagina quando si apre.
+    try { if (self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(); } catch (e) {}
   })());
 });
 self.addEventListener("notificationclick", function (e) {

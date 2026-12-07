@@ -701,7 +701,31 @@ function disegnaTesta(){
   $("profBtn").innerHTML = IO.foto ? '<img alt="" src="' + esc(IO.foto) + '">' : iniziale(IO.nome);
   const n = IO.nonLette || 0;
   $("campN").textContent = n > 9 ? "9+" : n; $("campN").classList.toggle("nascosto", !n);
+  segnaNonLette(n);
 }
+// Come WhatsApp Web: il numero dei messaggi non letti nel titolo della scheda, un pallino rosso sull'icona della scheda
+// e, se l'app e' installata (Chrome "Installa", o sulla Home dell'iPhone), il numero sull'icona dell'app.
+let ICONA_BASE = null;
+function segnaNonLette(n){
+  document.title = (n ? "(" + (n > 99 ? "99+" : n) + ") " : "") + "Hotel Meridiana App";
+  try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+  try {
+    const l = document.querySelector('link[rel="icon"]'); if (!l) return;
+    if (!ICONA_BASE) ICONA_BASE = l.href;
+    if (!n) { l.href = ICONA_BASE; return; }
+    const img = new Image(); img.onload = () => {
+      const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+      x.drawImage(img, 0, 0, 64, 64); x.fillStyle = "#e5484d"; x.beginPath(); x.arc(46, 18, 17, 0, 7); x.fill();
+      x.fillStyle = "#fff"; x.font = "bold 22px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n > 9 ? "9+" : String(n), 46, 19);
+      l.href = c.toDataURL("image/png");
+    }; img.src = ICONA_BASE;
+  } catch (e) {}
+}
+// Ogni 2 minuti, con la pagina aperta, si riguarda se ci sono messaggi nuovi (come fa WhatsApp Web).
+setInterval(() => {
+  if (!IO || document.hidden) return;
+  chiama({az:"app_io", t:T}).then(x => { if (x && x.ok && x.io) { const prima = IO.nonLette || 0; IO.nonLette = x.io.nonLette || 0; if (IO.nonLette !== prima) disegnaTesta(); } }).catch(() => {});
+}, 120000);
 $("profBtn").addEventListener("click", () => vai("profilo"));
 $("campBtn").addEventListener("click", () => {
   const c = $("campana");
