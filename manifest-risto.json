@@ -1,11 +1,11 @@
 {
- "name": "Ristorante - Hotel Meridiana App",
+ "name": "Ristorante - Hotel Meridiana",
  "short_name": "Ristorante",
  "start_url": "./?s=risto",
  "id": "/app/?s=risto",
  "scope": "/",
  "display": "standalone",
- "background_color": "#f4eee5",
+ "background_color": "#fbfaf7",
  "theme_color": "#6b7b66",
  "lang": "it",
  "icons": [

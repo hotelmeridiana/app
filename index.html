@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" id="manifesto">
 <link rel="apple-touch-icon" href="icona-180.png">
 <link rel="icon" href="icona-192.png">
-<title>Hotel Meridiana App</title>
+<title>Hotel Meridiana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -314,7 +314,7 @@ section:not(#vMenu)>h1{display:none}
 <body>
 <div class="cassVelo nascosto" id="cassVelo"></div>
 <nav class="cassetto nascosto" id="cassetto" aria-label="Sezioni">
-  <div class="cTesta"><a class="logo" href="./" data-vai="menu">Meridiana<small>HOTEL MERIDIANA APP</small></a><button class="chiudi" type="button" id="cassChiudi" aria-label="Chiudi il menu">&times;</button></div>
+  <div class="cTesta"><a class="logo" href="./" data-vai="menu">Meridiana<small>FAMILY &amp; NATURE HOTEL</small></a><button class="chiudi" type="button" id="cassChiudi" aria-label="Chiudi il menu">&times;</button></div>
   <div class="cLista" id="cassLista"></div>
 </nav>
 <div class="wrap">
@@ -322,7 +322,7 @@ section:not(#vMenu)>h1{display:none}
   <div class="tSx">
     <button class="tondo piatto nascosto" type="button" id="menuBtn" aria-label="Apri il menu" aria-controls="cassetto" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="tondo piatto nascosto" type="button" id="indBtn" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <a class="logo" href="./" id="vaiMenu">Meridiana<small>HOTEL MERIDIANA APP</small></a>
+    <a class="logo" href="./" id="vaiMenu">Meridiana<small>FAMILY &amp; NATURE HOTEL</small></a>
     <span class="tTit nascosto" id="tTit"></span>
   </div>
   <div class="destra nascosto" id="io">
@@ -661,7 +661,7 @@ let T = "", IO = null, IMP = null, U = [], SELU = null, SELG = null;
 if (SEZ_URL && SEZ.some(s => s.k === SEZ_URL)) {
   $("manifesto").href = "manifest-" + SEZ_URL + ".json";
   const nome = SEZ.find(s => s.k === SEZ_URL).t;
-  $("appTitolo").content = nome; document.title = nome + " - Hotel Meridiana App";
+  $("appTitolo").content = nome; document.title = nome + " - Hotel Meridiana";
 }
 
 try { T = localStorage.getItem("mer_t") || ""; } catch (e) {}
@@ -767,7 +767,7 @@ function disegnaTesta(){
 // e, se l'app e' installata (Chrome "Installa", o sulla Home dell'iPhone), il numero sull'icona dell'app.
 let ICONA_BASE = null;
 function segnaNonLette(n){
-  document.title = (n ? "(" + (n > 99 ? "99+" : n) + ") " : "") + "Hotel Meridiana App";
+  document.title = (n ? "(" + (n > 99 ? "99+" : n) + ") " : "") + "Hotel Meridiana";
   try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
   try {
     const l = document.querySelector('link[rel="icon"]'); if (!l) return;
@@ -949,7 +949,7 @@ function apriSezione(k){
 }
 function disegnaScorc(){
   const base = location.origin + location.pathname;
-  $("scLink").innerHTML = [{k:"", t:"Hotel Meridiana App (menu)"}].concat(SEZ.filter(s => vede(s.k) && !s.pres)).map(s => {
+  $("scLink").innerHTML = [{k:"", t:"Hotel Meridiana (menu)"}].concat(SEZ.filter(s => vede(s.k) && !s.pres)).map(s => {
     const u = base + (s.k ? "?s=" + s.k : "");
     return '<div class="reg"><span class="lab">' + esc(s.t) + '</span><code>' + esc(u) + '</code><div><button class="btn" type="button" data-copia="' + esc(u) + '">Copia il link</button></div></div>';
   }).join("");

@@ -1,11 +1,11 @@
 {
- "name": "Barca - Hotel Meridiana App",
+ "name": "Barca - Hotel Meridiana",
  "short_name": "Barca",
  "start_url": "./?s=barca",
  "id": "/app/?s=barca",
  "scope": "/",
  "display": "standalone",
- "background_color": "#f4eee5",
+ "background_color": "#fbfaf7",
  "theme_color": "#6b7b66",
  "lang": "it",
  "icons": [
