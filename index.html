@@ -322,6 +322,43 @@ section:not(#vMenu)>h1{display:none}
 .riApri .etic{margin:0}
 .e-cam{background:#e6ece2;color:#3c4a37}
 .riPaga{flex:none;background:var(--ink);color:#fff}
+/* ===== computer e tablet: home affiancata, tessere grandi, impostazioni con l'elenco a sinistra (07/12 sera) ===== */
+@media (min-width:700px){
+  .reparti{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
+  .rep{background:var(--card);border:1px solid var(--bordo);border-radius:20px;padding:16px 8px 14px;gap:10px;transition:transform .12s,box-shadow .12s}
+  .rep:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(34,40,31,.08)}
+  .repIco{width:72px;height:72px;border-radius:22px}.repIco svg{width:32px;height:32px}
+  .rep b{font-size:14px}.rep small{font-size:12px}
+  .rep .contaT{min-width:26px;height:26px;border-radius:13px;font-size:13px;top:-6px;right:-6px}
+}
+@media (min-width:1100px){
+  #vMenu:not(.nascosto){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;align-items:start}
+  #vMenu>.oggiData,#vMenu>#ciao{grid-column:1/-1}
+  #vMenu>.repTit{grid-column:1;grid-row:3;margin-top:14px}
+  #vMenu>.reparti{grid-column:1;grid-row:4}
+  #vMenu>.legenda{grid-column:1;grid-row:5}
+  #vMenu>#antBox{grid-column:2;grid-row:3/6;position:sticky;top:84px;margin-top:14px}
+  #antBox .antLista{max-height:calc(100vh - 200px)!important}
+}
+@media (min-width:900px){
+  #vImp:not(.nascosto){display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:24px;align-items:start}
+  #vImp>*{grid-column:2;min-width:0}
+  #vImp>.schede{grid-column:1;grid-row:1/span 60;flex-direction:column;position:sticky;top:84px;overflow:visible;margin:0;gap:2px;background:var(--card);border:1px solid var(--bordo);border-radius:18px;padding:8px}
+  #vImp>.schede .tab{border:0;border-radius:12px;text-align:left;justify-content:flex-start;min-height:40px;padding:8px 12px;color:var(--ink);font-weight:600}
+  #vImp>.schede .tab[aria-selected=true]{background:#eef3e1;color:var(--ink)}
+  #impSel{display:none}
+}
+@media (max-width:899px){
+  #vImp>.schede{display:none}
+  #impSel{display:block;margin:4px 0 14px;font-weight:600}
+}
+/* moduli lunghi: piu' stretti sul computer */
+#xMaForm,.formStretto{max-width:760px}
+@media (min-width:760px){.foglio{width:min(640px,100%)}}
+/* pagine vuote */
+.vuoto{padding:28px 18px;border:1px dashed #dcd8cf;background:#fcfbf8;font-size:15px;line-height:1.45}
+.vuoto::before{content:"";display:block;width:44px;height:44px;margin:0 auto 10px;border-radius:14px;background:#eef3e1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ea212' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/22px no-repeat}
+.vuoto .btn{margin-top:12px}
 /* computer e tablet in orizzontale: il menu resta sempre aperto a sinistra */
 @media (min-width:1100px){
   .cassetto,.cassetto:not(.aperto){transform:none;visibility:visible}
@@ -511,6 +548,7 @@ section:not(#vMenu)>h1{display:none}
 <!-- IMPOSTAZIONI -->
 <section id="vImp" class="nascosto">
   <h1>Impostazioni</h1>
+  <select id="impSel" aria-label="Sezione delle impostazioni"></select>
   <div class="schede" role="tablist">
     <button class="tab" role="tab" data-t="utenti" aria-selected="true">Utenti</button>
     <button class="tab" role="tab" data-t="gruppi" aria-selected="false">Gruppi</button>
@@ -719,7 +757,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-151934";
+const VERSIONE = "20261207-153605";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1431,6 +1469,16 @@ function formBici(b){
   });
 }
 
+
+// Impostazioni sul telefono: le schede diventano un menu a tendina.
+(function(){
+  const sel = $("impSel"), tabs = [...document.querySelectorAll("#vImp > .schede .tab")];
+  sel.innerHTML = tabs.map(t => '<option value="' + t.dataset.t + '">' + esc(t.textContent) + '</option>').join("");
+  sel.addEventListener("change", () => { const t = tabs.find(x => x.dataset.t === sel.value); if (t) t.click(); });
+  document.querySelector("#vImp > .schede").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) sel.value = t.dataset.t; });
+})();
+
+document.addEventListener("click", e => { const b = e.target.closest("[data-vaiimp]"); if (!b) return; vai("imp"); setTimeout(() => { const t = document.querySelector('#vImp .tab[data-t="' + b.dataset.vaiimp + '"]'); if (t) t.click(); }, 400); });
 /* =================== RINUNCE =================== */
 // L'elenco e' dell'app; la scheda e le statistiche sono le pagine di sempre, aperte dentro l'app (stesso accesso, niente "chi lavora").
 let RN = {tab:"aperte", righe:[], cerca:"", link:"", titolo:"", stat:"", ore:24, lavora:false};
@@ -2091,7 +2139,7 @@ function disegnaTurni(){
     const lun = piuGiorni(oggi(), -((daIso(oggi()).getDay() + 6) % 7)), sett = miei.filter(t => t.data >= lun && t.data <= piuGiorni(lun, 6)), prox = miei.filter(t => t.data > piuGiorni(lun, 6) && t.data <= piuGiorni(lun, 13));
     c.innerHTML = (miei.length ? '<div class="grandi"><div class="grande" style="background:#e8f4e4"><b>' + oreTot(sett) + '</b><span>ore questa settimana</span></div><div class="grande" style="background:#fbf1d9"><b>' + oreTot(prox) + '</b><span>ore la prossima</span></div></div>' : '') + (giorni.length ? '<div class="lista">' + giorni.slice(0, 40).map(g => '<div class="voce" style="cursor:default;border-left-color:' + (futuri.some(t => t.data === g && notte(t)) ? "#2f3a4a" : "#9ec617") + '"><div class="su"><h3>' + esc(itLungo(g)) + '</h3><span class="q">' + (g === oggi() ? "oggi" : "") + '</span></div>' +
       futuri.filter(t => t.data === g).map(t => '<div class="sub"><b>' + esc(etTurno(t)) + '</b> · ' + esc(t.reparto) + (t.note ? ' · ' + esc(t.note) : '') + '</div>').join("") + '</div>').join("") + '</div>'
-      : '<div class="vuoto">Non ci sono turni tuoi nei prossimi mesi.' + (TU.tutti ? ' La tabella dei turni si collega in Impostazioni, Turni.' : '') + '</div>');
+      : '<div class="vuoto">Non ci sono turni tuoi nei prossimi mesi.' + (puo("imp","tutto") ? '<br><button class="btn" type="button" data-vaiimp="turni">Collega la tabella dei turni</button>' : ' La tabella dei turni la collega l\'amministratore.') + '</div>');
   } else if (TU.tab === "cal") {
     const m0 = daIso(TU.mese), anno = m0.getFullYear(), mese = m0.getMonth();
     const primo = new Date(anno, mese, 1), inizio = new Date(primo); inizio.setDate(1 - ((primo.getDay() + 6) % 7));
