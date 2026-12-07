@@ -430,11 +430,15 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
     <div class="reg"><label class="sw"><input type="checkbox" id="iBarcaInfPosto"> Anche gli infant occupano un posto</label></div>
     <div class="reg"><span class="lab">Modalità di pagamento</span><span class="piccolo">Separate da virgola. Si paga al barcaiolo, che fattura lui.</span><input type="text" id="iBarcaPag"></div>
     <div class="reg"><span class="lab">Avviso per chi prenota</span><textarea id="iBarcaAvviso"></textarea></div>
-    <div class="reg"><span class="lab">Istruzioni per raggiungere il molo</span><span class="piccolo">Si mandano all'ospite per mail, oppure si copiano in WhatsApp o Telegram. Si possono usare {nome} {uscita} {giorno} {ora} {persone} {note} {mappa}; {note} sono le note dell'uscita (ritrovo, cosa portare).</span>
+    <div class="reg"><span class="lab">Istruzioni per raggiungere il molo</span><span class="piccolo">Si mandano all'ospite per mail, oppure si copiano in WhatsApp (anche WhatsApp Web) o Telegram, nella lingua scelta nella prenotazione.</span>
       <label class="campo" for="iBarcaMappa">Link della posizione del molo (Google Maps)</label><input type="url" id="iBarcaMappa" placeholder="https://maps.app.goo.gl/...">
       <label class="campo" for="iBarcaRisp">Le risposte degli ospiti vanno a (mail, facoltativa)</label><input type="email" id="iBarcaRisp">
-      <label class="campo" for="iBarcaOgg">Oggetto della mail</label><input type="text" id="iBarcaOgg">
-      <label class="campo" for="iBarcaTesto">Testo</label><textarea id="iBarcaTesto" style="min-height:220px"></textarea></div>
+      <div class="banda" style="background:#eef3ea;color:var(--salvia2);font-weight:400;margin-top:12px"><b>Campi da usare nei testi</b> (tocca per inserirlo dove sei col cursore)<div class="scelte" id="iBarcaCampi" style="margin-top:8px"></div></div>
+      <div class="tabs2" style="margin-top:10px"><button class="tab2" type="button" data-lingtesto="it" aria-selected="true">Italiano</button><button class="tab2" type="button" data-lingtesto="en" aria-selected="false">English</button></div>
+      <div data-lingbox="it"><label class="campo" for="iBarcaOgg">Oggetto della mail</label><input type="text" id="iBarcaOgg" data-campi>
+      <label class="campo" for="iBarcaTesto">Testo</label><textarea id="iBarcaTesto" data-campi style="min-height:220px"></textarea></div>
+      <div data-lingbox="en" class="nascosto"><label class="campo" for="iBarcaOggEn">Subject</label><input type="text" id="iBarcaOggEn" data-campi>
+      <label class="campo" for="iBarcaTestoEn">Text</label><textarea id="iBarcaTestoEn" data-campi style="min-height:220px"></textarea></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="barca">Salva</button><span class="piccolo" data-esito="barca"></span></div>
   </div>
   <div id="tManut" class="card nascosto">
@@ -1351,8 +1355,8 @@ function formUscita(u){
 }
 // Testo delle istruzioni per il molo (lo stesso del motore), per WhatsApp e Telegram.
 function testoBarca(p, u){
-  const np = persone(p), val = {nome:p.nome + " " + p.cognome, uscita:u.nome, giorno:it(u.data) + "/" + u.data.slice(0, 4), ora:u.ora || "", persone:np + (np === 1 ? " persona" : " persone"), note:u.nota || "", mappa:IMP.barca_mappa || ""};
-  return String(IMP.barca_istruzioni_testo || "").replace(/\{(\w+)\}/g, (m, k) => k in val ? val[k] : m).replace(/\n{3,}/g, "\n\n");
+  const np = persone(p), en = p.lingua === "en", val = {nome:p.nome + " " + p.cognome, uscita:u.nome, giorno:it(u.data) + "/" + u.data.slice(0, 4), ora:u.ora || "", persone:np + (en ? (np === 1 ? " person" : " people") : (np === 1 ? " persona" : " persone")), note:u.nota || "", mappa:IMP.barca_mappa || ""};
+  return String((en ? IMP.barca_istruzioni_en_testo : IMP.barca_istruzioni_testo) || "").replace(/\{(\w+)\}/g, (m, k) => k in val ? val[k] : m).replace(/\n{3,}/g, "\n\n");
 }
 const numeroWa = c => { let n = String(c || "").replace(/[^\d+]/g, ""); if (n.startsWith("+")) n = n.slice(1); else if (n.startsWith("00")) n = n.slice(2); else if (n.startsWith("3")) n = "39" + n; return n; };
 function formBarca(u, r){
@@ -1363,7 +1367,7 @@ function formBarca(u, r){
   const f = foglio(nuovo ? "Prenota: " + u.nome : "Prenotazione in barca", '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + lib + (lib === 1 ? ' posto disponibile' : ' posti disponibili') + '</p>' +
     chips("bcl", [["interno","Ospite dell'hotel"],["esterno","Ospite esterno"]], r.cliente) +
     '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xBCel", "Cellulare *", "tel", r.cel) + '</div></div>' +
-    campo("xBMail", "Mail (per mandare le istruzioni)", "email", r.email) +
+    campo("xBMail", "Mail (per mandare le istruzioni)", "email", r.email) + '<label class="campo">Lingua dei messaggi</label>' + chips("blin", [["it","Italiano"],["en","English"]], r.lingua === "en" ? "en" : "it") +
     '<div class="contatori" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">' + cont("adulti", "Adulti", "14+") + cont("ragazzi", "Bambini e ragazzi", "2-13") + cont("infant", "Infant", "0-1") + '</div>' +
     '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label>' + pagaBox("b", IMP.barca_avviso_testo, r) + '</div>' +
     '<div class="totale"><span>Totale</span><b id="xBTot"></b></div><p class="piccolo" id="xBPosti"></p>' +
@@ -1374,7 +1378,7 @@ function formBarca(u, r){
     '<div class="err" id="xBErr"></div>' +
     (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
   const q = s => f.querySelector(s);
-  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
+  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), lingua:valChip(f, "blin"), adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
   const agg = () => { const x = leggi(), tot = x.adulti * (+IMP.barca_prezzo_adulti || 0) + x.ragazzi * (+IMP.barca_prezzo_ragazzi || 0) + x.infant * (+IMP.barca_prezzo_infant || 0), serve = postiPren(x);
     q("#xBTot").textContent = tot ? euro(tot) : "Gratis"; q("#xBPagBox").classList.toggle("nascosto", !tot);
     q("#xBCamBox").querySelector("label").textContent = x.cliente === "esterno" ? "Camera" : "Camera *";
@@ -1383,7 +1387,7 @@ function formBarca(u, r){
   f.addEventListener("change", agg);
   agg();
   if (ro) f.querySelectorAll("input,textarea,button.chip,.pm button").forEach(x => x.disabled = true);
-  const invia = (id, email) => salva("barca", {id, azione:"istruzioni", email});
+  const invia = (id, email) => salva("barca", {id, azione:"istruzioni", email, lingua:valChip(f, "blin")});
   if (q("#xBInvia")) q("#xBInvia").addEventListener("click", () => {
     const em = q("#xBMail").value.trim(); if (!em) { q("#xBErr").textContent = "Scrivi la mail dell'ospite."; return; }
     q("#xBInvia").disabled = true; q("#xBErr").textContent = "";
@@ -1705,6 +1709,16 @@ function rigaServ(s){ return '<div class="grp" data-serv="' + esc(s.id) + '"><b>
 function rigaSerata(s){ return '<div class="ed-riga" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto"><input type="date" value="' + esc(s.data || "") + '" data-c="data"><select data-c="servizio">' + (IMP.risto_servizi || []).map(v => '<option value="' + esc(v.id) + '"' + (v.id === (s.servizio || "cena") ? ' selected' : '') + '>' + esc(v.nome) + '</option>').join("") + '</select><input type="text" placeholder="es. Cena di pesce" value="' + esc(s.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(s.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 document.addEventListener("click", e => { const t = e.target.closest("[data-togli-riga]"); if (t) t.closest(".ed-riga").remove(); });
 $("iBiciTipoNuovo").addEventListener("click", () => $("iBiciTipi").insertAdjacentHTML("beforeend", rigaTipo({})));
+// Campi che si possono usare nei testi per gli ospiti: si inseriscono dove c'e' il cursore (nel campo usato per ultimo).
+const CAMPI_BARCA = [["nome","nome e cognome dell'ospite"],["uscita","nome dell'uscita"],["giorno","giorno"],["ora","ora di partenza"],["persone","quante persone"],["note","note dell'uscita (ritrovo...)"],["mappa","link del molo"]];
+let ULTIMO_CAMPO = null;
+document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches("[data-campi]")) ULTIMO_CAMPO = e.target; });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-campo]");
+  if (b) { const el = ULTIMO_CAMPO || $("iBarcaTesto"), t = "{" + b.dataset.campo + "}", i = el.selectionStart ?? el.value.length, j = el.selectionEnd ?? i; el.value = el.value.slice(0, i) + t + el.value.slice(j); el.focus(); el.selectionStart = el.selectionEnd = i + t.length; return; }
+  const l = e.target.closest("[data-lingtesto]");
+  if (l) { document.querySelectorAll("[data-lingtesto]").forEach(x => x.setAttribute("aria-selected", x === l)); document.querySelectorAll("[data-lingbox]").forEach(x => x.classList.toggle("nascosto", x.dataset.lingbox !== l.dataset.lingtesto)); }
+});
 // Voce del listino massaggi (trattamento o upgrade): nome, durata, prezzo, descrizione, foto.
 function voceM(t){
   return '<div class="voceM"><input type="hidden" data-c="id" value="' + esc(t.id || "") + '"><input type="hidden" data-c="foto" value="' + esc(t.foto || "") + '">' +
@@ -1744,7 +1758,8 @@ function riempiImp(){
   $("iMassaTratt").innerHTML = (IMP.massa_tratt || []).map(voceM).join(""); $("iMassaUpgr").innerHTML = (IMP.massa_upgr || []).map(voceM).join(""); caricaFoto($("iMassaTratt")); caricaFoto($("iMassaUpgr"));
   $("iPlusOn").checked = !!IMP.massa_plus_on; $("iPlusNome").value = IMP.massa_plus_nome || ""; $("iMassaPlusMin").value = IMP.massa_plus_min;
   $("iMassaPag").value = (IMP.massa_pagamenti || []).join(", "); $("iMassaAvviso").value = IMP.massa_avviso_testo || "";
-  $("iBarcaPag").value = (IMP.barca_pagamenti || []).join(", "); $("iBarcaAvviso").value = IMP.barca_avviso_testo || ""; $("iBarcaMappa").value = IMP.barca_mappa || ""; $("iBarcaRisp").value = IMP.barca_mail_risposta || ""; $("iBarcaOgg").value = IMP.barca_oggetto || ""; $("iBarcaTesto").value = IMP.barca_istruzioni_testo || "";
+  $("iBarcaPag").value = (IMP.barca_pagamenti || []).join(", "); $("iBarcaAvviso").value = IMP.barca_avviso_testo || ""; $("iBarcaMappa").value = IMP.barca_mappa || ""; $("iBarcaRisp").value = IMP.barca_mail_risposta || ""; $("iBarcaOgg").value = IMP.barca_oggetto || ""; $("iBarcaTesto").value = IMP.barca_istruzioni_testo || ""; $("iBarcaOggEn").value = IMP.barca_oggetto_en || ""; $("iBarcaTestoEn").value = IMP.barca_istruzioni_en_testo || "";
+  $("iBarcaCampi").innerHTML = CAMPI_BARCA.map(c => '<button type="button" class="chip" data-campo="' + c[0] + '" title="' + esc(c[1]) + '">{' + c[0] + '} <small style="font-weight:400">' + esc(c[1]) + '</small></button>').join("");
   $("iColMEst").value = IMP.massa_col_est || "#e95770"; $("iColMInt").value = IMP.massa_col_int || "#4aa3df"; $("iColMPlus").value = IMP.massa_col_plus || "#9ec617";
   $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaInfPosto").checked = !!IMP.barca_infant_posto;
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
@@ -1772,7 +1787,7 @@ const RACCOGLI = {
   massa: () => ({massa_tratt:leggiRighe("#iMassaTratt .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome), massa_upgr:leggiRighe("#iMassaUpgr .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome),
     massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
   barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_infant_posto:$("iBarcaInfPosto").checked,
-    barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value}),
+    barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value, barca_oggetto_en:$("iBarcaOggEn").value.trim(), barca_istruzioni_en_testo:$("iBarcaTestoEn").value}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
   sicurezza: () => ({link_chiave:$("iLinkChiave").checked})
 };
