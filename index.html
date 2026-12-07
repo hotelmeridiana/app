@@ -13,6 +13,8 @@
 <link rel="apple-touch-icon" href="icona-180.png">
 <link rel="icon" href="icona-192.png">
 <title>Hotel Meridiana App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4eee5;--card:#fff;--ink:#3b3b3b;--tenue:#7b7468;--bordo:#e9dcc9;--salvia:#6b7b66;--salvia2:#5d7058;--verde:#9ec617;--corallo:#e95770;--ok:#2f7d3b;--okbg:#e8f4e4;--no:#b8344c;--nobg:#fdeff2;--avv:#8a5a00;--avvbg:#fbf1d9}
 *{box-sizing:border-box;min-width:0}
@@ -200,6 +202,54 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
 .azioniV{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .azioniV .btn{min-height:46px}
 .voce.div{cursor:default}
+
+/* ===== grafica 2027 (proposta B, 07/12/2026) ===== */
+:root{--bg:#fbfaf7;--card:#fff;--ink:#22281f;--tenue:#5f665b;--bordo:#e6e3dc;--salvia:#22281f;--salvia2:#4d5b47;--verde:#9ec617}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em}
+h1{font-weight:700;letter-spacing:-.02em}
+.logo{font-weight:600;color:#7ea212}
+.card{box-shadow:none;border:1px solid var(--bordo);border-radius:20px}
+.btn{border-radius:14px;border:1px solid var(--bordo);color:var(--ink);font-weight:600}
+.btn.pieno{background:var(--ink);border-color:var(--ink);color:#fff}
+input[type=text],input[type=password],input[type=number],input[type=email],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=datetime-local],select,textarea{width:100%;max-width:100%;min-height:46px;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--bordo);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+input[type=date],input[type=time],input[type=datetime-local]{display:block;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.duecol{align-items:end}
+.oggiData{margin:12px 2px 0;font-size:14px;color:var(--tenue);font-weight:500}
+.ant{background:var(--card);border:1px solid var(--bordo);border-radius:20px;padding:12px 16px 4px;margin-top:14px}
+.antTesta{display:flex;align-items:center;justify-content:space-between;padding-bottom:6px}.antTesta h2{margin:0;font-size:18px}
+.mini{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:10px;background:#f0eee8;color:var(--salvia2);font-size:13px;font-weight:600;cursor:pointer}.mini svg{width:16px;height:16px}
+.antLista{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+.antRiga{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eceae4;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;color:inherit}
+.antRiga .ico{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}.antRiga .ico svg{width:20px;height:20px}
+.antRiga .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.antRiga b,.antRiga small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.antRiga b{font-size:15px}.antRiga small{font-size:13px;color:var(--tenue)}
+.antRiga .va{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center}
+.antRiga .urg{color:#c4321c}
+.repTit{margin:20px 2px 10px;font-size:16px}
+.reparti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}
+@media (min-width:600px){.reparti{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:900px){.reparti{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.rep{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:var(--ink);font:inherit;padding:0;text-decoration:none}
+.repIco{position:relative;width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center}.repIco svg{width:26px;height:26px}
+.rep b{font-size:12px;font-weight:600;text-align:center;line-height:1.2}.rep small{font-size:11px;color:var(--tenue);text-align:center;line-height:1.1}
+.rep .contaT{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;border:2px solid var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(34,40,31,.12);color:#4a5146}
+.rep .contaT.fare{background:#e5484d;color:#fff}
+.legenda{display:flex;gap:16px;margin:14px 2px 0;font-size:12px;color:var(--tenue)}.legenda span{display:flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:12px;height:12px;border-radius:6px;background:rgba(34,40,31,.18)}.lg.fare{background:#e5484d}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--bordo);display:flex;align-items:center;justify-content:space-around}
+.barra button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;font:inherit;font-size:11px;color:var(--tenue);cursor:pointer;min-width:56px;min-height:44px;justify-content:center}
+.barra button svg{width:22px;height:22px}.barra button[aria-current=true]{color:var(--ink);font-weight:700}
+.barra .piu{width:52px;height:52px;border-radius:26px;background:var(--verde);color:#1f2a14;margin-top:-20px;box-shadow:0 6px 16px rgba(126,162,18,.35)}.barra .piu svg{width:26px;height:26px}
+.barIo{width:22px;height:22px;border-radius:11px;background:var(--verde);color:#1f2a14;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.barIo img{width:100%;height:100%;object-fit:cover}
+body.conBarra{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.barra{display:none!important}body.conBarra{padding-bottom:60px}}
+/* agenda massaggi a blocchi */
+.agenda{position:relative;margin-top:6px}
+.agOra{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;pointer-events:none}.agOra span{width:40px;font-size:11px;color:var(--tenue);text-align:right}.agOra i{flex:1;height:1px;background:#e7e4dd}
+.agBlocco{position:absolute;left:48px;right:0;border:0;border-radius:12px;text-align:left;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:pointer;font:inherit;color:var(--ink)}
+.agBlocco b{font-size:13px}.agBlocco small{font-size:12px;opacity:.85}
+.agLibero{position:absolute;left:48px;right:0;border:1.5px dashed #d5d2ca;border-radius:12px;background:transparent;color:var(--tenue);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.agPausa{position:absolute;left:48px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,#efede7 0 8px,#f6f4ef 8px 16px);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tenue)}
 </style>
 </head>
 <body>
@@ -212,6 +262,13 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
   </div>
 </header>
 <div class="campana nascosto" id="campana"></div>
+<nav class="barra nascosto" id="barra" aria-label="Navigazione">
+  <button type="button" data-vai="menu" data-bar="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Oggi</button>
+  <button type="button" data-vai="consegne" data-bar="consegne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Consegne</button>
+  <button type="button" class="piu" id="barPiu" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" data-vai="staff" data-bar="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Turni</button>
+  <button type="button" data-vai="profilo" data-bar="profilo"><span class="barIo" id="barIo"></span>Profilo</button>
+</nav>
 <div id="fogli"></div>
 
 <div id="vAttesa" class="attesa">Un momento...</div>
@@ -235,9 +292,15 @@ button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px
 
 <!-- MENU -->
 <section id="vMenu" class="nascosto">
-  <h1 id="ciao"></h1>
-  <p class="sub" id="ciaoSub"></p>
-  <div class="tessere" id="tessere"></div>
+  <p class="oggiData" id="ciaoSub"></p>
+  <h1 id="ciao" style="margin-top:2px"></h1>
+  <div class="ant" id="antBox">
+    <div class="antTesta"><h2>Anteprima</h2><button class="mini nascosto" type="button" id="antScegli" aria-label="Scegli cosa vedere in anteprima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Scegli</button></div>
+    <div class="antLista" id="antLista"><div class="vuoto">Carico...</div></div>
+  </div>
+  <h2 class="repTit">Reparti</h2>
+  <div class="reparti" id="tessere"></div>
+  <div class="legenda"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Solo da tenere d'occhio</span></div>
 
 </section>
 
@@ -590,8 +653,8 @@ const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + 
 function vai(v){
   ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
-  if (!IO) { $("vAccedi").classList.remove("nascosto"); return; }
-  disegnaTesta();
+  if (!IO) { $("vAccedi").classList.remove("nascosto"); aggiornaBarra("accedi"); return; }
+  disegnaTesta(); aggiornaBarra(SEZ.some(x => x.k === v) || ["profilo","imp","scorciatoie"].includes(v) ? v : "menu");
   const s = SEZ.find(x => x.k === v);
   if (v === "rinunce" && vede("rinunce")) { location.replace("/preventivo/pannello.html"); return; }
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
@@ -665,32 +728,75 @@ document.addEventListener("click", e => {
 setInterval(() => { if (IO && document.visibilityState === "visible") chiama({az:"app_campanella", t:T}).then(x => { if (x && x.ok) { IO.nonLette = x.n.filter(m => m.nuova).length; disegnaTesta(); } }); }, 90000);
 
 /* ---------- menu ---------- */
+const ICO2 = {"consegne": ["#6b4f1d", "#f5ecd9", "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6\"/>"], "rinunce": ["#4d5b47", "#eef1ea", "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>"], "anim": ["#a06a00", "#fff4d6", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 10h.01M15 10h.01\"/>"], "bici": ["#1d6fa5", "#e3f1fb", "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M5.5 17l4-8h6l3 8M9.5 9L12 17M14 6h3\"/>"], "risto": ["#b23a26", "#fde7e3", "<path d=\"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4-3 7h3v11\"/>"], "addebiti": ["#b5420d", "#fde9df", "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/>"], "staff": ["#3d5a80", "#e6ecf5", "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>"], "manut": ["#3f4a56", "#eceef1", "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>"], "massa": ["#7d3f98", "#f3e8f7", "<path d=\"M12 20c-4 0-8-3-8-8 4 0 8 3 8 8zm0 0c4 0 8-3 8-8-4 0-8 3-8 8zm0 0V10m0 0c-2-2-2-4 0-6 2 2 2 4 0 6z\"/>"], "barca": ["#0f7a6c", "#e0f4f1", "<path d=\"M3 17h18l-2 4H5zM12 3v12M12 4l6 9h-6\"/>"], "crm": ["#5b5f97", "#ecebf7", "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.6 5.2\"/>"], "imp": ["#4d5b47", "#eef1ea", "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>"], "scorciatoie": ["#4d5b47", "#eef1ea", "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/>"]};
+const icoSez = (k, s) => { const v = ICO2[k] || ICO2.imp; return '<span class="' + (s || "repIco") + '" style="background:' + v[1] + ';color:' + v[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + v[2] + '</svg></span>'; };
+// Chi del gruppo vede questa sezione solo come numero (grigio) e chi la gestisce (rosso)
+const mioGruppo = () => (((IMP && IMP.gruppi) || []).find(g => g.id === IO.gruppo) || {});
 function disegnaMenu(){
   const ore = new Date().getHours();
-  $("ciao").textContent = (ore < 13 ? "Buongiorno " : ore < 18 ? "Buon pomeriggio " : "Buonasera ") + IO.nome;
+  $("ciao").textContent = (ore < 13 ? "Buongiorno, " : ore < 18 ? "Buon pomeriggio, " : "Buonasera, ") + IO.nome;
   const go = (((IMP && IMP.gruppi) || []).find(g => g.id === IO.gruppo) || {}).o || [];
   const pos = k => { const i = go.indexOf(k); return i < 0 ? 100 + SEZ.findIndex(s => s.k === k) : i; };
   const mie = SEZ.filter(s => vede(s.k)).sort((a, b) => pos(a.k) - pos(b.k));
-  $("ciaoSub").textContent = mie.length ? "Scegli dove entrare." : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
-  $("tessere").innerHTML = mie.map(s => '<button class="tess" type="button" data-vai="' + s.k + '">' + ICONE[s.k] + '<b>' + esc(s.t) + '</b><span>' + esc(s.d) + '</span>' + (s.pres ? '<span class="pres">in arrivo</span>' : '') + '</button>').join("") +
-    '<button class="tess" type="button" data-vai="scorciatoie"><svg viewBox="0 0 40 40"><rect x="10" y="4" width="20" height="32" rx="4" fill="none" stroke="#6b7b66" stroke-width="3"/><rect x="15" y="10" width="10" height="10" rx="2.5" fill="#9ec617"/></svg><b>Scorciatoie</b><span>Un\'icona sulla Home per ogni sezione</span></button>';
+  $("ciaoSub").textContent = mie.length ? new Date().toLocaleDateString("it-IT", {weekday:"long", day:"numeric", month:"long"}).replace(/^./, c => c.toUpperCase()) : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
+  $("tessere").innerHTML = mie.map(s => '<button class="rep" type="button" data-vai="' + s.k + '" title="' + esc(s.d) + '">' + icoSez(s.k) + '<b>' + esc(s.t) + '</b></button>').join("") +
+    '<button class="rep" type="button" data-vai="scorciatoie" title="Un\'icona sulla Home per ogni sezione">' + icoSez("scorciatoie") + '<b>Scorciatoie</b></button>';
+  $("antScegli").classList.toggle("nascosto", !puo("imp","tutto"));
   conteggi();
 }
 // Numeri sulle tessere: rosso = cose da fare, grigio = attive adesso
 function conteggi(){
   chiama({az:"app_conteggi", t:T}).then(x => {
     if (!x || !x.ok) return;
+    disegnaAnteprima(x.ant || []);
+    const solo = mioGruppo().n || {};
     Object.keys(x.c).forEach(k => {
-      const t = document.querySelector('#tessere .tess[data-vai="' + k + '"]'), c = x.c[k];
-      if (!t || (!c.n && !c.testo)) return;
-      const b = document.createElement("span");
-      b.className = "contaT" + (c.testo ? " testo" : (c.fare || c.urgenti ? " fare" : ""));
-      b.textContent = c.testo ? c.testo : (c.n > 99 ? "99+" : c.n);
+      const r = document.querySelector('#tessere .rep[data-vai="' + k + '"]'), c = x.c[k];
+      if (!r || (!c.n && !c.testo)) return;
+      if (c.testo) { r.insertAdjacentHTML("beforeend", '<small>' + esc(c.testo) + '</small>'); return; }
+      const t = r.querySelector(".repIco"), b = document.createElement("span");
+      // rosso: sezione che ci riguarda (campanella e notifica); grigio: solo da tenere d'occhio
+      b.className = "contaT" + (solo[k] === "numero" ? "" : " fare");
+      b.textContent = c.n > 99 ? "99+" : c.n;
       b.title = {rinunce:"rinunce da lavorare", anim:"bambini presenti", bici:"bici fuori oggi", risto:"prenotazioni di oggi", addebiti:"addebiti da fare", manut:"lavori aperti", staff:"il tuo turno di oggi", massa:"massaggi di oggi", consegne:"consegne da gestire", barca:"prenotazioni in barca oggi"}[k] || "";
       t.appendChild(b);
     });
   });
 }
+// Anteprima della home: le cose da gestire delle sezioni scelte per il gruppo, urgenti in cima.
+function disegnaAnteprima(l){
+  const nomi = Object.fromEntries(SEZ.map(s => [s.k, s.t]));
+  $("antLista").innerHTML = l.length ? l.map(a => '<button class="antRiga" type="button" data-ant="' + esc(a.sez) + '" data-antid="' + esc(a.id) + '">' + icoSez(a.sez, "ico") +
+    '<span class="tx"><b>' + (a.urg ? '<span class="urg">Urgente · </span>' : '') + esc(a.titolo) + '</b><small>' + esc([nomi[a.sez], a.sub].filter(Boolean).join(" · ")) + '</small></span><span class="va">Apri</span></button>').join("")
+    : '<div class="vuoto" style="padding:14px 0">Niente da gestire adesso.</div>';
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-ant]"); if (!a) return;
+  if (a.dataset.antid) { ID_URL = a.dataset.antid; idAperto = false; }
+  vai(a.dataset.ant);
+});
+$("antScegli").addEventListener("click", () => { vai("imp"); setTimeout(() => { const t = document.querySelector('[data-t="gruppi"]'); if (t) t.click(); }, 400); });
+// Barra in basso (telefono): Oggi, Consegne, +, Turni, Profilo
+function aggiornaBarra(v){
+  const su = !!IO && v !== "accedi";
+  $("barra").classList.toggle("nascosto", !su); document.body.classList.toggle("conBarra", su);
+  if (!su) return;
+  document.querySelector('[data-bar="consegne"]').classList.toggle("nascosto", !vede("consegne"));
+  document.querySelector('[data-bar="staff"]').classList.toggle("nascosto", !vede("staff"));
+  document.querySelectorAll("[data-bar]").forEach(b => b.setAttribute("aria-current", b.dataset.bar === v));
+  $("barIo").innerHTML = IO.foto ? '<img alt="" src="' + esc(IO.foto) + '">' : esc(iniziale(IO.nome));
+}
+$("barPiu").addEventListener("click", () => {
+  const az = [];
+  if (puo("consegne","scrivi")) az.push(["consegne", "Nuova consegna", () => { vai("consegne"); setTimeout(() => formConsegna({data:oggi(), tipo:"fare", prio:"Media"}), 300); }]);
+  if (puo("manut","segnala") || puo("manut","lavora")) az.push(["manut", "Segnala un lavoro", () => { vai("manut"); setTimeout(() => formManut({}), 300); }]);
+  if (puo("massa","prenota")) az.push(["massa", "Prenota un massaggio", () => { MS.tab = "nuova"; vai("massa"); }]);
+  if (puo("barca","prenota")) az.push(["barca", "Prenota la barca", () => vai("barca")]);
+  if (puo("risto","prenota")) az.push(["risto", "Prenota un tavolo", () => vai("risto")]);
+  if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => vai("bici")]);
+  const f = foglio("Nuovo", az.length ? az.map((a, i) => '<button class="antRiga" type="button" data-piu="' + i + '">' + icoSez(a[0], "ico") + '<span class="tx"><b>' + esc(a[1]) + '</b></span></button>').join("") : '<p class="piccolo">Niente da creare con i tuoi permessi.</p>');
+  f.addEventListener("click", e => { const b = e.target.closest("[data-piu]"); if (b) { chiudiFogli(); az[+b.dataset.piu][2](); } });
+});
 function apriSezione(k){
   const s = SEZ.find(x => x.k === k);
   $("vSezione").classList.remove("nascosto");
@@ -1199,7 +1305,7 @@ function formRisto(box, r, fatto){
 // Tre tipi: da fare (qualcuno la fa e la chiude), da leggere (ognuno spunta "ho letto e capito"), nota (resta finche' qualcuno la chiude).
 let CO = {data:oggi(), righe:[], persone:null, gruppi:[], tutte:false};
 const PRIO_C = {Alta:"#e5484d", Media:"#f0b429", Bassa:"#3fae6a"};
-const TIPO_N = {fare:"Da fare", leggere:"Da leggere", nota:"Nota"};
+const TIPO_N = {fare:"Da fare", leggere:"Da leggere", nota:"Nota", altro:"Altro"};
 function apriConsegne(){
   const c = $("coCorpo");
   const giorni = []; const lun = piuGiorni(CO.data, -((daIso(CO.data).getDay() + 6) % 7));
@@ -1280,7 +1386,7 @@ function formConsegna(r){
     try { if (r.dest) dest = JSON.parse(r.dest); } catch (e) {}
     const gr = CO.gruppi.filter(g => g.id !== "admin"), pers = CO.persone.filter(p => p.nome !== IO.nome);
     const f = foglio(r.id ? "Modifica consegna" : "Nuova consegna",
-      '<label class="campo">Che cos\'è</label>' + chips("ctipo", [["fare","Da fare"],["leggere","Da leggere"],["nota","Nota da tenere d\'occhio"]], r.tipo) +
+      '<label class="campo">Che cos\'è</label>' + chips("ctipo", [["fare","Da fare"],["leggere","Da leggere"],["nota","Nota da tenere d\'occhio"],["altro","Altro"]], r.tipo) +
       '<p class="piccolo" id="coSpiega" style="margin:6px 0 0"></p>' +
       '<label class="campo">Priorità</label><div class="scelte" data-chips="cprio">' + [["Alta","Rossa"],["Media","Gialla"],["Bassa","Verde"]].map(p => '<button type="button" class="chip" data-v="' + p[0] + '" aria-pressed="' + (r.prio === p[0]) + '"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:' + PRIO_C[p[0]] + ';margin-right:6px"></span>' + p[1] + '</button>').join("") + '</div>' +
       campo("cTit", "Di cosa si tratta *", "text", r.titolo, ' placeholder="es. Corriere: pacco per Ale in ufficio"') +
@@ -1291,7 +1397,7 @@ function formConsegna(r){
       '<label class="campo">Oppure a una persona</label><div class="scelte" id="cPers">' + pers.map(p => '<button type="button" class="chipm" data-dp="' + esc(p.nome) + '" aria-pressed="' + (dest.persone || []).includes(p.nome) + '">' + esc(p.nome) + '</button>').join("") + '</div>' +
       '<div class="err" id="cErr"></div><div class="riga"><button class="btn pieno" type="button" id="cSalva">' + (r.id ? "Salva" : "Scrivi la consegna") + '</button></div>');
     const q = s => f.querySelector(s);
-    const spiega = () => { q("#coSpiega").textContent = {fare:"Qualcuno la fa e la segna come fatta: da lì passa tra le fatte per tutti.", leggere:"Ognuno dei destinatari la deve aprire e spuntare \"ho letto e capito\". Si vede chi l'ha letta.", nota:"Resta visibile, anche nei giorni dopo, finché qualcuno non la chiude (es. una prenotazione da tenere d'occhio)."}[valChip(f, "ctipo")] || ""; };
+    const spiega = () => { q("#coSpiega").textContent = {fare:"Qualcuno la fa e la segna come fatta: da lì passa tra le fatte per tutti.", leggere:"Ognuno dei destinatari la deve aprire e spuntare \"ho letto e capito\". Si vede chi l'ha letta.", nota:"Resta visibile, anche nei giorni dopo, finché qualcuno non la chiude (es. una prenotazione da tenere d'occhio).", altro:"Quando non è nessuna delle altre: resta aperta finché qualcuno non la chiude."}[valChip(f, "ctipo")] || ""; };
     f.addEventListener("change", spiega); spiega();
     f.addEventListener("click", e => { const m = e.target.closest(".chipm"); if (m) { m.setAttribute("aria-pressed", m.getAttribute("aria-pressed") !== "true"); if (m.dataset.dt && m.getAttribute("aria-pressed") === "true") f.querySelectorAll("[data-dg],[data-dp]").forEach(x => x.setAttribute("aria-pressed", "false")); else if (!m.dataset.dt) q('[data-dt="tutti"]').setAttribute("aria-pressed", "false"); } });
     q("#cSalva").addEventListener("click", () => {
@@ -1346,20 +1452,24 @@ function disegnaMassa(){
   caricaGiornoM(MS.data).then(() => {
     if (MS.tab === "nuova") { $("xMaDentro").innerHTML = '<div class="card" id="xMaForm"></div>'; formMassa($("xMaForm"), {data:MS.data, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { MS.tab = "agenda"; apriMassa(); }); return; }
     if (!MS.disp.length) { $("xMaDentro").innerHTML = legendaM() + '<div class="vuoto">La massaggiatrice non ha messo disponibilità per questo giorno.</div>'; return; }
-    let h = legendaM();
+    // Giornata a blocchi: ogni massaggio alla sua ora, gli spazi liberi tratteggiati, le pause rigate.
+    const K = 1.4, ini = Math.floor(o2m(MS.disp[0].dalle) / 60) * 60, fin = Math.ceil(Math.max(...MS.disp.map(w => o2m(w.alle))) / 60) * 60;
+    const y = m => Math.round((m - ini) * K);
+    let h = legendaM() + '<div class="agenda" style="height:' + (y(fin) + 12) + 'px">';
+    for (let m = ini; m <= fin; m += 60) h += '<div class="agOra" style="top:' + y(m) + 'px"><span>' + m2o(m) + '</span><i></i></div>';
+    MS.disp.forEach((w, i) => { const nx = MS.disp[i + 1]; if (nx && o2m(nx.dalle) > o2m(w.alle)) h += '<div class="agPausa" style="top:' + (y(o2m(w.alle)) + 2) + 'px;height:' + (y(o2m(nx.dalle)) - y(o2m(w.alle)) - 4) + 'px">Massaggiatrice non disponibile</div>'; });
     MS.disp.forEach(w => {
-      h += '<div class="ma-fascia">' + esc(w.dalle) + '-' + esc(w.alle) + (w.chi ? ' · ' + esc(w.chi) : '') + '</div><div class="lista l2">';
       let t = o2m(w.dalle);
-      const dentro = MS.pren.filter(p => p.ora >= w.dalle && p.ora < w.alle);
-      dentro.forEach(p => {
-        if (o2m(p.ora) > t) h += '<button class="ma-libero" type="button" data-mlibero="' + m2o(t) + '">Libero ' + m2o(t) + '-' + esc(p.ora) + '</button>';
-        h += '<button class="voce" type="button" data-massa="' + esc(p.id) + '" style="border-left-color:' + colM(p.cliente) + '"><div class="su"><h3>' + esc(p.ora) + '-' + esc(p.fine) + ' · ' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + esc(p.min) + "'" + '</span></div><div class="sub">' + esc([p.camera ? "Camera " + p.camera : "", p.cel, p.nota].filter(String).join(" · ")) + '</div>' +
-          '<span class="etic" style="background:' + colM(p.cliente) + ';color:#fff">' + NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? ' + upgrade' : '') + '</span><span class="etic ' + ({Fatto:"e-ok", Prenotato:"e-avv"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + '</button>';
+      const libero = (a, b) => { if (b - a >= 15) h += '<button class="agLibero" type="button" data-mlibero="' + m2o(a) + '" style="top:' + (y(a) + 2) + 'px;height:' + Math.max(22, y(b) - y(a) - 4) + 'px">+ Libero ' + m2o(a) + '-' + m2o(b) + '</button>'; };
+      MS.pren.filter(p => p.ora >= w.dalle && p.ora < w.alle).forEach(p => {
+        if (o2m(p.ora) > t) libero(t, o2m(p.ora));
+        const c = colM(p.cliente), hh = Math.max(26, y(o2m(p.fine)) - y(o2m(p.ora)) - 3);
+        h += '<button class="agBlocco" type="button" data-massa="' + esc(p.id) + '" style="top:' + (y(o2m(p.ora)) + 1) + 'px;height:' + hh + 'px;background:' + c + '22;box-shadow:inset 4px 0 0 ' + c + (hh < 44 ? ';flex-direction:row;align-items:center;gap:8px' : '') + '"><b>' + esc(p.ora) + ' ' + esc(p.nome + " " + p.cognome) + '</b><small>' + esc([p.camera ? "camera " + p.camera : "esterno", NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? " + upgrade" : ""), p.min + " min", p.stato !== "Prenotato" ? p.stato : ""].filter(Boolean).join(" · ")) + '</small></button>';
         t = Math.max(t, o2m(p.fine));
       });
-      if (t < o2m(w.alle)) h += '<button class="ma-libero" type="button" data-mlibero="' + m2o(t) + '">Libero ' + m2o(t) + '-' + esc(w.alle) + '</button>';
-      h += '</div>';
+      libero(t, o2m(w.alle));
     });
+    h += '</div>';
     $("xMaDentro").innerHTML = h;
   });
 }
@@ -1857,12 +1967,13 @@ function disegnaG(){
     (g.id === "admin" ? '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese. Questo gruppo non si toglie.</p>'
       : '<div id="gPerm">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="grp"><b>' + esc(s.t) + '</b>' + s.f.map(f => '<label><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + ((g.p[s.k] || []).includes(f[0]) ? ' checked' : '') + '> ' + esc(f[1]) + '</label>').join("") + '</div>').join("") + '</div>') +
     '<label class="campo" style="margin-top:16px">Come arrivano gli avvisi</label><p class="piccolo" style="margin-top:0">"Solo il numero": la sezione mostra il numero rosso sul riquadro, ma i suoi messaggi non finiscono nella campanella e non arrivano notifiche sul telefono. I messaggi rivolti alla persona si regolano in "Promemoria e notifiche".</p>' +
+    '<label class="campo" style="margin-top:16px">Cosa va nell\'anteprima della home</label><p class="piccolo" style="margin-top:0">Nessuna spuntata: tutte quelle che il gruppo vede.</p><div class="sw" id="gAnt" style="flex-wrap:wrap;gap:12px">' + SEZ.filter(s => !["imp","crm","staff","anim"].includes(s.k)).map(s => '<label class="sw"><input type="checkbox" value="' + s.k + '"' + ((g.a || []).includes(s.k) ? ' checked' : '') + '> ' + esc(s.t) + '</label>').join("") + '</div>' +
     '<label class="campo" style="margin-top:16px">Ordine delle sezioni in home</label><p class="piccolo" style="margin-top:0">Con le frecce sposti una sezione più in alto o più in basso nella home di chi è in questo gruppo.</p>' +
     '<div id="gOrd">' + ordineG(g).map(k => { const s = SEZ.find(x => x.k === k); return '<div class="reg" data-ord="' + k + '" style="display:flex;align-items:center;gap:10px"><b style="flex:1">' + esc(s.t) + '</b><button class="btn" type="button" data-su="1" aria-label="Più su">&uarr;</button><button class="btn" type="button" data-giu="1" aria-label="Più giù">&darr;</button></div>'; }).join("") + '</div>' +
     '<div id="gAvv">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="reg" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>' + esc(s.t) + '</b><select data-avv="' + s.k + '" style="max-width:230px"><option value="">Campanella e notifica</option><option value="numero"' + ((g.n || {})[s.k] === "numero" ? ' selected' : '') + '>Solo il numero</option></select></div>').join("") + '</div>' +
     '<div class="riga"><button class="btn pieno" type="button" id="gSalva">Salva</button>' + (g.id !== "admin" ? '<button class="btn rosso" type="button" id="gTogli"' + (n ? ' disabled' : '') + '>Togli il gruppo</button>' : '') + '<span class="piccolo" id="gEsito"></span></div>' +
     (n && g.id !== "admin" ? '<p class="piccolo">Per toglierlo, prima sposta i suoi utenti in un altro gruppo.</p>' : '');
-  $("gSalva").addEventListener("click", () => salvaImp({gruppi:G.map(x => x.id === g.id ? {id:x.id, nome:$("gNome").value.trim() || x.nome, p:x.id === "admin" ? {} : leggiPerm("#gPerm"), n:leggiAvv(), o:leggiOrd()} : x)}, $("gEsito")));
+  $("gSalva").addEventListener("click", () => salvaImp({gruppi:G.map(x => x.id === g.id ? {id:x.id, nome:$("gNome").value.trim() || x.nome, p:x.id === "admin" ? {} : leggiPerm("#gPerm"), n:leggiAvv(), o:leggiOrd(), a:[...document.querySelectorAll("#gAnt input:checked")].map(x => x.value)} : x)}, $("gEsito")));
   if ($("gTogli")) $("gTogli").addEventListener("click", () => salvaImp({gruppi:G.filter(x => x.id !== g.id)}, $("gEsito")));
 }
 $("nuovoG").addEventListener("click", () => {
