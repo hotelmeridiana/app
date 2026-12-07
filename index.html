@@ -77,13 +77,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 code{background:#f1eee8;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
 /* intestazione: campanella e profilo */
 .destra{display:flex;align-items:center;gap:8px}
-.tondo{position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bordo);background:var(--card);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:var(--salvia2);font-weight:700;overflow:hidden}
-.tondo img{width:100%;height:100%;object-fit:cover}
+.tondo{position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bordo);background:var(--card);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:var(--salvia2);font-weight:700;overflow:visible}
+.tondo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .tondo svg{width:22px;height:22px}
-.pallino{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--corallo);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg)}
+.pallino{position:absolute;top:-6px;right:-6px;z-index:2;line-height:1;min-width:20px;height:20px;border-radius:10px;background:var(--corallo);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg)}
 .campana{position:absolute;right:max(14px,env(safe-area-inset-right));top:70px;width:min(380px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.18);z-index:40;padding:8px}
-.msg{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bordo);padding:12px 10px;cursor:pointer;color:inherit}
-.msg:last-child{border-bottom:0}.msg b{display:block}.msg span{display:block;font-size:14px;color:var(--tenue)}.msg.nuova{background:#fbf6ee;border-radius:10px}
+.msg{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bordo);padding:12px 10px;cursor:pointer;color:inherit}
+.msg:last-child{border-bottom:0}.msg b{display:block}.msg span{display:block;font-size:14px;color:var(--tenue)}.msg .msgT{grid-column:1}.msg .freccia{grid-column:2;grid-row:1/span 4;font-size:22px;color:var(--salvia2)}.msg .sezM{display:inline-block;font-size:12px;font-weight:700;color:var(--salvia2);background:#eef3ea;border-radius:8px;padding:2px 8px;margin-bottom:4px}.msg.nuova{background:#fbf6ee;border-radius:10px}
 /* fogli (finestre che salgono dal basso) */
 .velo{position:fixed;inset:0;background:rgba(40,40,30,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:760px){.velo{align-items:center}}
@@ -535,6 +535,14 @@ $("lNome").addEventListener("input", () => { if (primo) { primo = false; $("lTit
 $("esci").addEventListener("click", () => { salvaT(""); IO = null; vai(); });
 
 /* ---------- intestazione: profilo e campanella ---------- */
+// Nome della sezione a cui porta un messaggio, per l'etichetta nell'elenco.
+function nomeSezLink(link){
+  try { const u = new URL(link, location.href), s = u.searchParams.get("s");
+    if (s) { const x = SEZ.find(z => z.k === s); return x ? x.t : "App"; }
+    if (/pannello|scheda|statistiche/.test(u.pathname)) return "Rinunce";
+  } catch (e) {}
+  return "App";
+}
 const iniziale = n => esc(String(n || "?").trim().charAt(0).toUpperCase());
 function disegnaTesta(){
   $("profBtn").innerHTML = IO.foto ? '<img alt="" src="' + esc(IO.foto) + '">' : iniziale(IO.nome);
@@ -549,13 +557,19 @@ $("campBtn").addEventListener("click", () => {
   chiama({az:"app_campanella", t:T, leggi:true}).then(x => {
     const n = (x && x.n) || [];
     IO.nonLette = 0; disegnaTesta();
-    c.innerHTML = n.length ? n.map(m => '<button class="msg' + (m.nuova ? ' nuova' : '') + '" type="button" data-link="' + esc(m.link) + '"><b>' + esc(m.titolo) + '</b><span>' + esc(m.testo) + '</span><span>' + (m.quando ? new Date(m.quando).toLocaleString("it-IT", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "") + '</span></button>').join("")
+    c.innerHTML = n.length ? n.map(m => '<button class="msg' + (m.nuova ? ' nuova' : '') + '" type="button" data-link="' + esc(m.link) + '"><span class="msgT"><span class="sezM">' + esc(nomeSezLink(m.link)) + '</span></span><b class="msgT">' + esc(m.titolo) + '</b><span class="msgT">' + esc(m.testo) + '</span><span class="msgT">' + (m.quando ? new Date(m.quando).toLocaleString("it-IT", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "") + '</span><span class="freccia">›</span></button>').join("")
       : '<p class="piccolo" style="padding:10px">Nessun messaggio per te.</p>';
   });
 });
 document.addEventListener("click", e => {
   const m = e.target.closest(".msg[data-link]");
-  if (m && m.dataset.link) { const u = new URL(m.dataset.link, location.href); if (u.pathname === location.pathname) { $("campana").classList.add("nascosto"); vai(u.searchParams.get("s") || "menu"); } else location.href = u.href; return; }
+  if (m && m.dataset.link) {
+    const u = new URL(m.dataset.link, location.href), s = u.searchParams.get("s"), id = u.searchParams.get("id");
+    $("campana").classList.add("nascosto");
+    if (s || u.pathname === location.pathname) { if (id) { ID_URL = id; idAperto = false; } vai(s || "menu"); }
+    else location.href = u.href;
+    return;
+  }
   if (!e.target.closest("#campana") && !e.target.closest("#campBtn")) $("campana").classList.add("nascosto");
 });
 setInterval(() => { if (IO && document.visibilityState === "visible") chiama({az:"app_campanella", t:T}).then(x => { if (x && x.ok) { IO.nonLette = x.n.filter(m => m.nuova).length; disegnaTesta(); } }); }, 90000);
@@ -1168,7 +1182,7 @@ const PRIO = {Urgente:3, Normale:2, Bassa:1};
 const quandoM = m => String(m.quando || m.creato || "");
 const futuro = m => quandoM(m) > adessoLocale();
 const STATI_M = {"Da fare":"e-avv", "In corso":"e-tema", "Fatto":"e-ok", "Non risolto":"e-no"};
-const ID_URL = new URLSearchParams(location.search).get("id") || "";
+let ID_URL = new URLSearchParams(location.search).get("id") || "";
 let idAperto = false;
 function caricaManut(){
   $("maNuovo").classList.toggle("nascosto", !puo("manut","segnala") && !puo("manut","lavora"));
