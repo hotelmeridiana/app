@@ -142,12 +142,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .rapidi .btn.apriB,.azioniV .btn.apriB{background:var(--ink);border-color:var(--ink);color:#fff;grid-column:3}
 .voce.chiusa h3{text-decoration:line-through;color:var(--tenue)}.voce.chiusa{opacity:.75}
 .barraU{margin-top:18px;padding-top:14px;border-top:1px solid var(--bordo);display:flex;align-items:flex-start;justify-content:flex-end;gap:6px}   /* in fondo alla pagina, scorre col resto (Ale, 08/12) */
-.bGrande{flex:1;height:54px;border:none;border-radius:99px;background:#22281f;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;margin-right:2px;min-width:0;box-shadow:0 4px 12px rgba(34,40,31,.22);transition:transform .12s,background .12s;white-space:nowrap}
-.bGrande:hover{background:#33402d}.bGrande:active{transform:scale(.96)}
-.bGrande b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.bGrande svg{width:21px;height:21px;flex:none;color:var(--verde)}
+.bGrande.bTasto span{background:#22281f;border-color:#22281f;color:#c9e07a}
+.bGrande.bTasto:hover span{background:#33402d}.bGrande.bTasto:active span{transform:scale(.94)}
+.bGrande.bTasto small{color:var(--ink);font-weight:700;max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bGrande.bTasto{width:auto;min-width:58px;margin-right:6px}
 .bGrande.pop svg{animation:popB .35s ease}
-@keyframes popB{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
 .bGrande.vuoto,.bTasto.vuoto{display:none}   /* se manca, non lascia buchi: i tondi restano allineati a destra */
 .bTasto{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;font:inherit;padding:0}
 .bTasto span{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bordo);background:#fff;color:var(--salvia2)}
@@ -955,7 +954,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-083931";
+const VERSIONE = "20261208-084222";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -996,6 +995,9 @@ const ICB = {
   euro:'<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><path d="M4 10.5h9M4 13.5h9"/>',
   conto:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   letto:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  martello:'<path d="M15 12l-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 6.6L15 4a6 6 0 0 0-4.2-1.8H9l1 .9A6 6 0 0 1 12 7.6V10l2 2h1.2a2 2 0 0 1 1.4.6l1.9 1.9 3-3-1.9-1.9a2 2 0 0 1-.6-1.4V7z"/>',
+  massa:'<path d="M12 20c-4-2-7-5-7-9 2 0 5 1 7 4 2-3 5-4 7-4 0 4-3 7-7 9z"/><path d="M12 15c-1-3-1-6 0-10 1 4 1 7 0 10z"/>',
+  barca:'<path d="M3 15l2.5 5h13L21 15H3z"/><path d="M12 15V3l6 9h-6"/>',
   camera:'<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2"/><path d="M7 9V6h4v3"/>'
 };
 const svgB = (p, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.3) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
@@ -1013,7 +1015,8 @@ function barraUnica(dentro, cfg){
   let sporco = false;
   const b = document.createElement("div"); b.className = "barraU";
   const g = cfg.grande;
-  b.innerHTML = '<button type="button" class="bGrande' + (g ? '' : ' vuoto') + '"' + (g ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + (g ? svgB(ICB[g.ic] || ICB.fatto, 2.4) + '<i class="giraB"></i><b>' + esc(g.testo) + '</b>' : '') + '</button>' +
+  // Contestuale (Ale, 08/12): tondo come gli altri, sempre dello stesso colore scuro, con l'icona di quello che si sta facendo e il testo sotto.
+  b.innerHTML = '<button type="button" class="bGrande bTasto' + (g ? '' : ' vuoto') + '"' + (g ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + (g ? '<span>' + svgB(ICB[g.ic] || ICB.fatto, 2.2) + '<i class="giraB"></i></span><small>' + esc(g.testo) + '</small>' : '') + '</button>' +
     '<button type="button" class="bTasto bElimina' + (cfg.elimina ? '' : ' vuoto') + '"' + (cfg.elimina ? '' : ' tabindex="-1" aria-hidden="true"') + '><span>' + svgB('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 2) + '</span><small>Elimina</small></button>' +
     '<button type="button" class="bTasto bEsci"><span>' + svgB('<path d="M6 6l12 12M18 6L6 18"/>', 2.2) + '</span><small>Esci</small></button>' +
     '<button type="button" class="bTasto bSalva" disabled><span>' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4) + '<i class="giraB"></i></span><small>Salva</small><small class="sv">Salvo...</small></button>';
@@ -2620,7 +2623,7 @@ function formMassa(box, r, fatto){
   const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:valChip(box, "up"), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim() === "+39" ? "" : q("#xMCel").value.trim(), email:q("#xMMail").value.trim(), lingua:valChip(box, "mlin"), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "mpag"), modo:valChip(box, "mmodo")});
   const fattoM = box.querySelector('[data-maz="fatto"]'), annM = box.querySelector('[data-maz="annulla"]');
   barraUnica(box, {salva:q("#xMSalva") ? "#xMSalva" : null, nuovo:nuovo, nascondi:["#xMSalva", '[data-maz="fatto"]', '[data-maz="annulla"]'],
-    grande: fattoM ? {testo:"Fatto", ic:"fatto", fai:() => fattoM.click()} : (!nuovo && r.pagamento === "Da pagare" && +r.importo && q("#xMSalva")) ? {testo:"Pagato", ic:"euro", fai:() => { scegliChip(box, "mpag", "Pagato"); q("#xMSalva").click(); }} : null,
+    grande: fattoM ? {testo:"Fatto", ic:"massa", fai:() => fattoM.click()} : (!nuovo && r.pagamento === "Da pagare" && +r.importo && q("#xMSalva")) ? {testo:"Pagato", ic:"euro", fai:() => { scegliChip(box, "mpag", "Pagato"); q("#xMSalva").click(); }} : null,
     elimina: annM ? {cosa:"il massaggio di " + r.nome + " " + r.cognome + " del " + it(r.data) + " alle " + r.ora, fai:() => annM.click()} : null});
   if (q("#xMSalva")) q("#xMSalva").addEventListener("click", () => {
     const x = leggi();
@@ -3070,7 +3073,7 @@ function apriManut(id){
     const puoElim = MOTORE_NUOVO && (lav || (m.da === IO.nome && m.stato === "Da fare"));
     barraUnica(q("#dErr"), {salva:salvaTutto, nascondi:["#dManda"],
       elimina: puoElim ? {cosa:"questa manutenzione", fai:() => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, elimina:true}}).then(y => { if (y && y.ok) { chiudiFogli(); caricaManut(); } else q("#dErr").textContent = (y && y.errore) || "Non eliminata."; })} : null,
-      grande: lav && m.stato !== "Fatto" && m.stato !== "Non risolto" ? {testo:"Fatto", ic:"fatto", fai:() => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, stato:"Fatto"}}).then(y => { if (y && y.ok) { chiudiFogli(); caricaManut(); } else q("#dErr").textContent = (y && y.errore) || "Non salvato."; })} : null});
+      grande: lav && m.stato !== "Fatto" && m.stato !== "Non risolto" ? {testo:"Fatto", ic:"martello", fai:() => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, stato:"Fatto"}}).then(y => { if (y && y.ok) { chiudiFogli(); caricaManut(); } else q("#dErr").textContent = (y && y.errore) || "Non salvato."; })} : null});
     q("#dManda").addEventListener("click", () => {
       const st = lav ? valChip(f, "dStato") : "";
       q("#dManda").disabled = true; q("#dErr").textContent = fotoR.length ? "Mando le foto..." : "";
