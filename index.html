@@ -128,7 +128,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .calG[aria-pressed=true]{background:var(--salvia2);color:#fff;border-color:var(--salvia2)}
 .voce.cliccabile{cursor:pointer}
 .rapidi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rapidi .btn{min-height:36px;padding:7px 14px;font-size:14px}
-.barraU{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:18px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bordo);display:flex;align-items:flex-start;gap:6px;z-index:3}
+.barraU{margin-top:18px;padding-top:14px;border-top:1px solid var(--bordo);display:flex;align-items:flex-start;gap:6px}   /* in fondo alla pagina, scorre col resto (Ale, 08/12) */
 .bGrande{flex:1;height:54px;border:none;border-radius:99px;background:#22281f;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;margin-right:2px;min-width:0;box-shadow:0 4px 12px rgba(34,40,31,.22);transition:transform .12s,background .12s;white-space:nowrap}
 .bGrande:hover{background:#33402d}.bGrande:active{transform:scale(.96)}
 .bGrande b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
@@ -145,7 +145,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .bElimina span{color:var(--no);border-color:#f1b5c1;background:var(--nobg)}
 .domU{display:flex;flex-direction:column;gap:8px}.domU .btn{width:100%}
 .btn.verde{background:var(--verde);border-color:var(--verde);color:#22281f}
-@media (min-width:760px){.barraU{bottom:-18px;margin-bottom:-18px;padding-bottom:14px;border-radius:0 0 22px 22px}}
 .avat{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;object-fit:cover;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;vertical-align:-5px;margin-right:5px;flex:none}
 .avviso.rosso{background:#fde3e8;color:#9b1c3a}
 code{background:#f1eee8;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -864,7 +863,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-033924";
+const VERSIONE = "20261208-043046";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
