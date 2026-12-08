@@ -900,7 +900,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-054835";
+const VERSIONE = "20261208-055017";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1302,7 +1302,9 @@ function stampaPrenBarca(r, u){
 const STAT_SEZ = {rinunce:"Rinunce", risto:"Ristorante", massa:"Massaggi", barca:"Barca", bici:"Biciclette", anim:"Animazione", manut:"Manutenzioni", consegne:"Consegne", addebiti:"Addebiti"};
 const STAT_ET = {coperti:"Coperti", incasso:"Incasso", extra:"Extra", massaggi:"Massaggi", minuti:"Minuti", persone:"Persone", prenotazioni:"Prenotazioni", noleggi:"Noleggi", ludoteca:"Ludoteca", nursery:"Nursery", segnalati:"Segnalati", chiusi:"Chiusi", consegne:"Consegne", addebiti:"Addebiti", importo:"Importo"};
 const STAT_EURO = ["incasso","extra","importo"];
-const STAT_PER = {servizio:"Per servizio", tipo:"Per tipo", pagamento:"Per pagamento", extra:"Extra per categoria", cliente:"Per cliente", eta:"Per età", formula:"Per formula", zona:"Per zona", priorita:"Per priorità", da:"Per chi scrive", origine:"Per origine"};
+const STAT_PER = {servizio:"Per servizio", tipo:"Per tipo", pagamento:"Per pagamento", extra:"Extra per categoria", cliente:"Per cliente", eta:"Per età", formula:"Per formula", zona:"Per zona", priorita:"Per priorità", da:"Per chi scrive", origine:"Per origine",
+  op_risto:"Prenotazioni, per operatore", op_extra:"Extra segnati, per operatore", op_pren:"Prenotazioni, per operatore", op_nol:"Noleggi, per operatore", op_cons:"Bici consegnate, per operatore",
+  op_segn:"Segnalati da", op_fatto:"Lavori fatti, per manutentore", op_chiusa:"Consegne chiuse, per operatore", op_rich:"Addebiti mandati da", op_add:"Addebiti fatti, per operatore"};
 let ST = {per:"7"};
 $("statBtn").addEventListener("click", () => apriStat(VISTA));
 // Statistiche generali: da qui si apre quella di ogni sotto app (menu a sinistra e home).
