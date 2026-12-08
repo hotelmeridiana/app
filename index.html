@@ -1055,7 +1055,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-151400";
+const VERSIONE = "20261208-151836";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -2842,7 +2842,8 @@ const TIPI_G = [["plus","Riassetto pomeridiano Plus"],["fermata","Fermate non fa
 const COL_G = {plus:"#e5484d", fermata:"#e3b341", servizio:"#3b9fd8", zone:"#4d9a6a", altro:"#9b8fb0"};
 const DOVE_G = r => r.tipo === "zone" ? r.camera : r.camera;
 const DOVE_GH = r => r.tipo === "zone" ? '<span class="zonaN">' + esc(r.camera) + '</span>' : camN(r.camera);
-const COSA_G = r => r.cosa || (r.tipo === "plus" ? "Riassetto a ora di cena" : r.tipo === "fermata" ? "Camera da rifare" : "");
+// Plus: solo "Plus", oppure la nota se c'e' (Ale, 08/12: niente testi inventati).
+const COSA_G = r => r.cosa || (r.tipo === "plus" ? (r.nota || "Plus") : r.tipo === "fermata" ? "Camera da rifare" : "");
 TFR.gv = () => disegnaGov();
 function apriGov(){
   $("gvCorpo").innerHTML = testaGiorni("gv", GV.data, g => { GV.data = g; apriGov(); }) + '<div id="gvConti" class="gvConti"></div><div id="gvLista"><div class="vuoto">Carico...</div></div>';
@@ -2859,7 +2860,7 @@ function disegnaGov(){
   const tile = r => { const f = fatto(r);
     return '<div class="promT govT' + (f ? ' fatto' : '') + '" role="button" tabindex="0" data-gov="' + esc(r.id) + '" style="border-left:5px solid ' + COL_G[r.tipo] + '">' +
       '<button type="button" class="promV" data-govok="' + esc(r.id) + '" aria-label="' + (f ? "Togli la spunta" : "Fatto") + '">' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6) + '</button>' +
-      DOVE_GH(r) + '<span class="tx"><b class="cosaG">' + esc(COSA_G(r)) + '</b><small>' + (r.tipo === "plus" ? 'senza cambio lenzuola' : '') + (r.nota ? (r.tipo === "plus" ? ' · ' : '') + esc(r.nota) : '') + (f ? ' · fatto alle ' + esc(oraDi(f.il)) : '') + '</small></span>' +
+      DOVE_GH(r) + '<span class="tx"><b class="cosaG">' + esc(COSA_G(r)) + '</b><small>' + (r.nota && !(r.tipo === "plus" && !r.cosa) ? esc(r.nota) : '') + (f ? (r.nota && !(r.tipo === "plus" && !r.cosa) ? ' · ' : '') + 'fatto alle ' + esc(oraDi(f.il)) : '') + '</small></span>' +
       (f ? chiCoppia(r.da, "Chiesto", f.da, "Fatto") : chiUno(r.da, "Chiesto")) + '</div>'; };
   // Elenco diviso per categoria (Ale, 08/12: "cosi' e' chiaro")
   const vis = fr === "fatte" ? [] : daFare;
