@@ -130,6 +130,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .grande.filtro{cursor:pointer;border:2px solid transparent;font:inherit;text-align:left;color:inherit}
 .grande.filtro[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .spento{opacity:.18}
+@media (max-width:700px){.duecol > div:has(.telBox){grid-column:1/-1}}   /* sul telefono il numero prende tutta la riga */
+.telBox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px}
+.telScelta{position:relative;display:flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--bordo);border-radius:12px;background:#fff;white-space:nowrap;font-size:16px;min-height:44px}
+.telScelta::after{content:"";width:7px;height:7px;border-right:2px solid #8a8f85;border-bottom:2px solid #8a8f85;transform:rotate(45deg) translateY(-2px);margin-left:4px}
+.telScelta select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.telScelta:has(select:disabled){opacity:.6}
 .rapidi,.azioniV{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
 .rapidi .btn,.azioniV .btn{min-height:44px;padding:0 6px;border-radius:12px;font-size:14px;font-weight:650;width:100%;line-height:1.15;text-align:center}
 .rapidi .btn.pieno,.azioniV .btn.pieno{background:#eaf3d6;border-color:#bcd77a;color:#3f5a08}
@@ -508,15 +514,16 @@ button,a,.chip{touch-action:manipulation}
     <h2 id="lTit">Accedi</h2>
     <p class="piccolo nascosto" id="lPrimo">Primo accesso: scegli la tua password (almeno 4 caratteri) e scrivila due volte.</p>
     <form id="fLogin" autocomplete="on">
-      <label class="campo" for="lNome">Nome</label>
-      <input type="text" id="lNome" autocomplete="username" autocapitalize="words">
+      <label class="campo" for="lNome">Mail</label>
+      <input type="text" id="lNome" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nome@esempio.it">
       <label class="campo" for="lPw">Password</label>
       <input type="password" id="lPw" autocomplete="current-password">
       <div class="nascosto" id="lBis"><label class="campo" for="lPw2">Ripeti la password</label><input type="password" id="lPw2" autocomplete="new-password"></div>
-      <label class="sw" style="margin-top:10px"><input type="checkbox" id="lCond"> Computer condiviso (resto dentro solo per il turno)</label>
+      <label class="sw" style="margin-top:10px"><input type="checkbox" id="lCond"> Computer condiviso (esco da solo se nessuno lo usa per un po')</label>
       <div class="err" id="lErr"></div>
       <button class="btn pieno" type="submit" id="lVai" style="width:100%;margin-top:6px">Entra</button>
     </form>
+    <p class="piccolo" style="text-align:center;margin:12px 0 0"><button class="btn piccoloB" type="button" id="lDim">Password dimenticata?</button></p>
   </div>
 </section>
 
@@ -560,8 +567,9 @@ button,a,.chip{touch-action:manipulation}
   </div>
   <div class="card">
     <h2>I miei dati</h2>
-    <p class="piccolo" style="margin-top:0">Per entrare usi <b id="prLogin"></b> (le maiuscole non contano). Il nome che si vede è quello che compare in giro per l'app.</p>
-    <label class="campo" for="prMostra">Nome che si vede</label><input type="text" id="prMostra" placeholder="es. Ale" maxlength="30">
+    <p class="piccolo" style="margin-top:0">Per entrare usi la tua mail. In giro per l'app compari come <b id="prLogin"></b>: nome e iniziale del cognome, oppure il soprannome se lo scrivi.</p>
+    <label class="campo" for="prCog">Cognome</label><input type="text" id="prCog" maxlength="40" autocomplete="family-name">
+    <label class="campo" for="prMostra">Soprannome (facoltativo)</label><input type="text" id="prMostra" placeholder="se vuoto: nome e iniziale del cognome" maxlength="30">
     <div class="duecol"><div><label class="campo" for="prTel">Cellulare</label><input type="tel" id="prTel" inputmode="tel" autocomplete="tel"></div><div><label class="campo" for="prEmail">Mail</label><input type="email" id="prEmail" autocomplete="email"></div></div>
     <div class="riga"><button class="btn pieno" type="button" id="prSalvaD">Salva</button><span class="piccolo" id="prDEsito"></span></div>
   </div>
@@ -790,8 +798,8 @@ button,a,.chip{touch-action:manipulation}
     <div class="reg"><label class="sw"><input type="checkbox" id="iLinkChiave"> <b>Lasciare aperti i vecchi link delle rinunce</b></label><span class="piccolo">Il pannello, le statistiche e le schede aperti dai link delle mail funzionano anche senza login finché questa casella è spuntata. Quando tutti hanno il loro accesso, toglila: da lì in poi serve sempre nome e password.</span></div>
     <div class="reg"><span class="lab">Scadenza degli utenti nuovi</span><span class="piccolo">Quando crei un utente gli propongo questa scadenza (giorno/mese, nella stagione in corso), così gli stagionali non restano dentro dopo la fine. Per chi lavora tutto l'anno premi "Nessuna scadenza". Lascia vuoto per non proporla.</span><div class="val" style="max-width:120px"><input type="text" id="iScadBase" placeholder="30/09" inputmode="numeric"></div></div>
     <div class="reg"><span class="lab">Quanto si resta dentro</span><span class="piccolo">Dopo questo tempo l'app chiede di nuovo nome e password. Sui computer della reception usati da più persone si spunta "Computer condiviso" all'accesso: così ognuno entra col suo nome e dopo il turno l'app esce da sola.</span>
-      <div class="sw" style="flex-wrap:wrap;gap:10px"><span>Di base</span><input type="number" min="1" max="365" id="iSessGiorni" style="width:90px"><span>giorni</span><span style="margin-left:12px">Computer condiviso</span><input type="number" min="1" max="24" id="iSessOre" style="width:90px"><span>ore</span></div></div>
-    <div class="reg"><span class="lab">Cosa protegge l'app</span><span class="piccolo">Senza nome e password non si vede nessun dato: le pagine contengono solo la grafica. Dopo 5 password sbagliate lo stesso nome resta bloccato 15 minuti. Le password sono salvate cifrate, l'accesso dura 30 giorni e si annulla disattivando l'utente o cambiando la password.</span></div>
+      <div class="sw" style="flex-wrap:wrap;gap:10px"><span>Di base</span><input type="number" min="1" max="365" id="iSessGiorni" style="width:90px"><span>giorni</span><span style="margin-left:12px">Computer condiviso</span><input type="number" min="1" max="24" id="iSessOre" style="width:90px"><span>ore al massimo, ed esce dopo</span><input type="number" min="5" max="600" id="iSessInatt" style="width:90px"><span>minuti senza usarlo</span></div></div>
+    <div class="reg"><span class="lab">Cosa protegge l'app</span><span class="piccolo">Senza nome e password non si vede nessun dato: le pagine contengono solo la grafica. Dopo 5 password sbagliate la stessa mail resta bloccata 15 minuti. Chi dimentica la password se ne sceglie una nuova dal link che arriva alla sua mail. Le password sono salvate cifrate, l'accesso dura 30 giorni e si annulla disattivando l'utente o cambiando la password.</span></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="sicurezza">Salva</button><span class="piccolo" data-esito="sicurezza"></span></div>
   </div>
 </section>
@@ -870,6 +878,52 @@ const TF = {}, TFR = {};
 const arch = g => "archivio " + (g === oggi() ? "di oggi" : "del " + it(g));
 const tessera = (k, chiave, n, et, sfondo, stile) => '<button type="button" class="grande filtro" data-tf="' + k + '|' + chiave + '" aria-pressed="' + (chiave !== "" && (TF[k] || "") === chiave) + '" style="background:' + (sfondo || "#f4f2ec") + (stile ? ';' + stile : '') + '"><b>' + n + '</b><span>' + et + '</span></button>';
 document.addEventListener("click", e => { const b = e.target.closest("[data-tf]"); if (!b) return; const [k, c] = b.dataset.tf.split("|"); TF[k] = TF[k] === c ? "" : c; if (TFR[k]) TFR[k](); });
+/* ---------- telefoni con il prefisso del paese (Ale, 08/12) ----------
+ * Ogni campo telefono (input type="tel") riceve da solo una tendina con bandiera, paese e prefisso, Italia di base.
+ * Il campo vero resta nascosto e contiene il numero completo ("+49 170 1234567"), cosi' il resto del codice non cambia. */
+const PREF = {"US":1,"AG":1,"AI":1,"AS":1,"BB":1,"BM":1,"BS":1,"CA":1,"DM":1,"DO":1,"GD":1,"GU":1,"JM":1,"KN":1,"KY":1,"LC":1,"MP":1,"MS":1,"PR":1,"SX":1,"TC":1,"TT":1,"VC":1,"VG":1,"VI":1,"RU":7,"KZ":7,"EG":20,"ZA":27,"GR":30,"NL":31,"BE":32,"FR":33,"ES":34,"HU":36,"IT":39,"VA":39,"RO":40,"CH":41,"AT":43,"GB":44,"GG":44,"IM":44,"JE":44,"DK":45,"SE":46,"NO":47,"SJ":47,"PL":48,"DE":49,"PE":51,"MX":52,"CU":53,"AR":54,"BR":55,"CL":56,"CO":57,"VE":58,"MY":60,"AU":61,"CC":61,"CX":61,"ID":62,"PH":63,"NZ":64,"SG":65,"TH":66,"JP":81,"KR":82,"VN":84,"CN":86,"TR":90,"IN":91,"PK":92,"AF":93,"LK":94,"MM":95,"IR":98,"SS":211,"MA":212,"EH":212,"DZ":213,"TN":216,"LY":218,"GM":220,"SN":221,"MR":222,"ML":223,"GN":224,"CI":225,"BF":226,"NE":227,"TG":228,"BJ":229,"MU":230,"LR":231,"SL":232,"GH":233,"NG":234,"TD":235,"CF":236,"CM":237,"CV":238,"ST":239,"GQ":240,"GA":241,"CG":242,"CD":243,"AO":244,"GW":245,"IO":246,"AC":247,"SC":248,"SD":249,"RW":250,"ET":251,"SO":252,"DJ":253,"KE":254,"TZ":255,"UG":256,"BI":257,"MZ":258,"ZM":260,"MG":261,"RE":262,"YT":262,"ZW":263,"NA":264,"MW":265,"LS":266,"BW":267,"SZ":268,"KM":269,"SH":290,"TA":290,"ER":291,"AW":297,"FO":298,"GL":299,"GI":350,"PT":351,"LU":352,"IE":353,"IS":354,"AL":355,"MT":356,"CY":357,"FI":358,"AX":358,"BG":359,"LT":370,"LV":371,"EE":372,"MD":373,"AM":374,"BY":375,"AD":376,"MC":377,"SM":378,"UA":380,"RS":381,"ME":382,"XK":383,"HR":385,"SI":386,"BA":387,"MK":389,"CZ":420,"SK":421,"LI":423,"FK":500,"BZ":501,"GT":502,"SV":503,"HN":504,"NI":505,"CR":506,"PA":507,"PM":508,"HT":509,"GP":590,"BL":590,"MF":590,"BO":591,"GY":592,"EC":593,"GF":594,"PY":595,"MQ":596,"SR":597,"UY":598,"CW":599,"BQ":599,"TL":670,"NF":672,"BN":673,"NR":674,"PG":675,"TO":676,"SB":677,"VU":678,"FJ":679,"PW":680,"WF":681,"CK":682,"NU":683,"WS":685,"KI":686,"NC":687,"TV":688,"PF":689,"TK":690,"FM":691,"MH":692,"KP":850,"HK":852,"MO":853,"KH":855,"LA":856,"BD":880,"TW":886,"MV":960,"LB":961,"JO":962,"SY":963,"IQ":964,"KW":965,"SA":966,"YE":967,"OM":968,"PS":970,"AE":971,"IL":972,"BH":973,"QA":974,"BT":975,"MN":976,"NP":977,"TJ":992,"TM":993,"AZ":994,"GE":995,"KG":996,"UZ":998};
+const bandiera = iso => iso.replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+const PREF_IN_CIMA = ["IT","DE","AT","CH","FR","GB","NL","BE","ES","US","PL","CZ"];
+let OPZ_PREF = "";
+function opzioniPref(){
+  if (OPZ_PREF) return OPZ_PREF;
+  let nomi; try { nomi = new Intl.DisplayNames(["it"], {type:"region"}); } catch (e) { nomi = null; }
+  const nome = iso => { try { return (nomi && nomi.of(iso)) || iso; } catch (e) { return iso; } };
+  const opz = iso => '<option value="' + iso + '">' + bandiera(iso) + ' +' + PREF[iso] + ' ' + esc(nome(iso)) + '</option>';
+  const resto = Object.keys(PREF).filter(i => !PREF_IN_CIMA.includes(i)).sort((a, b) => nome(a).localeCompare(nome(b), "it"));
+  return OPZ_PREF = PREF_IN_CIMA.map(opz).join("") + '<option disabled>──────────</option>' + resto.map(opz).join("");
+}
+// Da "+49 170..." al paese e al numero; senza + vale l'Italia (anche "0039..." e "0049...").
+function leggiTel(v){
+  let t = String(v || "").trim().replace(/^00/, "+");
+  if (!t.startsWith("+")) return {iso:"IT", num:t};
+  const cifre = t.slice(1).replace(/\D/g, "");
+  for (let l = 4; l >= 1; l--) {
+    const c = +cifre.slice(0, l), isos = Object.keys(PREF).filter(i => PREF[i] === c);
+    if (isos.length) { const iso = isos.find(i => PREF_IN_CIMA.includes(i)) || (c === 1 ? "US" : c === 7 ? "RU" : c === 44 ? "GB" : isos[0]); return {iso, num:t.slice(1).replace(new RegExp("^\\s*" + String(c).split("").join("\\s*")), "").trim()}; }
+  }
+  return {iso:"IT", num:t};
+}
+function arricchisciTel(el){
+  if (el.dataset.pref) return; el.dataset.pref = "1";
+  const r = leggiTel(el.value), box = document.createElement("div"); box.className = "telBox";
+  // Chiusa mostra solo bandiera e prefisso; aprendo la tendina si vedono anche i nomi dei paesi.
+  box.innerHTML = '<label class="telScelta"><span class="telVis"></span><select class="telPref" aria-label="Paese e prefisso">' + opzioniPref() + '</select></label><input type="tel" class="telNum" inputmode="tel" autocomplete="off">';
+  const sel = box.querySelector("select"), num = box.querySelector("input"), vis = box.querySelector(".telVis");
+  const mostra = () => { vis.textContent = bandiera(sel.value) + " +" + PREF[sel.value]; };
+  sel.value = r.iso; num.value = r.num; mostra(); sel.addEventListener("change", mostra); num.placeholder = el.placeholder || "numero";
+  if (el.disabled || el.readOnly) { sel.disabled = true; num.readOnly = true; }
+  el.after(box); el.type = "hidden";
+  const lab = el.id && document.querySelector('label[for="' + el.id + '"]'); if (lab) lab.htmlFor = ""; 
+  const sync = () => { const n = num.value.trim(); el.value = n ? "+" + PREF[sel.value] + " " + n.replace(/^\+\d+\s*/, "") : ""; el.dispatchEvent(new Event("input", {bubbles:true})); };
+  sel.addEventListener("change", sync); num.addEventListener("input", sync);
+  num.addEventListener("blur", () => { const x = num.value.trim(); if (/^(\+|00)/.test(x)) { const r2 = leggiTel(x); sel.value = r2.iso; num.value = r2.num; mostra(); sync(); } });
+}
+// Dopo aver cambiato a mano il valore del campo nascosto: ridisegna tendina e numero.
+function telAgg(el){ if (!el) return; const b = el.nextElementSibling; if (!b || !b.classList.contains("telBox")) return; const r = leggiTel(el.value); b.querySelector("select").value = r.iso; b.querySelector("input").value = r.num; b.querySelector(".telVis").textContent = bandiera(r.iso) + " +" + PREF[r.iso]; }
+new MutationObserver(() => document.querySelectorAll('input[type="tel"]:not([data-pref]):not(.telNum)').forEach(arricchisciTel)).observe(document.body, {childList:true, subtree:true});
+document.querySelectorAll('input[type="tel"]:not(.telNum)').forEach(arricchisciTel);
+
 /* Misura dei tempi (08/12): ogni chiamata annota quanto ha aspettato il telefono e quanto ha lavorato il motore.
  * Le misure partono a pacchi verso il foglio "App tempi" (ogni 15 chiamate o quando l'app va in secondo piano). */
 const TEMPI = [];
@@ -900,7 +954,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-055017";
+const VERSIONE = "20261208-062435";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1042,22 +1096,65 @@ let primo = false;
 $("fLogin").addEventListener("submit", e => {
   e.preventDefault();
   const nome = $("lNome").value.trim(), pw = $("lPw").value;
-  if (!nome || !pw) { $("lErr").textContent = "Scrivi nome e password."; return; }
+  if (!nome || !pw) { $("lErr").textContent = "Scrivi mail e password."; return; }
   if (primo && pw !== $("lPw2").value) { $("lErr").textContent = "Le due password non sono uguali."; return; }
   $("lVai").disabled = true; $("lErr").textContent = "";
   chiama({az:"app_entra", nome, pw, nuova:primo, condiviso:$("lCond").checked}).then(x => {
     $("lVai").disabled = false;
-    if (x && x.ok) { salvaT(x.t); IO = x.io; IMP = x.io.imp; primo = false; $("lPw").value = ""; $("lPw2").value = ""; vai(SEZ_URL || "menu"); dopoAccesso(); return; }
+    if (x && x.ok) { try { if ($("lCond").checked) { localStorage.setItem("mer_cond", "1"); localStorage.setItem("mer_uso", String(Date.now())); } else localStorage.removeItem("mer_cond"); } catch (e) {} salvaT(x.t); IO = x.io; IMP = x.io.imp; primo = false; $("lPw").value = ""; $("lPw2").value = ""; vai(SEZ_URL || "menu"); dopoAccesso(); return; }
     if (x && x.primo) {
-      primo = true; $("lTit").textContent = "Benvenuto " + nome; $("lPrimo").classList.remove("nascosto"); $("lBis").classList.remove("nascosto");
+      primo = true; $("lTit").textContent = "Benvenuto"; $("lPrimo").classList.remove("nascosto"); $("lBis").classList.remove("nascosto");
       $("lVai").textContent = "Salva la password ed entra"; $("lErr").textContent = x.errore || ""; return;
     }
     $("lErr").textContent = (x && x.errore) || "Non riesco a entrare. Riprova.";
   }).catch(() => { $("lVai").disabled = false; $("lErr").textContent = "Connessione assente. Riprova."; });
 });
 $("lNome").addEventListener("input", () => { if (primo) { primo = false; $("lTit").textContent = "Accedi"; $("lPrimo").classList.add("nascosto"); $("lBis").classList.add("nascosto"); $("lVai").textContent = "Entra"; } });
-$("esci").addEventListener("click", () => { salvaT(""); IO = null; vai(); });
-document.addEventListener("click", e => { if (e.target.closest("[data-esci]")) { salvaT(""); IO = null; vai(); } });
+function esciOra(msg){ salvaT(""); IO = null; try { localStorage.removeItem("mer_cond"); } catch (e) {} chiudiFogli(); vai(); if (msg) setTimeout(() => { if ($("lErr")) $("lErr").textContent = msg; }, 50); }
+$("esci").addEventListener("click", () => esciOra());
+document.addEventListener("click", e => { if (e.target.closest("[data-esci]")) esciOra(); });
+// Computer condiviso: esce da solo dopo un po' che nessuno lo usa (Impostazioni > Sicurezza, di base 60 minuti).
+const segnaUso = () => { try { if (localStorage.getItem("mer_cond")) localStorage.setItem("mer_uso", String(Date.now())); } catch (e) {} };
+["pointerdown", "keydown"].forEach(t => document.addEventListener(t, segnaUso, {passive:true, capture:true}));
+function controllaInattivo(){
+  try {
+    if (!IO || !localStorage.getItem("mer_cond")) return;
+    const min = Math.max(5, +(IMP && IMP.sess_inattivo_min) || 60), u = +localStorage.getItem("mer_uso") || Date.now();
+    if (Date.now() - u > min * 60000) esciOra("Sei uscito perché il computer non era usato da " + min + " minuti.");
+  } catch (e) {}
+}
+setInterval(controllaInattivo, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) controllaInattivo(); });
+
+// Password dimenticata: arriva per mail un link (vale un'ora) che apre l'app con ?reset=...
+$("lDim").addEventListener("click", () => {
+  const f = foglio("Password dimenticata", '<p class="piccolo" style="margin-top:0">Scrivi la mail con cui entri: ti mando un link per sceglierne una nuova. Vale un\'ora.</p>' + campo("rMail", "Mail", "email", $("lNome").value.includes("@") ? $("lNome").value.trim() : "", ' autocomplete="username"') +
+    '<div class="err" id="rErr"></div><button class="btn pieno" type="button" id="rVai" style="width:100%;margin-top:8px">Mandami il link</button>');
+  f.querySelector("#rVai").addEventListener("click", () => {
+    const m = f.querySelector("#rMail").value.trim(); if (!m.includes("@")) { f.querySelector("#rErr").textContent = "Scrivi la tua mail."; return; }
+    f.querySelector("#rVai").disabled = true;
+    chiama({az:"app_reset_chiedi", email:m}).then(() => { f.querySelector("#rErr").innerHTML = '<span class="ok">Se la mail è di un utente attivo, il link è partito. Guarda anche nella posta indesiderata.</span>'; }).catch(() => { f.querySelector("#rVai").disabled = false; f.querySelector("#rErr").textContent = "Connessione assente. Riprova."; });
+  });
+});
+(function(){
+  const tok = new URLSearchParams(location.search).get("reset"); if (!tok) return;
+  history.replaceState(null, "", location.pathname);
+  setTimeout(() => {
+    const f = foglio("Nuova password", '<p class="piccolo" style="margin-top:0">Scegli la nuova password (almeno 4 caratteri) e scrivila due volte.</p>' +
+      '<label class="campo" for="nPw">Nuova password</label><input type="password" id="nPw" autocomplete="new-password"><label class="campo" for="nPw2">Ripeti</label><input type="password" id="nPw2" autocomplete="new-password">' +
+      '<div class="err" id="nErr"></div><button class="btn pieno" type="button" id="nVai" style="width:100%;margin-top:8px">Salva la password</button>');
+    f.querySelector("#nVai").addEventListener("click", () => {
+      const a = f.querySelector("#nPw").value, b = f.querySelector("#nPw2").value;
+      if (a.length < 4) { f.querySelector("#nErr").textContent = "Almeno 4 caratteri."; return; }
+      if (a !== b) { f.querySelector("#nErr").textContent = "Le due password non sono uguali."; return; }
+      f.querySelector("#nVai").disabled = true;
+      chiama({az:"app_reset", tok, pw:a}).then(x => {
+        if (!x || !x.ok) { f.querySelector("#nVai").disabled = false; f.querySelector("#nErr").textContent = (x && x.errore) || "Non riuscito."; return; }
+        chiudiFogli(); salvaT(""); IO = null; vai(); setTimeout(() => { $("lNome").value = x.email || ""; $("lErr").innerHTML = '<span class="ok">Password cambiata: entra con la nuova.</span>'; }, 60);
+      });
+    });
+  }, 600);
+})();
 
 /* ---------- intestazione: profilo e campanella ---------- */
 // Nome della sezione a cui porta un messaggio, per l'etichetta nell'elenco.
@@ -1102,7 +1199,12 @@ setInterval(() => {
   if (!IO || document.hidden) return;
   chiama({az:"app_io", t:T}).then(x => { if (x && x.ok && x.io) { const prima = IO.nonLette || 0; IO.nonLette = x.io.nonLette || 0; if (IO.nonLette !== prima) disegnaTesta(); } }).catch(() => {});
 }, 120000);
-$("profBtn").addEventListener("click", () => vai("profilo"));
+// Tocco sulla fotina (08/12): si vede chi e' dentro, e si esce con un tocco (importante sui computer condivisi).
+$("profBtn").addEventListener("click", () => {
+  const f = foglio(IO.nome, '<p class="piccolo" style="margin-top:0">' + esc([IO.login + (IO.cognome ? " " + IO.cognome : ""), IO.email].filter(String).join(" · ")) + '</p>' +
+    '<div class="domU"><button class="btn" type="button" data-pr="profilo">Il mio profilo</button><button class="btn rosso" type="button" data-pr="esci">Esci</button></div>');
+  f.addEventListener("click", e => { const b = e.target.closest("[data-pr]"); if (!b) return; chiudiFogli(); if (b.dataset.pr === "esci") esciOra(); else vai("profilo"); });
+});
 $("campBtn").addEventListener("click", () => {
   const c = $("campana");
   if (!c.classList.contains("nascosto")) { c.classList.add("nascosto"); return; }
@@ -1399,7 +1501,7 @@ function disegnaProfilo(){
   $("prNome").textContent = IO.nome;
   $("prGruppo").textContent = IO.admin ? "Amministratore" : (((IMP.gruppi || []).find(g => g.id === IO.gruppo) || {}).nome || "");
   $("prTogliFoto").classList.toggle("nascosto", !IO.foto);
-  $("prMostra").value = IO.mostra || ""; $("prTel").value = IO.tel || ""; $("prEmail").value = IO.email || "";
+  $("prMostra").value = IO.mostra || ""; $("prCog").value = IO.cognome || ""; $("prTel").value = IO.tel || ""; telAgg($("prTel")); $("prEmail").value = IO.email || "";
   $("prLogin").textContent = IO.login || IO.nome; $("prDEsito").textContent = "";
   statoNotifiche();
 }
@@ -1419,7 +1521,7 @@ $("prFile").addEventListener("change", () => {
 });
 $("prSalvaD").addEventListener("click", () => {
   const b = $("prSalvaD"); b.disabled = true; $("prDEsito").textContent = "Salvo...";
-  chiama({az:"app_profilo_salva", t:T, mostra:$("prMostra").value.trim(), tel:$("prTel").value.trim(), email:$("prEmail").value.trim()}).then(x => {
+  chiama({az:"app_profilo_salva", t:T, cognome:$("prCog").value.trim(), mostra:$("prMostra").value.trim(), tel:$("prTel").value.trim(), email:$("prEmail").value.trim()}).then(x => {
     b.disabled = false;
     if (!x || !x.ok) { $("prDEsito").textContent = (x && x.errore) || "Non salvato."; return; }
     IO = Object.assign(IO, x.io); $("prDEsito").textContent = "Salvato."; disegnaTesta(); disegnaCassetto(); $("prNome").textContent = IO.nome;
@@ -1582,7 +1684,7 @@ function suggerisci(f){
   box.addEventListener("click", e => {
     const c = e.target.closest("[data-sb]"); if (!c) return;
     const b = JSON.parse(c.dataset.sb); f.dataset.bambino = b.id;
-    inp.value = b.nome; f.querySelector("#fAdulto").value = b.adulto || ""; f.querySelector("#fTel").value = b.telefono || ""; f.querySelector("#fCam").value = b.camera || "";
+    inp.value = b.nome; f.querySelector("#fAdulto").value = b.adulto || ""; f.querySelector("#fTel").value = b.telefono || ""; telAgg(f.querySelector("#fTel")); f.querySelector("#fCam").value = b.camera || "";
     box.innerHTML = '<span class="piccolo">Dall\'archivio: già venuto ' + esc(b.volte) + (Number(b.volte) === 1 ? ' volta' : ' volte') + '.</span>';
   });
 }
@@ -2690,7 +2792,7 @@ function formBarca(u, r){
     (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="xBSalva" style="flex:1">' + (nuovo ? 'Conferma' : 'Salva le modifiche') + '</button>' + (!nuovo ? '<button class="btn rosso" type="button" data-baz="annulla">Annulla</button>' : '') + '</div>'));
   const q = s => f.querySelector(s);
   if (q("#xBStampa")) q("#xBStampa").addEventListener("click", () => stampaPrenBarca(r, u));
-  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:q("#xBCel").value.trim() === "+39" ? "" : q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), lingua:valChip(f, "blin"), privata:valChip(f, "bpriv") === "si", adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
+  const leggi = () => ({id:r.id, uscita:u.id, cliente:valChip(f, "bcl"), nome:q("#xBNome").value.trim(), cognome:q("#xBCogn").value.trim(), camera:q("#xBCam").value.trim(), cel:/^\+\d+$/.test(q("#xBCel").value.trim()) ? "" : q("#xBCel").value.trim(), email:q("#xBMail").value.trim(), lingua:valChip(f, "blin"), privata:valChip(f, "bpriv") === "si", adulti:+q("#b_adulti").textContent, ragazzi:+q("#b_ragazzi").textContent, infant:+q("#b_infant").textContent, nota:q("#xBNota").value.trim(), pagamento:valChip(f, "bpag"), modo:valChip(f, "bmodo")});
   const agg = () => { const x = leggi(), tot = x.privata ? +IMP.barca_prezzo_privata || 0 : x.adulti * (+IMP.barca_prezzo_adulti || 0) + x.ragazzi * (+IMP.barca_prezzo_ragazzi || 0) + x.infant * (+IMP.barca_prezzo_infant || 0), serve = postiPren(x);
     q("#xBTot").textContent = tot ? euro(tot) : "Gratis"; q("#xBPagBox").classList.toggle("nascosto", !tot);
     q("#xBCamBox").querySelector("label").textContent = x.cliente === "esterno" ? "Camera" : "Camera *";
@@ -3040,11 +3142,12 @@ function disegnaEdU(){
   const gp = permG(u.gruppo), ex = u.extra || {};
   $("edU").innerHTML =
     '<label class="campo" style="margin-top:0">Tipo</label>' + chips("uTipo", [["staff","Staff"],["cliente","Cliente"]], u.tipo === "cliente" ? "cliente" : "staff") +
-    '<div class="duecol"><div><label class="campo" for="uNome">Nome per entrare</label><input type="text" id="uNome" value="' + esc(u.nome) + '" autocapitalize="none" autocomplete="off"></div>' +
-    '<div><label class="campo" for="uMostra">Nome che si vede</label><input type="text" id="uMostra" value="' + esc(u.mostra || "") + '" placeholder="es. Ale"></div></div>' +
-    '<p class="piccolo" style="margin-top:4px">Per entrare le maiuscole non contano. Il nome che si vede compare in giro per l\'app (saluto, consegne, rinunce, messaggi); se è vuoto si usa quello per entrare. Nella tabella dei turni va bene uno dei due.</p>' +
+    '<div class="duecol"><div><label class="campo" for="uNome">Nome *</label><input type="text" id="uNome" value="' + esc(u.nome) + '" autocomplete="off"></div>' +
+    '<div><label class="campo" for="uCognome">Cognome</label><input type="text" id="uCognome" value="' + esc(ex.cognome || (u.cli || {}).cognome || "") + '" autocomplete="off"></div></div>' +
+    '<label class="campo" for="uMostra">Soprannome (facoltativo)</label><input type="text" id="uMostra" value="' + esc(u.mostra || "") + '" placeholder="se vuoto: nome e iniziale del cognome">' +
+    '<p class="piccolo" style="margin-top:4px">Si entra con la mail (qui sotto). In giro per l\'app compare il soprannome, oppure nome e iniziale del cognome ("Alessandro Z."). Nella tabella dei turni va bene il nome.</p>' +
     '<div class="duecol"><div>' + campo("uTel", "Cellulare", "tel", u.tel || "", ' inputmode="tel" autocomplete="off"') + '</div><div>' + campo("uEmail", "Mail", "email", u.email || "", ' autocomplete="off"') + '</div></div>' +
-    '<div id="uCli" class="' + (u.tipo === "cliente" ? '' : 'nascosto') + '"><div class="duecol"><div>' + campo("uCog", "Cognome", "text", (u.cli || {}).cognome || "") + '</div><div>' + campo("uCam", "Camera", "text", (u.cli || {}).camera || "") + '</div></div>' +
+    '<div id="uCli" class="' + (u.tipo === "cliente" ? '' : 'nascosto') + '"><div class="duecol"><div>' + campo("uCam", "Camera", "text", (u.cli || {}).camera || "") + '</div><div></div></div>' +
       '<div class="duecol"><div>' + campo("uArr", "Arrivo", "date", (u.cli || {}).arrivo || "") + '</div><div>' + campo("uPar", "Partenza", "date", (u.cli || {}).partenza || "") + '</div></div>' +
       '<label class="campo">Lingua</label>' + chips("uLin", [["it","Italiano"],["en","Inglese"]], (u.cli || {}).lingua === "en" ? "en" : "it") +
       '<label class="campo" for="uNoteC">Note</label><textarea id="uNoteC">' + esc((u.cli || {}).note || "") + '</textarea></div>' +
@@ -3092,8 +3195,8 @@ function leggiPerm(sel){
 function salvaU(){
   const u = U.find(x => x.id === SELU), b = $("uSalva");
   const ed = $("edU"), cliente = valChip(ed, "uTipo") === "cliente";
-  const d = {id:u.id || 0, nome:$("uNome").value.trim(), mostra:$("uMostra").value.trim(), tel:$("uTel").value.trim(), email:$("uEmail").value.trim(), tipo:cliente ? "cliente" : "staff",
-    cli:cliente ? {cognome:$("uCog").value.trim(), camera:$("uCam").value.trim(), arrivo:$("uArr").value, partenza:$("uPar").value, lingua:valChip(ed, "uLin"), note:$("uNoteC").value.trim()} : {}, gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
+  const d = {id:u.id || 0, nome:$("uNome").value.trim(), cognome:$("uCognome").value.trim(), mostra:$("uMostra").value.trim(), tel:$("uTel").value.trim(), email:$("uEmail").value.trim(), tipo:cliente ? "cliente" : "staff",
+    cli:cliente ? {cognome:$("uCognome").value.trim(), camera:$("uCam").value.trim(), arrivo:$("uArr").value, partenza:$("uPar").value, lingua:valChip(ed, "uLin"), note:$("uNoteC").value.trim()} : {}, gruppo:$("uGruppo").value, attivo:$("uAttivo").checked, extra:leggiPerm("#uPerm"), pw:$("uPw").value.trim(), scade:$("uScade") ? $("uScade").value : "", azzera:!!($("uAzzera") && $("uAzzera").checked)};
   if (!d.nome) { $("uEsito").textContent = "Manca il nome."; return; }
   b.disabled = true;
   chiama({az:"app_utente_salva", t:T, u:d}).then(x => {
@@ -3178,7 +3281,7 @@ function riempiImp(){
   $("iPctR").value = IMP.risto_pct_ragazzi; $("iPctB").value = IMP.risto_pct_bambini;
   $("iSerate").innerHTML = (IMP.risto_serate || []).slice().sort((a, b) => a.data.localeCompare(b.data)).map(rigaSerata).join("");
   $("iAddPush").checked = !!IMP.addebiti_push; $("iAddMail").value = IMP.addebiti_mail || "";
-  $("iLinkChiave").checked = !!IMP.link_chiave; $("iSessGiorni").value = IMP.sess_giorni || 30; $("iSessOre").value = IMP.sess_condiviso_ore || 10;
+  $("iLinkChiave").checked = !!IMP.link_chiave; $("iSessGiorni").value = IMP.sess_giorni || 30; $("iSessOre").value = IMP.sess_condiviso_ore || 10; $("iSessInatt").value = IMP.sess_inattivo_min || 60;
   $("iScadBase").value = /^\d{2}-\d{2}$/.test(IMP.utenti_scadenza || "") ? IMP.utenti_scadenza.slice(3) + "/" + IMP.utenti_scadenza.slice(0, 2) : "";
   $("iTgChat").value = IMP.tg_chat || ""; $("iTgAdd").checked = !!IMP.tg_addebiti; $("iTgManU").checked = !!IMP.tg_manut_urgenti; $("iTgManT").checked = !!IMP.tg_manut_tutte; $("iTgRin").checked = !!IMP.tg_rinunce; $("iTgProm").checked = !!IMP.tg_promemoria;
   chiama({az:"app_tg_stato", t:T}).then(x => { $("iTgStato").textContent = x && x.token ? "Bot collegato." : "Nessun bot collegato."; });
@@ -3221,7 +3324,7 @@ const RACCOGLI = {
   consegne: () => ({consegne_dest:[...document.querySelectorAll("#iConsDest input:checked")].map(x => x.value)}),
   turni: () => ({turni_tabella:$("iTurniTab").value.trim(), turni_scheda:$("iTurniScheda").value.trim(), turni_anno:+$("iTurniAnno").value || 0, turni_reparto:$("iTurniRep").value.trim() || "Reception", turni_notte:$("iTurniNotte").value.trim() || "00-08"}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
-  sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : "", sess_giorni:Math.max(1, +$("iSessGiorni").value || 30), sess_condiviso_ore:Math.max(1, Math.min(24, +$("iSessOre").value || 10))}; }
+  sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : "", sess_giorni:Math.max(1, +$("iSessGiorni").value || 30), sess_condiviso_ore:Math.max(1, Math.min(24, +$("iSessOre").value || 10)), sess_inattivo_min:Math.max(5, Math.min(600, +$("iSessInatt").value || 60))}; }
 };
 const TABS_IMP = ["utenti","gruppi","avvisi","consegne","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
