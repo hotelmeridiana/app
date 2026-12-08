@@ -1055,7 +1055,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-151836";
+const VERSIONE = "20261208-152342";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1923,7 +1923,7 @@ function suggerisci(f){
   });
 }
 const campiBimbo = p => campo("fNome", "Nome del bambino *", "text", p.nome, ' autocomplete="off"') + '<div class="scelte" id="fSugg" style="margin-top:6px"></div>' +
-  '<div class="duecol"><div>' + campo("fAdulto", "Adulto da chiamare", "text", p.adulto) + '</div><div>' + campo("fTel", "Telefono", "tel", p.telefono) + '</div></div>' + campo("fCam", "Camera", "text", p.camera, ' inputmode="numeric"');
+  '<div class="duecol"><div>' + campo("fAdulto", "Adulto da chiamare", "text", p.adulto) + '</div><div>' + campo("fTel", "Telefono", "tel", p.telefono) + '</div></div>' + campo("fCam", "Camera", "text", p.camera);
 function formPresenza(p){
   const col = colori();
   const f = foglio("Prendi in carico", chips("tipo", [["ludoteca","Ludoteca"],["nursery","Nursery"]], p.tipo || "ludoteca") + campiBimbo(p) +
@@ -2185,7 +2185,7 @@ function formNoleggio(n){
   const f = foglio(n.id ? "Noleggio" : stato === "Prenotato" ? "Prenota una bici" : "Consegna una bici", storia +
     (n.id ? '<div><span class="etic ' + (ST_NOL[stato] || ["e-neutro"])[0] + '">' + esc((ST_NOL[stato] || [0, stato])[1]) + '</span></div>' : '') +
     '<label class="campo" for="fBici">Bici *</label><select id="fBici"' + dis + '><option value="">Scegli la bici</option>' + opz + '</select>' +
-    '<div class="duecol"><div>' + campo("fCam", "Camera *", "text", n.camera, ' inputmode="numeric"' + dis) + '</div><div>' + campo("fCogn", "Cognome", "text", n.cognome, dis) + '</div></div>' +
+    '<div class="duecol"><div>' + campo("fCam", "Camera *", "text", n.camera, dis) + '</div><div>' + campo("fCogn", "Cognome", "text", n.cognome, dis) + '</div></div>' +
     '<div class="duecol"><div>' + campo("fDal", "Dal *", "date", n.dal, dis) + '</div><div>' + campo("fAl", "Al *", "date", n.al, dis) + '</div></div>' +
     '<label class="sw" style="margin-top:12px"><input type="checkbox" id="fPlus"' + (si(n.plus) ? ' checked' : '') + dis + '> Formula Plus: gratis</label>' +
     '<label class="campo" for="fNote">Note</label><textarea id="fNote"' + dis + '>' + esc(n.note || "") + '</textarea>' +
@@ -2451,7 +2451,7 @@ function formExtra(r){
     '<label class="campo" for="rxDesc">Descrizione *</label><input type="text" id="rxDesc" value="' + esc(r.descrizione || "") + '">' +
     '<div class="duecol"><div><label class="campo">Quantità</label><div class="pm" style="justify-content:flex-start"><button type="button" data-xq="-1">−</button><b id="rxQ">' + (+r.quantita || 1) + '</b><button type="button" data-xq="1">+</button></div></div><div>' + campo("rxPrezzo", "Prezzo a pezzo (€) *", "number", r.prezzo, ' min="0" step="0.5" inputmode="decimal"') + '</div></div></div>' +
     '<div class="passo"><b>2. A chi</b>' + chips("xtipo", [["interno","Ospite dell'hotel"],["esterno","Esterno"]], r.tipo || "interno") +
-    '<div class="duecol"><div id="rxCamBox">' + campo("rxCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("rxNome", "Nome", "text", r.nome) + '</div></div></div>' +
+    '<div class="duecol"><div id="rxCamBox">' + campo("rxCam", "Camera *", "text", r.camera) + '</div><div>' + campo("rxNome", "Nome", "text", r.nome) + '</div></div></div>' +
     '<div class="totale"><span>Totale</span><b id="rxTot"></b></div><p class="piccolo" id="rxNota"></p><div class="err" id="rxErr"></div>' +
     (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="rxSalva" style="flex:1">' + (r.id ? 'Salva le modifiche' : 'Registra l\'addebito') + '</button>' + (r.id ? '<button class="btn rosso" type="button" id="rxAnn">Annulla</button>' : '') + '</div>');
   const ph = {vino:"es. Sangiovese Superiore, bottiglia", tipici:"es. piadina, squacquerone, vasetto di miele", risto:"es. dolce, caffè, acqua"};
@@ -2517,7 +2517,7 @@ function formRisto(box, r, fatto){
     '<div class="passo" style="border-top:0;padding-top:0"><b>1. Giorno e servizio</b>' + campo("rData", "Giorno", "date", r.data) + '<div style="margin-top:10px">' + chips("serv", servizi.map(s => [s.id, s.nome + " " + s.dalle + "-" + s.alle]), r.servizio) + '</div><div id="rTema"></div></div>' +
     '<div class="passo' + (add ? ' nascosto' : '') + '"><b>2. Orario</b><div id="rOre"></div></div>' +
     '<div class="passo"><b>3. Chi viene</b>' + chips("tipo", TIPI_R, r.tipo || "interno") + '<div id="rTipoDescBox" class="nascosto">' + campo("rTipoDesc", "Chi sono *", "text", r.tipo_desc, ' placeholder="es. amici della direzione, evento del Comune"') + '</div><div id="rSit"></div>' +
-      '<div class="duecol"><div id="rCamBox">' + campo("rCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("rNome", "Nome", "text", r.nome) + '</div></div>' + campo("rTel", "Telefono", "tel", r.telefono) + '</div>' +
+      '<div class="duecol"><div id="rCamBox">' + campo("rCam", "Camera *", "text", r.camera) + '</div><div>' + campo("rNome", "Nome", "text", r.nome) + '</div></div>' + campo("rTel", "Telefono", "tel", r.telefono) + '</div>' +
     '<div class="passo"><b>4. Quante persone</b><div class="contatori">' + cont("adulti", "Adulti", "14 anni e più") + cont("ragazzi", "Ragazzi", "7-13 anni") + cont("bambini", "Bambini", "2-6 anni") + cont("infanti", "Infant", "0-1, gratis") + '</div></div>' +
     '<div class="passo"><b>5. Note</b><label class="campo" for="rNota">Allergie, seggiolone, richieste...</label><textarea id="rNota">' + esc(r.nota || "") + '</textarea></div>' +
     '<div class="passo' + (add ? ' nascosto' : '') + '"><b>6. Pagamento</b>' + chips("stato", [["Da pagare","Da pagare"],["Pagato","Pagato"],["In camera","Addebitato in camera"]].concat(r.stato === "Incluso" ? [["Incluso","Incluso nella formula"]] : []), r.stato || "Da pagare") + '</div>' +
@@ -3123,7 +3123,7 @@ function formMassa(box, r, fatto){
     '<div class="passo" style="border-top:0;padding-top:0"><b>1. Chi è</b>' + chips("cl", clienti, r.cliente) + '</div>' +
     '<div class="passo"><b>2. Quale massaggio</b><div id="xMTr"></div></div>' +
     '<div class="passo"><b>3. Giorno e ora</b>' + campo("xMData", "Giorno", "date", r.data) + '<div id="xMOre" style="margin-top:10px"></div></div>' +
-    '<div class="passo"><b>4. Dati dell\'ospite</b><div class="duecol"><div>' + campo("xMNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xMCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xMCamBox">' + campo("xMCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xMCel", "Cellulare *", "tel", cel39(r.cel)) + '</div></div>' + campo("xMMail", "Mail (per mandare il promemoria)", "email", r.email) + '<label class="campo">Lingua dei messaggi</label>' + chips("mlin", [["it","Italiano"],["en","English"]], r.lingua === "en" ? "en" : "it") + '<label class="campo" for="xMNota">Note</label><textarea id="xMNota">' + esc(r.nota || "") + '</textarea></div>' +
+    '<div class="passo"><b>4. Dati dell\'ospite</b><div class="duecol"><div>' + campo("xMNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xMCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xMCamBox">' + campo("xMCam", "Camera *", "text", r.camera) + '</div><div>' + campo("xMCel", "Cellulare *", "tel", cel39(r.cel)) + '</div></div>' + campo("xMMail", "Mail (per mandare il promemoria)", "email", r.email) + '<label class="campo">Lingua dei messaggi</label>' + chips("mlin", [["it","Italiano"],["en","English"]], r.lingua === "en" ? "en" : "it") + '<label class="campo" for="xMNota">Note</label><textarea id="xMNota">' + esc(r.nota || "") + '</textarea></div>' +
     '<div class="passo" id="xMPagBox"><b>5. Pagamento</b>' + pagaBox("m", IMP.massa_avviso_testo, r) + '</div>' +
     '<div class="totale"><span>Totale</span><b id="xMTot"></b></div>' +
     (!nuovo ? '<div class="passo"><b>Promemoria per l\'ospite</b>' + (r.istruzioni ? '<p class="piccolo">Mail mandata il ' + esc(it(r.istruzioni)) + ' alle ' + esc(oraDi(r.istruzioni)) + '.</p>' : '') + '<div class="riga" style="margin-top:6px"><button class="btn" type="button" id="xMInvia">Manda per mail</button>' +
@@ -3318,7 +3318,7 @@ function formBarca(u, r){
   const f = foglio(nuovo ? "Prenota: " + u.nome : "Prenotazione in barca", '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + lib + (lib === 1 ? ' posto disponibile' : ' posti disponibili') + '</p>' +
     chips("bcl", [["interno","Ospite dell'hotel"],["esterno","Ospite esterno"]], r.cliente) +
     (privOk || siP(r.privata) ? '<div style="margin-top:8px">' + chips("bpriv", [["","Posti singoli"],["si","Barca privata (tutta per loro)"]], siP(r.privata) ? "si" : "") + '</div>' : '') +
-    '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera, ' inputmode="numeric"') + '</div><div>' + campo("xBCel", "Cellulare *", "tel", cel39(r.cel)) + '</div></div>' +
+    '<div class="duecol"><div>' + campo("xBNome", "Nome *", "text", r.nome) + '</div><div>' + campo("xBCogn", "Cognome *", "text", r.cognome) + '</div></div><div class="duecol"><div id="xBCamBox">' + campo("xBCam", "Camera *", "text", r.camera) + '</div><div>' + campo("xBCel", "Cellulare *", "tel", cel39(r.cel)) + '</div></div>' +
     campo("xBMail", "Mail (per mandare le istruzioni)", "email", r.email) + '<label class="campo">Lingua dei messaggi</label>' + chips("blin", [["it","Italiano"],["en","English"]], r.lingua === "en" ? "en" : "it") +
     '<div class="contatori" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">' + cont("adulti", "Adulti", "14+") + cont("ragazzi", "Bambini e ragazzi", "2-13") + cont("infant", "Infant", "0-1") + '</div>' +
     '<label class="campo" for="xBNota">Note</label><textarea id="xBNota">' + esc(r.nota || "") + '</textarea><div id="xBPagBox" style="margin-top:10px"><label class="campo">Pagamento</label>' + pagaBox("b", IMP.barca_avviso_testo, r) + '</div>' +
@@ -3490,8 +3490,9 @@ const vaiGiornoMa = g => { MA.giorno = g; if (g !== oggi()) TF.ma = "chiusi"; if
 function doveM(m){
   const z = String(m.zona || "").trim(), l = String(m.luogo || "").trim();
   if (!l) return esc(z);
-  if (/^\d+\s*[a-z]?$/i.test(l)) return /^camer/i.test(z) ? camN(l) : esc(z + " " + l);
-  if (/^camera\s+\S+$/i.test(l)) return camN(l);
+  // Camere numeriche (214, 214b) e suite (s402): Ale, 08/12.
+  if (/^(s\s*)?\d+\s*[a-z]?$/i.test(l)) return /^camer/i.test(z) ? camN(l) : esc(z + " " + l);
+  if (/^(camera|suite)\s+\S+$/i.test(l)) return camN(l.replace(/^suite\s+/i, "s"));
   if (!z || l.toLowerCase().startsWith(z.toLowerCase().slice(0, 5))) return esc(l);
   return esc(l) + ' <small>' + esc(z) + '</small>';
 }
