@@ -142,6 +142,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .tc span svg{width:22px;height:22px}
 .tc small{font-size:12px;font-weight:650;color:#5c6456;line-height:1.15;text-align:center}
 .tc:active span{transform:scale(.92)}
+.rigaSalva{display:flex;justify-content:flex-end;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rigaSalva > .piccolo{order:-1;margin-right:auto;align-self:center}
+.tcSalva{order:3}.tcSalva span{background:var(--verde);color:#fff}.tcSalva small{color:var(--ink)}
+.tc small{max-width:110px}
 .tcConf{order:2}.tcConf span{background:#22281f;color:#c9e07a}.tcConf small{color:var(--ink)}
 .tcAz{order:1}.tcAz span{background:#fff;border:1.5px solid var(--bordo);color:var(--ink)}
 .tcApri{order:3}.tcApri span{background:#eceae3;color:var(--ink)}
@@ -968,7 +972,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-084725";
+const VERSIONE = "20261208-085036";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1042,7 +1046,23 @@ function tondi(root){
     if (!apri && b.tagName === "BUTTON") b.addEventListener("click", () => { b.classList.add("salvando"); setTimeout(() => b.classList.remove("salvando"), 15000); });
   });
 }
-new MutationObserver(() => tondi()).observe(document.body, {childList:true, subtree:true});
+// Salva delle Impostazioni e del profilo (Ale, 08/12): stesso tondo verde della scheda; le prove ("Manda una prova"...) tondi bianchi.
+function tondiSalva(){
+  document.querySelectorAll('.riga > button[data-salva]:not(.tc), #prSalvaD:not(.tc), #iPromProva:not(.tc), #iTurniProva:not(.tc), #iTgProva:not(.tc)').forEach(b => {
+    const salva = b.hasAttribute("data-salva") || b.id === "prSalvaD", t = b.textContent.trim();
+    b.classList.add("tc", salva ? "tcSalva" : "tcAz");
+    b.innerHTML = '<span>' + svgB(salva ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : t.startsWith("Manda") ? ICB.invia : ICB.apri, 2.3) + '<i class="giraB"></i></span><small>' + esc(t) + '</small>';
+    const r = b.parentElement; r.classList.add("rigaSalva");
+    b.addEventListener("click", () => {
+      b.classList.add("salvando");
+      const es = r.querySelector("[data-esito], #prDEsito, .piccolo");
+      const fine = () => b.classList.remove("salvando");
+      if (es) { const o = new MutationObserver(() => { if (!/^salvo|^mando|^provo|^controllo/i.test(es.textContent.trim())) { fine(); o.disconnect(); } }); o.observe(es, {childList:true, characterData:true, subtree:true}); }
+      setTimeout(fine, 20000);
+    });
+  });
+}
+new MutationObserver(() => { tondi(); tondiSalva(); }).observe(document.body, {childList:true, subtree:true});
 function barraUnica(dentro, cfg){
   const f = dentro && dentro.closest ? dentro.closest(".foglio") : null; if (!f) return;
   const v = f.closest(".velo");
