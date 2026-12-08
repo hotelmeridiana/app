@@ -158,6 +158,18 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .voce .piede{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:10px}.voce .piede > .sub{flex:1 1 140px;margin:0 0 6px}.voce .piede .rapidi{margin-top:0;margin-left:auto}
 .tc.tcPiu{width:auto!important;min-width:64px;margin:6px 0}.uFiltri .tc.tcPiu{margin:0}
 .regR.regNuova{border-color:var(--salvia);box-shadow:0 0 0 2px var(--salvia) inset}
+.chiRiga{display:inline-flex;align-items:center;gap:6px;background:#f4f2ec;border-radius:999px;padding:4px 12px 4px 4px;margin-bottom:6px;max-width:100%}
+.chi{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:default;min-width:0}
+.chiAv{width:26px;height:26px;border-radius:50%;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.chiAv.chiGr{background:#fff;color:#6b7b66;border:1px solid var(--bordo)}.chiAv.chiGr svg{width:16px;height:16px}
+.riTx .chiRiga{align-self:flex-start;margin:6px 0 0;padding:3px 10px 3px 3px}.riTx .chiAv{width:22px;height:22px;font-size:10px}.riTx .chi small{font-size:12px}
+.chiAv img{width:100%;height:100%;object-fit:cover}
+.chi small{font-size:13px;font-weight:500;color:var(--tenue);white-space:nowrap}
+.chiVuoto .chiAv{background:#fff;color:#a39c90;border:1.5px dashed #cfc9bc}
+.chiFr{display:flex;align-items:center;color:#b5aea1}.chiFr svg{width:15px;height:15px}
+.chiFum{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:5}
+.chTipi{display:grid;gap:8px;margin:12px 0}.chTipo{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:8px;align-items:center}.chTipo .scelte{margin:0}
+@media (max-width:560px){.chTipo{grid-template-columns:1fr}}
 .tcConf{order:2}.tcConf span{background:#22281f;color:#c9e07a}.tcConf small{color:var(--ink)}
 .tcAz{order:1}.tcAz span{background:#fff;border:1.5px solid var(--bordo);color:var(--ink)}
 .tcApri{order:3}.tcApri span{background:#eceae3;color:var(--ink)}
@@ -751,7 +763,7 @@ button,a,.chip{touch-action:manipulation}
   <div id="tRisto" class="card nascosto">
     <div class="reg"><span class="lab">Servizi, orari e prezzi a persona</span><div id="iRistoServ"></div></div>
     <div class="reg"><span class="lab">Ragazzi (7-13) e bambini (2-6) pagano</span><div class="sw" style="flex-wrap:wrap"><span>Ragazzi</span><input type="number" min="0" max="100" id="iPctR" style="width:90px"><span>%</span><span style="margin-left:14px">Bambini</span><input type="number" min="0" max="100" id="iPctB" style="width:90px"><span>%</span></div><span class="piccolo">Gli infant (0-1) sono sempre gratis.</span></div>
-    <div class="reg"><span class="lab">Calendario del ristorante</span><span class="piccolo">Per un periodo e i servizi scelti (nessuno = tutti), decidi per ogni tipo di ospite se è aperto, su richiesta (la responsabile conferma) o chiuso. "Al completo" chiude a tutti. Se due periodi si sovrappongono vale quello più in basso.</span><div id="iRegole"></div><div><button class="btn" type="button" id="iRegolaNuova">+ Aggiungi periodo</button></div></div>
+    <div class="reg"><span class="lab">Calendario del ristorante</span><span class="piccolo">Giorni in cui il ristorante è chiuso o su richiesta per qualcuno. Tocca una chiusura per cambiarla o eliminarla. Si aggiungono anche dal + verde e dalla pagina del Ristorante.</span><div id="iRegole"></div><div><button class="btn" type="button" id="iRegolaNuova">+ Aggiungi chiusura</button></div></div>
     <div class="reg"><span class="lab">Serate speciali</span><span class="piccolo">Cene a tema o con un prezzo diverso: chi prende la prenotazione lo vede subito. Prezzo vuoto = prezzo normale.</span><div id="iSerate"></div><div><button class="btn" type="button" id="iSerataNuova">+ Aggiungi serata</button></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="risto">Salva</button><span class="piccolo" data-esito="risto"></span></div>
   </div>
@@ -985,7 +997,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-092804";
+const VERSIONE = "20261208-094528";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1262,6 +1274,24 @@ let AV = {};
 const avatar = n => n ? (AV[n] ? '<img class="avat" alt="" src="' + esc(AV[n]) + '">' : '<span class="avat">' + iniziale(n) + '</span>') : '';
 function caricaAvatar(){ chiama({az:"app_avatar", t:T}).then(x => { if (x && x.ok) AV = x.av || {}; }).catch(() => {}); }
 const iniziale = n => esc(String(n || "?").trim().charAt(0).toUpperCase());
+// Chi ha fatto cosa, in figura (Ale, 08/12): pallino con la foto o le iniziali (nome e cognome), sotto una parola come nei pulsanti;
+// il nome intero si vede passandoci sopra col mouse o toccandolo.
+const inizialiDi = n => { const p = String(n || "").replace(/\./g, "").trim().split(/\s+/).filter(Boolean); return esc(((p[0] || "?").charAt(0) + (p[1] ? p[1].charAt(0) : "")).toUpperCase()); };
+const chiTondo = (n, et, gr) => '<span class="chi' + (n ? '' : ' chiVuoto') + '" title="' + esc(n ? et + ': ' + n : et) + '"><span class="chiAv' + (gr ? ' chiGr' : '') + '">' +
+  (gr ? svgB('<circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5M14 15.2c2.7-.6 5 .8 6 3.8"/>', 1.8) : n ? (AV[n] ? '<img alt="" src="' + esc(AV[n]) + '">' : inizialiDi(n)) : '?') + '</span><small>' + esc(et) + '</small></span>';
+// Una persona sola (chiUno) o il passaggio da una all'altra (chiCoppia). Non sono pulsanti: fascia chiara, senza bordo.
+// Addebiti (bici, ristorante): chi l'ha preso -> chi l'ha addebitato in reception.
+const chiAdd = (r, da, et) => r.addebito && r.add_stato !== undefined ? chiCoppia(da, et, addFatto(r) ? r.add_da : "", addFatto(r) ? "Addebitato" : "Da addebitare") : chiUno(da, et);
+const chiUno = (n, et) => '<div class="chiRiga">' + chiTondo(n, et) + '</div>';
+const chiCoppia = (a, ea, b, eb) => '<div class="chiRiga">' + chiTondo(a, ea) + '<span class="chiFr" aria-hidden="true">' + svgB('<path d="M5 12h13M13 6l6 6-6 6"/>', 2) + '</span>' + chiTondo(b, eb) + '</div>';
+// Al tocco (telefono) mostra il nome in un fumetto per due secondi, senza aprire la scheda.
+document.addEventListener("click", e => {
+  const c = e.target.closest(".chi"); if (!c) return;
+  e.stopPropagation(); e.preventDefault();
+  document.querySelectorAll(".chiFum").forEach(x => x.remove());
+  const f = document.createElement("span"); f.className = "chiFum"; f.textContent = c.getAttribute("title"); c.appendChild(f);
+  setTimeout(() => f.remove(), 2200);
+}, true);
 function disegnaTesta(){
   $("profBtn").innerHTML = IO.foto ? '<img alt="" src="' + esc(IO.foto) + '">' : iniziale(IO.nome);
   const n = IO.nonLette || 0;
@@ -1920,8 +1950,8 @@ function cartaNoleggio(n){
   else if (mod && n.stato === "In corso") az = '<button class="btn pieno" type="button" data-bazione="riconsegna|' + esc(n.id) + '">Rientrata</button>';
   else if (mod && k === "completare") az = (!si(n.chiave) ? '<button class="btn pieno" type="button" data-bazione="chiave|' + esc(n.id) + '">Chiave restituita</button>' : '') + (!si(n.controllata) ? '<button class="btn" type="button" data-bazione="controllata|' + esc(n.id) + '">Bici controllata</button>' : '');
   return '<div class="voce div" style="border-left-color:' + ({consegna:"#e3c56f", ritardo:"#e95770", rientro:"#e3c56f", completare:"#e95770", fuori:"#6b7b66"}[k] || "#e9dcc9") + '"><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div>' +
-    '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') + etAdd(n) +
-    '<div class="azioniV">' + az + '<button class="btn apriB" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div>';
+    '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') +
+    '<div>' + chiAdd(n, n.da, "Noleggiato") + '</div><div class="azioniV">' + az + '<button class="btn apriB" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div>';
 }
 const vaiGiornoBici = g => { BI.giorno = g; BI.tab = "oggi"; if (g < piuGiorni(oggi(), -60) || g > piuGiorni(BI.da, BI.giorni + 59)) { BI.da = lunediDi(g); caricaBici(); } else disegnaBici(); };
 const contaBici = () => contaGiorni("bi", g => { const n = BI.nol.filter(x => x.stato !== "Annullato" && x.stato !== "Restituito" && x.dal <= g && x.al >= g).length; return n ? n + " fuori" : ""; });
@@ -2230,7 +2260,7 @@ function prezzoRisto(r){
   return Math.round((p * (+r.adulti || 0) + p * (+IMP.risto_pct_ragazzi) / 100 * (+r.ragazzi || 0) + p * (+IMP.risto_pct_bambini) / 100 * (+r.bambini || 0)) * 100) / 100;
 }
 // Ristorante: si apre sul cruscotto del giorno (coperti per servizio, chi deve pagare, elenco per orario).
-const pagaR = p => p.stato === "In camera" && p.addebito && p.add_stato !== undefined ? (addFatto(p) ? ["e-cam", "#4d5b47", "Addebitato" + (p.add_da ? " da " + p.add_da : "")] : ["e-avv", "#e3c56f", "In attesa della reception"]) : (PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]);
+const pagaR = p => p.stato === "In camera" && p.addebito && p.add_stato !== undefined ? (addFatto(p) ? ["e-cam", "#4d5b47", "Addebitato"] : ["e-avv", "#e3c56f", "In attesa della reception"]) : (PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]);
 const PAGA_R = {"Da pagare":["e-avv","#f0b429","Da pagare"], "Pagato":["e-ok","#3fae6a","Pagato"], "In camera":["e-cam","#4d5b47","Addebitato in camera"], "Incluso":["e-tema","#b9a6dd","Incluso"]};
 // Tipi di ospite e calendario (Ale, 08/12): ogni tipo puo' essere aperto, su richiesta o chiuso, per periodo e servizi.
 const TIPI_R = [["interno","Ospite dell'hotel"],["esterno","Esterno"],["amico","Amico di un ospite"],["bb","Bed & Breakfast"],["altro","Altro"]];
@@ -2286,7 +2316,7 @@ function disegnaRisto(){
       '<div class="piccolo">' + (r.length ? [som("adulti") + " adulti", som("ragazzi") ? som("ragazzi") + " ragazzi" : "", som("bambini") ? som("bambini") + " bambini" : "", som("infanti") ? som("infanti") + " infant" : ""].filter(Boolean).join(" · ") + ' · ' + int + ' hotel, ' + est + ' esterni' : 'Nessuna prenotazione') + '</div></div>' +
       '</div>' +   // si inserisce solo dal + in alto
       (se ? '<div class="banda tema">' + esc(se.nome) + (se.prezzo !== "" ? ' · ' + euro(se.prezzo) + ' a persona' : '') + '</div>' : '') +
-      r.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + esc(nomeTipoR(p)) + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small></span>' + (p.conf === "Da confermare" ? '<span class="etic e-avv">Da confermare</span>' : p.conf === "Non accettata" ? '<span class="etic e-no">Non accettata</span>' : p.conf === "Confermata" ? '<span class="etic e-ok">Confermata' + (p.conf_da ? ' da ' + esc(p.conf_da) : '') + '</span>' : '') + '<span class="etic ' + pg[0] + '">' + esc(pg[2]) + (+p.importo ? ' · ' + euro(p.importo) : '') + '</span></button>' +
+      r.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + esc(nomeTipoR(p)) + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small>' + (p.da ? chiAdd(p, p.da, "Preso") : '') + '</span>' + (p.conf === "Da confermare" ? '<span class="etic e-avv">Da confermare</span>' : p.conf === "Non accettata" ? '<span class="etic e-no">Non accettata</span>' : p.conf === "Confermata" ? '<span class="etic e-ok">Confermata' + (p.conf_da ? ' da ' + esc(p.conf_da) : '') + '</span>' : '') + '<span class="etic ' + pg[0] + '">' + esc(pg[2]) + (+p.importo ? ' · ' + euro(p.importo) : '') + '</span></button>' +
         (p.conf === "Da confermare" && puo("risto","conferma") ? '<div class="rapidi"><button class="btn" type="button" data-rconf="' + esc(p.id) + '|Non accettata">Non accettata</button><button class="btn pieno" type="button" data-rconf="' + esc(p.id) + '|Confermata">Confermata</button></div>' :
          p.stato === "Da pagare" && p.conf !== "Non accettata" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   };
@@ -2295,7 +2325,7 @@ function disegnaRisto(){
     ex.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
       (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rxpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   const visS = servizi.filter(sv => soloDP ? RI.righe.some(p => p.servizio === sv.id && p.stato === "Da pagare") : soloDC ? RI.righe.some(p => p.servizio === sv.id && p.conf === "Da confermare") : (!fr || sv.id === fr));
-  const linkCal = IO.admin ? '<div class="riga" style="justify-content:flex-end;margin:6px 0"><button class="btn" type="button" data-rcal="1">Chiusure e richieste del ristorante</button></div>' : '';
+  const linkCal = IO.admin ? '<div class="riga" style="justify-content:flex-end;margin:6px 0"><button class="tc tcAz" type="button" data-rcal="1"><span>' + svgB('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M10 14l4 4M14 14l-4 4"/>', 2) + '</span><small>Chiusure</small></button></div>' : '';
   $("riElenco").innerHTML = testa + sit + linkCal + '<div class="riServizi">' + visS.map(card).join("") + (!fr || (soloDP && ex.length) ? cardEx : '') + '</div>';
 }
 // Extra: vino, prodotti tipici o altro dal ristorante. Ospite dell'hotel in camera, esterno da pagare.
@@ -2491,6 +2521,12 @@ function disegnaConsegne(){
     (altri.length ? '<h2 style="margin:18px 0 8px">Aspettano gli altri <span class="piccolo">' + altri.length + '</span></h2><div class="lista l2">' + altri.map(cartaConsegna).join("") + '</div>' : '') +
     (fatte.length ? '<h2 style="margin:22px 0 8px">' + arch(CO.data).replace(/^a/, "A") + ' <span class="piccolo">' + fatte.length + '</span></h2><div class="lista l2">' + fatte.map(cartaConsegna).join("") + '</div>' : '');
 }
+// Consegna: chi l'ha scritta -> per chi (una persona: il suo pallino; un reparto o piu' persone: l'icona del gruppo).
+function chiConsegna(r){
+  let d = {}; try { d = JSON.parse(r.dest || "{}"); } catch (e) {}
+  const una = !d.tutti && !(d.gruppi || []).length && (d.persone || []).length === 1;
+  return '<div class="chiRiga">' + chiTondo(r.da, "Scritto") + '<span class="chiFr" aria-hidden="true">' + svgB('<path d="M5 12h13M13 6l6 6-6 6"/>', 2) + '</span>' + (una ? chiTondo(d.persone[0], "Per") : chiTondo(perChi(r) || "Tutti", "Per " + (perChi(r) || "tutti"), true)) + '</div>';
+}
 function perChi(r){
   try { const d = JSON.parse(r.dest || "{}"); const g = (d.gruppi || []).map(id => ((CO.gruppi.find(x => x.id === id) || {}).nome) || nomeGruppoC(id)); return d.tutti ? "Tutti" : g.concat(d.persone || []).join(", "); } catch (e) { return ""; }
 }
@@ -2501,8 +2537,8 @@ function cartaConsegna(r){
   return '<div class="voce' + (chiusa || r.stato === "Annullata" ? ' chiusa' : '') + '" role="button" tabindex="0" data-cons="' + esc(r.id) + '" style="border-left-color:' + PRIO_C[r.prio] + '">' +
     '<div class="su"><h3>' + esc(r.titolo) + '</h3><span class="etic e-neutro" style="white-space:nowrap;flex:none">' + TIPO_N[r.tipo] + '</span></div>' +
     (r.testo ? '<div class="sub" style="white-space:pre-line">' + esc(r.testo.length > 180 ? r.testo.slice(0, 180) + "..." : r.testo) + '</div>' : '') +
-    '<div class="sub">' + avatar(r.da) + esc([r.rif, "per " + perChi(r), "da " + r.da + " " + it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
-    (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + '<div class="rapidi">' + az + '<button class="btn apriB" type="button">Apri</button></div></div>';
+    '<div class="sub">' + esc([r.rif, it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
+    (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + '<div style="margin-top:8px">' + chiConsegna(r) + '</div><div class="rapidi">' + az + '<button class="btn apriB" type="button">Apri</button></div></div>';
 }
 function azioneConsegna(id, az, b, nota){
   if (b) b.disabled = true;
@@ -2978,7 +3014,8 @@ function disegnaAddebiti(){
     const fattoIl = a => String(a.fatto || "").slice(0, 10);
     const daFare = AD.filter(a => a.stato !== "Fatto"), fatti = AD.filter(a => a.stato === "Fatto" && fattoIl(a) === ADG).sort((a, b) => String(b.fatto).localeCompare(a.fatto)), vis = TF.ad === "dafare" ? daFare : TF.ad === "fatti" ? fatti : daFare.concat(fatti);
     $("adCorpo").innerHTML = testaGiorni("ad", ADG, vaiGiornoAd) + '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare (tutti)", "#fbf1d9") + tessera("ad", "fatti", fatti.length, arch(ADG), "#e8f4e4") + '</div><div class="lista l2">' +
-      (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + ' · ' + esc(a.da) + (a.stato === "Fatto" ? ' · addebitato da ' + esc(a.fatto_da) + ' alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
+      (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + (a.stato === "Fatto" ? ' · addebitato alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
+        '<div style="margin-top:8px">' + chiCoppia(a.da, "Richiesto", a.stato === "Fatto" ? a.fatto_da : "", a.stato === "Fatto" ? "Addebitato" : "Da addebitare") + '</div>' +
         '<div class="rapidi">' + (a.stato === "Fatto" ? '<button class="btn" type="button" data-adstato=""' + esc(a.id) + '|Da fare">Rimetti da fare</button>' : '<button class="btn pieno" type="button" data-adstato="' + esc(a.id) + '|Fatto">Addebitato</button>') + '</div></div>').join("") : '<div class="vuoto">' + (TF.ad === "fatti" ? 'Nessun addebito fatto.' : TF.ad === "dafare" ? 'Nessun addebito da fare.' : 'Nessun addebito.') + '</div>') + '</div>';
   }
   contaGiorni("ad", g => { const n = AD.filter(a => a.stato === "Fatto" && String(a.fatto || "").slice(0, 10) === g).length; return n ? n + (n === 1 ? " fatto" : " fatti") : ""; });
@@ -3074,6 +3111,14 @@ function caricaManut(){
 // Stile archivi (Ale, 08/12): da fare sempre tutti; chiusi per giorno, col calendario; "segnalati da me" e' un filtro.
 TF.ma = "aperti"; TFR.ma = () => disegnaManut();
 const vaiGiornoMa = g => { MA.giorno = g; if (g !== oggi()) TF.ma = "chiusi"; if (lunediDi(g) !== MA.sett) caricaManut(); else disegnaManut(); };
+// Luogo della manutenzione (Ale, 08/12): "Camera 214" grande; per le altre zone il posto e, piccola, la zona.
+function doveM(m){
+  const z = String(m.zona || "").trim(), l = String(m.luogo || "").trim();
+  if (!l) return esc(z);
+  if (/^\d+\s*[a-z]?$/i.test(l)) return esc((/^camer/i.test(z) ? "Camera" : z) + " " + l);
+  if (!z || l.toLowerCase().startsWith(z.toLowerCase().slice(0, 5))) return esc(l);
+  return esc(l) + ' <small>' + esc(z) + '</small>';
+}
 // "In attesa da": minuti, poi ore, poi giorni. Si aggiorna da solo ogni minuto (Ale, 08/12).
 function attesaDa(q){
   const t = new Date(String(q).replace(" ", "T")).getTime(); if (!t) return "";
@@ -3095,9 +3140,9 @@ function disegnaManut(){
   r = r.slice().sort((a, b) => MA.tab === "chiusi" ? String(b.chiuso).localeCompare(a.chiuso) : ((futuro(a) - futuro(b)) || ((PRIO[b.priorita] || 2) - (PRIO[a.priorita] || 2)) || quandoM(a).localeCompare(quandoM(b))));
   setTimeout(() => contaGiorni("ma", g => { const n = MA.righe.filter(x => chiuso(x) && chiusoIl(x) === g).length; return n ? n + (n === 1 ? " chiuso" : " chiusi") : ""; }), 0);
   $("maCorpo").innerHTML = testa + '<div class="lista l2">' + (r.length ? r.map(m => '<div class="voce div cliccabile" role="button" tabindex="0" data-manut="' + esc(m.id) + '" style="border-left-color:' + (chiuso(m) ? "#c9c4b8" : COL_URG[m.priorita] || COL_URG.Normale) + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + (!chiuso(m) && !futuro(m) ? '<small class="inAttesa" data-attesa="' + esc(m.creato) + '">' + attesaDa(m.creato) + '</small>' : '') + '</span></div>' +
-    '<div class="dove">' + esc(m.luogo || m.zona || "") + (m.luogo && m.zona && !String(m.luogo).toLowerCase().startsWith(String(m.zona).toLowerCase().slice(0, 5)) ? ' <small>' + esc(m.zona) + '</small>' : '') + '</div>' +
+    '<div class="dove">' + doveM(m) + '</div>' +
     '<div class="etics">' + (!chiuso(m) ? '<span class="etic ' + (ET_URG[m.priorita] || "e-avv") + '">' + esc(m.priorita || "Normale") + '</span>' : '') + (futuro(m) && !chiuso(m) ? '<span class="etic e-tema">dal ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + (m.stato === "Non risolto" ? '<span class="etic e-no">Rilanciato da ' + esc(m.chiuso_da || "manutentore") + '</span>' : m.stato === "Da fare" ? '' : '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>') + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (+m.nmsg ? '<span class="etic e-neutro">' + m.nmsg + (+m.nmsg === 1 ? ' risposta' : ' risposte') + '</span>' : '') + '</div>' +
-    '<div class="piede"><div class="sub">Segnalato da ' + avatar(m.da) + esc(m.da) + (m.assegnato ? ' · a ' + esc(m.assegnato) : ' · da assegnare') + '</div><div class="rapidi">' + (!chiuso(m) && puo("manut","lavora") ? (m.stato !== "Non risolto" ? '<button class="btn" type="button" data-qa="mnonris|' + esc(m.id) + '">Non riesco</button>' : '') + '<button class="btn pieno" type="button" data-qa="mfatto|' + esc(m.id) + '">Fatto</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div></div>').join("")
+    '<div class="piede">' + chiCoppia(m.da, "Segnalato", m.assegnato, m.assegnato ? "Assegnato" : "Da assegnare") + '<div class="rapidi">' + (!chiuso(m) && puo("manut","lavora") ? (m.stato !== "Non risolto" ? '<button class="btn" type="button" data-qa="mnonris|' + esc(m.id) + '">Non riesco</button>' : '') + '<button class="btn pieno" type="button" data-qa="mfatto|' + esc(m.id) + '">Fatto</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div></div>').join("")
     : '<div class="vuoto">' + ({aperti:"Nessun lavoro da fare.", miei:"Non hai segnalato lavori di recente.", chiusi:"Nessun lavoro chiuso in questo giorno.", tutti:"Niente in questo giorno."}[MA.tab]) + '</div>') + '</div>';
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-manut]"); if (b) apriManut(b.dataset.manut); });
@@ -3381,27 +3426,43 @@ $("nuovoG").addEventListener("click", () => {
 // Editor delle liste (tipi di bici, servizi del ristorante, serate speciali)
 function rigaTipo(t){ return '<div class="ed-riga" data-tipo="' + esc(t.id || "") + '"><input type="text" placeholder="Tipo (es. Donna)" value="' + esc(t.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€ giorno" value="' + esc(t.giorno || "") + '" data-c="giorno"><input type="number" min="0" step="0.5" placeholder="€ settimana" value="' + esc(t.settimana || "") + '" data-c="settimana"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 function rigaServ(s){ return '<div class="grp" data-serv="' + esc(s.id) + '"><b>' + esc(s.nome) + '</b><div class="duecol"><div><label class="campo">Dalle</label><input type="time" value="' + esc(s.dalle) + '" data-c="dalle"></div><div><label class="campo">Alle</label><input type="time" value="' + esc(s.alle) + '" data-c="alle"></div></div><label class="campo">Prezzo a persona (€)</label><input type="number" min="0" step="0.5" value="' + esc(s.prezzo) + '" data-c="prezzo"><label class="campo">Menù (lo vede chi prende la prenotazione)</label><textarea data-c="menu">' + esc(s.menu || "") + '</textarea></div>'; }
-// Apre Impostazioni › Ristorante con un periodo nuovo gia' pronto per quel giorno.
-function calendarioRisto(g){
-  vai("imp");
-  const prova = (n) => { const t = document.querySelector('#vImp .tab[data-t="risto"]'), box = $("iRegole");
-    if (!t || !box || !IMP) { if (n < 20) setTimeout(() => prova(n + 1), 200); return; }
-    t.click();
-    setTimeout(() => { box.insertAdjacentHTML("beforeend", rigaRegola({dal:g, al:g})); const el = box.lastElementChild; el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("regNuova"); }, 250);
-  };
-  setTimeout(() => prova(0), 300);
+// Chiusure del ristorante (Ale, 08/12): scheda rapida, aperta dal +, dalla pagina del ristorante o dalle Impostazioni.
+// Barra come le altre schede (Elimina | Esci | Salva); salva subito solo il calendario.
+function calendarioRisto(g){ formChiusura({dal:g, al:g, servizi:[], tipi:{interno:"chiuso", esterno:"chiuso", amico:"chiuso", bb:"chiuso", altro:"chiuso"}}); }
+function formChiusura(g){
+  const sv = IMP.risto_servizi || [], t = g.tipi || {}, nuova = !g.id;
+  const f = foglio(nuova ? "Nuova chiusura del ristorante" : "Chiusura del ristorante",
+    '<div class="duecol"><div>' + campo("chDal", "Dal", "date", g.dal) + '</div><div>' + campo("chAl", "Al", "date", g.al || g.dal) + '</div></div>' +
+    '<label class="campo">Servizi</label><div class="scelte" id="chServ">' + sv.map(x => '<button type="button" class="chipm" data-sv="' + esc(x.id) + '" aria-pressed="' + (g.servizi || []).includes(x.id) + '">' + esc(x.nome) + '</button>').join("") + '</div>' +
+    '<p class="piccolo" style="margin:4px 0 0">Nessun servizio scelto = tutti i servizi.</p>' +
+    '<div class="chTipi">' + TIPI_R.map(x => '<div class="chTipo"><span>' + esc(x[1]) + '</span>' + chips("ch_" + x[0], [["aperto","Aperto"],["richiesta","Su richiesta"],["chiuso","Chiuso"]], t[x[0]] || "aperto") + '</div>').join("") + '</div>' +
+    campo("chNota", "Nota (facoltativa)", "text", g.nota, ' placeholder="es. matrimonio, chiusura per ferie"') +
+    '<div class="err" id="chErr"></div><button class="btn pieno nascosto" type="button" id="chSalva">Salva</button>');
+  f.addEventListener("click", e => { const m = e.target.closest("#chServ .chipm"); if (m) m.setAttribute("aria-pressed", m.getAttribute("aria-pressed") !== "true"); });
+  const registra = lista => chiama({az:"app_imp_salva", t:T, imp:{risto_regole:lista}}).then(x => {
+    if (!x || !x.ok) { $("chErr").textContent = (x && x.errore) || "Non salvato."; $("chSalva").disabled = false; return; }
+    IMP = x.imp; IO.imp = x.imp; chiudiFogli(); if (VISTA === "risto") apriRisto(); if ($("iRegole")) $("iRegole").innerHTML = elencoRegole();
+  }).catch(() => { $("chErr").textContent = "Connessione assente."; $("chSalva").disabled = false; });
+  $("chSalva").addEventListener("click", () => {
+    const dal = $("chDal").value, al = $("chAl").value || dal;
+    if (!dal) { $("chErr").textContent = "Scegli il giorno."; return; }
+    if (al < dal) { $("chErr").textContent = "Il giorno di fine viene prima di quello d'inizio."; return; }
+    const tipi = {}; TIPI_R.forEach(x => tipi[x[0]] = valChip(f, "ch_" + x[0]) || "aperto");
+    const o = {id:g.id || ("r" + Date.now().toString(36)), dal, al, nota:$("chNota").value.trim(), servizi:[...f.querySelectorAll("#chServ [aria-pressed=true]")].map(x => x.dataset.sv), tipi};
+    const lista = (IMP.risto_regole || []).filter(y => y.id !== o.id).concat([o]);
+    $("chSalva").disabled = true; $("chErr").textContent = "";
+    registra(lista);
+  });
+  barraUnica($("chSalva"), {salva:"#chSalva", nuovo:nuova, nascondi:["#chSalva"],
+    elimina: nuova ? null : {cosa:"questa chiusura del ristorante", fai:() => registra((IMP.risto_regole || []).filter(y => y.id !== g.id))}});
 }
-function rigaRegola(g){
-  const sv = IMP.risto_servizi || [], t = g.tipi || {};
-  return '<div class="regR" data-reg="' + esc(g.id || "") + '"><div class="dd"><span>Dal</span><input type="date" data-c="dal" value="' + esc(g.dal || "") + '"><span>al</span><input type="date" data-c="al" value="' + esc(g.al || "") + '"></div>' +
-    '<div class="dd">' + sv.map(x => '<label class="sw"><input type="checkbox" data-sv="' + esc(x.id) + '"' + ((g.servizi || []).includes(x.id) ? ' checked' : '') + '> ' + esc(x.nome) + '</label>').join("") + '</div>' +
-    '<div class="tt">' + TIPI_R.map(x => '<span>' + esc(x[1]) + '</span><select data-tipo="' + x[0] + '">' + Object.keys(MODI_R).map(m => '<option value="' + m + '"' + ((t[x[0]] || "aperto") === m ? ' selected' : '') + '>' + MODI_R[m] + '</option>').join("") + '</select>').join("") + '</div>' +
-    '<input type="text" data-c="nota" placeholder="Nota (es. matrimonio, chiusura)" value="' + esc(g.nota || "") + '">' +
-    '<div class="dd"><button class="btn" type="button" data-regtutto>Al completo</button><button class="btn" type="button" data-regvia>Togli</button></div></div>';
-}
-const leggiRegole = () => [...document.querySelectorAll("#iRegole .regR")].map(el => { const t = {}; el.querySelectorAll("[data-tipo]").forEach(x => t[x.dataset.tipo] = x.value);
-  return {id:el.dataset.reg, dal:el.querySelector('[data-c="dal"]').value, al:el.querySelector('[data-c="al"]').value || el.querySelector('[data-c="dal"]').value, nota:el.querySelector('[data-c="nota"]').value.trim(),
-    servizi:[...el.querySelectorAll("[data-sv]:checked")].map(x => x.dataset.sv), tipi:t}; }).filter(g => g.dal);
+// In Impostazioni: le chiusure come schede da aprire, in ordine di data.
+const descrRegola = g => { const sv = (g.servizi || []).length ? g.servizi.map(id => ((IMP.risto_servizi || []).find(x => x.id === id) || {nome:id}).nome).join(", ") : "Tutti i servizi";
+  const m = {}; TIPI_R.forEach(x => m[x[0]] = (g.tipi || {})[x[0]] || "aperto");
+  const tutti = TIPI_R.every(x => m[x[0]] === "chiuso"), ch = TIPI_R.filter(x => m[x[0]] === "chiuso").map(x => NOMI_R[x[0]]), ri = TIPI_R.filter(x => m[x[0]] === "richiesta").map(x => NOMI_R[x[0]]);
+  return {quando:(g.al && g.al !== g.dal ? "dal " + itLungo(g.dal) + " al " + itLungo(g.al) : itLungo(g.dal)), sv, tx:tutti ? "Al completo" : [ch.length ? "Chiuso a " + ch.join(", ") : "", ri.length ? "Su richiesta per " + ri.join(", ") : ""].filter(Boolean).join(" · ") || "Tutto aperto", tutti}; };
+const elencoRegole = () => (IMP.risto_regole || []).slice().sort((a, b) => a.dal.localeCompare(b.dal)).map(g => { const d = descrRegola(g);
+  return '<button type="button" class="voceU" data-regola="' + esc(g.id) + '"><span><b>' + esc(d.quando) + '</b><small>' + esc(d.sv + (g.nota ? " · " + g.nota : "")) + '</small></span><span class="etic ' + (d.tutti ? "e-no" : "e-avv") + '">' + esc(d.tx) + '</span></button>'; }).join("") || '<p class="piccolo">Nessuna chiusura: il ristorante è aperto a tutti.</p>';
 function rigaSerata(s){ return '<div class="ed-riga" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto"><input type="date" value="' + esc(s.data || "") + '" data-c="data"><select data-c="servizio">' + (IMP.risto_servizi || []).map(v => '<option value="' + esc(v.id) + '"' + (v.id === (s.servizio || "cena") ? ' selected' : '') + '>' + esc(v.nome) + '</option>').join("") + '</select><input type="text" placeholder="es. Cena di pesce" value="' + esc(s.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€" value="' + esc(s.prezzo) + '" data-c="prezzo"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 document.addEventListener("click", e => { const t = e.target.closest("[data-togli-riga]"); if (t) t.closest(".ed-riga").remove(); });
 $("iBiciAgg").addEventListener("click", () => formBici({}));
@@ -3433,12 +3494,8 @@ document.addEventListener("change", e => {
     v.querySelector(".fotoM").insertAdjacentHTML("afterbegin", '<img alt="" src="' + d + '">'); es.textContent = "Ricordati di salvare.";
   })).catch(() => { es.textContent = "Immagine non leggibile."; });
 });
-$("iRegolaNuova").addEventListener("click", () => $("iRegole").insertAdjacentHTML("beforeend", rigaRegola({dal:oggi(), al:oggi()})));
-$("iRegole").addEventListener("click", e => {
-  const el = e.target.closest(".regR"); if (!el) return;
-  if (e.target.closest("[data-regtutto]")) el.querySelectorAll("[data-tipo]").forEach(x => x.value = "chiuso");
-  if (e.target.closest("[data-regvia]")) el.remove();
-});
+$("iRegolaNuova").addEventListener("click", () => calendarioRisto(oggi()));
+$("iRegole").addEventListener("click", e => { const el = e.target.closest("[data-regola]"); if (!el) return; const g = (IMP.risto_regole || []).find(y => y.id === el.dataset.regola); if (g) formChiusura(JSON.parse(JSON.stringify(g))); });
 $("iSerataNuova").addEventListener("click", () => $("iSerate").insertAdjacentHTML("beforeend", rigaSerata({})));
 function riempiImp(){
   $("iPromOn").checked = !!IMP.prom_on;
@@ -3453,7 +3510,7 @@ function riempiImp(){
   $("iBiciAcc").value = (IMP.bici_accessori || []).join(", "); elencoBiciImp();
   $("iRistoServ").innerHTML = (IMP.risto_servizi || []).map(rigaServ).join("");
   $("iPctR").value = IMP.risto_pct_ragazzi; $("iPctB").value = IMP.risto_pct_bambini;
-  $("iRegole").innerHTML = (IMP.risto_regole || []).map(rigaRegola).join("");
+  $("iRegole").innerHTML = elencoRegole();
   $("iSerate").innerHTML = (IMP.risto_serate || []).slice().sort((a, b) => a.data.localeCompare(b.data)).map(rigaSerata).join("");
   $("iAddPush").checked = !!IMP.addebiti_push; $("iAddMail").value = IMP.addebiti_mail || "";
   $("iLinkChiave").checked = !!IMP.link_chiave; $("iSessGiorni").value = IMP.sess_giorni || 30; $("iSessOre").value = IMP.sess_condiviso_ore || 10; $("iSessInatt").value = IMP.sess_inattivo_min || 60;
@@ -3489,7 +3546,7 @@ const RACCOGLI = {
   bici: () => ({bici_tipi:[...document.querySelectorAll("#iBiciTipi .ed-riga")].map(r => ({id:r.dataset.tipo, nome:r.querySelector('[data-c="nome"]').value.trim(), giorno:r.querySelector('[data-c="giorno"]').value, settimana:r.querySelector('[data-c="settimana"]').value})).filter(t => t.nome),
     bici_accessori:$("iBiciAcc").value.split(",").map(s => s.trim()).filter(String)}),
   risto: () => ({risto_servizi:[...document.querySelectorAll("#iRistoServ [data-serv]")].map(r => Object.assign({id:r.dataset.serv, nome:(IMP.risto_servizi.find(s => s.id === r.dataset.serv) || {}).nome}, leggiRighe('[data-serv="' + r.dataset.serv + '"]', ["dalle","alle","prezzo","menu"])[0])),
-    risto_pct_ragazzi:+$("iPctR").value, risto_pct_bambini:+$("iPctB").value, risto_serate:leggiRighe("#iSerate .ed-riga", ["data","servizio","nome","prezzo"]).filter(s => s.data && s.nome), risto_regole:leggiRegole()}),
+    risto_pct_ragazzi:+$("iPctR").value, risto_pct_bambini:+$("iPctB").value, risto_serate:leggiRighe("#iSerate .ed-riga", ["data","servizio","nome","prezzo"]).filter(s => s.data && s.nome)}),
   addebiti: () => ({addebiti_push:$("iAddPush").checked, addebiti_mail:$("iAddMail").value.trim()}),
   manut: () => ({manut_zone:$("iManZone").value.split(",").map(x => x.trim()).filter(String), manut_problemi:$("iManProb").value.split("\n").map(x => x.trim()).filter(String)}),
   massa: () => ({massa_tratt:leggiRighe("#iMassaTratt .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome), massa_upgr:leggiRighe("#iMassaUpgr .voceM", ["id","nome","min","prezzo","desc","foto"]).filter(t => t.nome),
