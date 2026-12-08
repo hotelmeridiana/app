@@ -128,6 +128,24 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .calG[aria-pressed=true]{background:var(--salvia2);color:#fff;border-color:var(--salvia2)}
 .voce.cliccabile{cursor:pointer}
 .rapidi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rapidi .btn{min-height:36px;padding:7px 14px;font-size:14px}
+.barraU{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:18px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bordo);display:flex;align-items:flex-start;gap:6px;z-index:3}
+.bGrande{flex:1;height:54px;border:none;border-radius:99px;background:#22281f;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;margin-right:2px;min-width:0;box-shadow:0 4px 12px rgba(34,40,31,.22);transition:transform .12s,background .12s;white-space:nowrap}
+.bGrande:hover{background:#33402d}.bGrande:active{transform:scale(.96)}
+.bGrande b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.bGrande svg{width:21px;height:21px;flex:none;color:var(--verde)}
+.bGrande.pop svg{animation:popB .35s ease}
+@keyframes popB{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.bGrande.vuoto,.bTasto.vuoto{visibility:hidden}
+.bTasto{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;font:inherit;padding:0}
+.bTasto span{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bordo);background:#fff;color:var(--salvia2)}
+.bTasto span svg{width:24px;height:24px}
+.bTasto small{font-size:12px;font-weight:600;color:var(--tenue)}
+.bSalva span{background:var(--verde);border-color:var(--verde);color:#22281f}
+.bSalva:disabled{cursor:default}.bSalva:disabled span{background:#eef2e2;border-color:#e2e8cf;color:#a9b496}.bSalva:disabled small{color:#b4b9ae}
+.bElimina span{color:var(--no);border-color:#f1b5c1;background:var(--nobg)}
+.domU{display:flex;flex-direction:column;gap:8px}.domU .btn{width:100%}
+.btn.verde{background:var(--verde);border-color:var(--verde);color:#22281f}
+@media (min-width:760px){.barraU{bottom:-18px;margin-bottom:-18px;padding-bottom:14px;border-radius:0 0 22px 22px}}
 .avat{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;object-fit:cover;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;vertical-align:-5px;margin-right:5px;flex:none}
 .avviso.rosso{background:#fde3e8;color:#9b1c3a}
 code{background:#f1eee8;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -846,7 +864,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261207-171603";
+const VERSIONE = "20261208-033924";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -876,6 +894,62 @@ function foglio(titolo, html){
   return v.querySelector(".foglio");
 }
 const chiudiFogli = () => { $("fogli").innerHTML = ""; };
+/* ---------- barra unica in fondo a ogni scheda (approvata da Ale l'08/12) ----------
+ * [bottone grande con l'azione del momento] (Esci) (Salva) (Elimina), sempre nello stesso ordine.
+ * Il grande salva da solo; Salva si accende solo se hai cambiato qualcosa; Esci chiede se ci sono modifiche; Elimina chiede conferma. */
+const ICB = {
+  fatto:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  arrivo:'<path d="M4 12h11M11 7l5 5-5 5"/><path d="M20 4v16"/>',
+  uscita:'<path d="M9 12h11M16 7l5 5-5 5"/><path d="M4 4v16"/>',
+  bici:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6"/>',
+  euro:'<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><path d="M4 10.5h9M4 13.5h9"/>',
+  conto:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  letto:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  camera:'<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2"/><path d="M7 9V6h4v3"/>'
+};
+const svgB = (p, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.3) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+function scegliChip(f, nome, v){ const c = f.querySelector('[data-chips="' + nome + '"] [data-v="' + v + '"]'); if (c) c.click(); }
+function barraUnica(dentro, cfg){
+  const f = dentro && dentro.closest ? dentro.closest(".foglio") : null; if (!f) return;
+  const v = f.closest(".velo");
+  const vecchia = f.querySelector(".barraU"); if (vecchia) vecchia.remove();
+  // i vecchi bottoni restano (fanno il lavoro), ma non si vedono
+  (cfg.nascondi || []).forEach(s => f.querySelectorAll(s).forEach(el => {
+    el.classList.add("nascosto");
+    const r = el.parentElement;
+    if (r && r.classList.contains("riga") && [...r.children].every(x => x.classList.contains("nascosto"))) r.classList.add("nascosto");
+  }));
+  let sporco = false;
+  const b = document.createElement("div"); b.className = "barraU";
+  const g = cfg.grande;
+  b.innerHTML = '<button type="button" class="bGrande' + (g ? '' : ' vuoto') + '"' + (g ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + (g ? svgB(ICB[g.ic] || ICB.fatto, 2.4) + '<b>' + esc(g.testo) + '</b>' : '') + '</button>' +
+    '<button type="button" class="bTasto bEsci"><span>' + svgB('<path d="M6 6l12 12M18 6L6 18"/>', 2.2) + '</span><small>Esci</small></button>' +
+    '<button type="button" class="bTasto bSalva" disabled><span>' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4) + '</span><small>Salva</small></button>' +
+    '<button type="button" class="bTasto bElimina' + (cfg.elimina ? '' : ' vuoto') + '"' + (cfg.elimina ? '' : ' tabindex="-1" aria-hidden="true"') + '><span>' + svgB('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 2) + '</span><small>Elimina</small></button>';
+  f.appendChild(b);
+  const bs = b.querySelector(".bSalva");
+  const accendi = () => { bs.disabled = !cfg.salva || !(sporco || cfg.nuovo); };
+  const segna = () => { if (!sporco) { sporco = true; accendi(); } };
+  accendi();
+  f.addEventListener("input", e => { if (!b.contains(e.target)) segna(); });
+  f.addEventListener("change", e => { if (!b.contains(e.target)) segna(); });
+  f.addEventListener("click", e => { if (!b.contains(e.target) && e.target.closest(".chip, [data-meno], [data-piu], [data-xq], .chipm")) segna(); });
+  const chiudi = () => { if ($("fogli").children.length > 1 && v) v.remove(); else chiudiFogli(); };
+  const esci = () => {
+    if (!sporco || !cfg.salva) { chiudi(); return; }
+    const d = foglio("Hai cambiato qualcosa", '<p style="margin-top:0">Vuoi tenere le modifiche?</p><div class="domU"><button class="btn verde" type="button" data-d="s">Salva</button><button class="btn" type="button" data-d="e">Esci senza salvare</button><button class="btn" type="button" data-d="r">Resta qui</button></div>');
+    d.addEventListener("click", e => { const x = e.target.closest("[data-d]"); if (!x) return; d.closest(".velo").remove(); if (x.dataset.d === "s") bs.click(); else if (x.dataset.d === "e") chiudi(); });
+  };
+  // anche la X in alto, la freccia e il tocco fuori chiedono, se ci sono modifiche
+  if (v) v.addEventListener("click", e => { if (sporco && cfg.salva && (e.target === v || e.target.closest(".foglio h2 .chiudi") || e.target.closest(".foglio h2 .indF")) && e.target.closest(".velo") === v) { e.stopImmediatePropagation(); e.preventDefault(); esci(); } }, true);
+  b.querySelector(".bEsci").addEventListener("click", esci);
+  bs.addEventListener("click", () => { if (bs.disabled) return; if (typeof cfg.salva === "function") cfg.salva(); else { const o = f.querySelector(cfg.salva); if (o) o.click(); } sporco = false; setTimeout(accendi, 50); });
+  if (g) b.querySelector(".bGrande").addEventListener("click", e => { const x = e.currentTarget; x.classList.add("pop"); setTimeout(() => x.classList.remove("pop"), 400); g.fai(); });
+  if (cfg.elimina) b.querySelector(".bElimina").addEventListener("click", () => {
+    const d = foglio("Eliminare?", '<p style="margin-top:0">Elimini ' + esc(cfg.elimina.cosa) + '.</p><div class="domU"><button class="btn rosso" type="button" data-d="si">Sì, elimina</button><button class="btn" type="button" data-d="no">No</button></div>');
+    d.addEventListener("click", e => { const x = e.target.closest("[data-d]"); if (!x) return; d.closest(".velo").remove(); if (x.dataset.d === "si") cfg.elimina.fai(); });
+  });
+}
 function chips(nome, scelte, val){
   return '<div class="scelte" data-chips="' + nome + '">' + scelte.map(s => '<button type="button" class="chip" data-v="' + esc(s[0]) + '" aria-pressed="' + (s[0] === val) + '">' + esc(s[1]) + '</button>').join("") + '</div>';
 }
@@ -1466,6 +1540,7 @@ function formPresenza(p){
   suggerisci(f);
   const agg = () => $("fBraccBox").classList.toggle("nascosto", valChip(f, "tipo") !== "ludoteca");
   f.querySelector('[data-chips="tipo"]').addEventListener("change", agg); agg();
+  barraUnica($("fSalva"), {salva:"#fSalva", nuovo:true, nascondi:["#fSalva"]});
   $("fSalva").addEventListener("click", () => {
     const r = {tipo:valChip(f, "tipo"), nome:$("fNome").value.trim(), adulto:$("fAdulto").value.trim(), telefono:$("fTel").value.trim(), camera:$("fCam").value.trim(), nota:$("fNota").value.trim(), braccialetto:$("fBracc").checked, bambino:f.dataset.bambino || "", prenotazione:p.prenotazione || ""};
     if (!r.nome) { $("fErr").textContent = "Manca il nome del bambino."; return; }
@@ -1486,6 +1561,8 @@ function apriPresenza(p){
         : '<div class="avviso">Ritirato alle ' + esc(oraDi(p.uscita)) + ' (' + esc(p.ritirato) + '). Ricordati di togliere il braccialetto.</div><label class="sw"><input type="checkbox" id="fTolto"> Ho tolto il braccialetto</label><button class="btn pieno" type="button" id="fConferma" style="width:100%;margin-top:12px">Conferma</button>') : '') +
     '<div class="err" id="fErr"></div>');
   const manda = (r, chiudi) => salva("presenze", Object.assign({id:p.id}, r)).then(x => { if (!x || !x.ok) { $("fErr").textContent = (x && x.errore) || "Non salvato."; return; } if (chiudi) chiudiFogli(); else $("fErr").innerHTML = '<span class="ok">Salvato.</span>'; caricaAnim(); });
+  barraUnica($("fErr"), {salva: gest ? "#fSalvaNota" : null, nascondi:["#fSalvaNota", "#fUscita", "#fConferma"],
+    grande: !gest ? null : $("fUscita") ? {testo:"Ritirato", ic:"uscita", fai:() => $("fUscita").click()} : $("fConferma") ? {testo:"Braccialetto tolto", ic:"fatto", fai:() => { $("fTolto").checked = true; $("fConferma").click(); }} : null});
   if ($("fSalvaNota")) $("fSalvaNota").addEventListener("click", () => manda({nota:$("fNota").value}));
   if ($("fUscita")) $("fUscita").addEventListener("click", () => {
     if (lud && !$("fTolto").checked) { if (!confirmLocal("Il braccialetto non è ancora tolto: segno il ritiro e lo lascio in elenco come promemoria?")) return; }
@@ -1500,6 +1577,7 @@ function formNursery(p){
     '<label class="campo" for="fNota">Nota</label><textarea id="fNota">' + esc(p.nota || "") + '</textarea><div class="err" id="fErr"></div>' +
     '<button class="btn pieno" type="button" id="fSalva" style="width:100%">Salva la prenotazione</button>');
   suggerisci(f);
+  barraUnica($("fSalva"), {salva:"#fSalva", nuovo:!p.id, nascondi:["#fSalva"]});
   $("fSalva").addEventListener("click", () => {
     const r = {id:p.id, data:$("fData").value, ora:$("fOra").value, nome:$("fNome").value.trim(), adulto:$("fAdulto").value.trim(), telefono:$("fTel").value.trim(), camera:$("fCam").value.trim(), nota:$("fNota").value.trim(), stato:p.stato || "Prenotato", bambino:f.dataset.bambino || ""};
     $("fSalva").disabled = true;
@@ -1511,6 +1589,9 @@ function apriPrenNursery(p){
   const f = foglio(p.nome, '<p class="piccolo" style="margin-top:0">' + esc(itLungo(p.data)) + (p.ora ? ' alle ' + esc(p.ora) : '') + (p.camera ? ' · camera ' + esc(p.camera) : '') + ' · ' + esc(p.stato) + '</p>' +
     '<p>' + esc(p.adulto || "") + (p.telefono ? ' · <a href="tel:' + esc(p.telefono.replace(/\s/g, "")) + '">' + esc(p.telefono) + '</a>' : '') + '</p>' + (p.nota ? '<p class="piccolo">' + esc(p.nota) + '</p>' : '') +
     (gest && p.stato === "Prenotato" ? '<div class="riga"><button class="btn pieno" type="button" id="fArr">È arrivato</button><button class="btn" type="button" id="fMod">Modifica</button><button class="btn rosso" type="button" id="fAnn">Annulla prenotazione</button></div>' : '') + '<div class="err" id="fErr"></div>');
+  barraUnica($("fErr") || $("fMod") || $("fArr"), {nascondi:["#fArr", "#fAnn"],
+    grande: $("fArr") ? {testo:"È arrivato", ic:"arrivo", fai:() => $("fArr").click()} : null,
+    elimina: $("fAnn") ? {cosa:"la prenotazione nursery di " + p.nome, fai:() => $("fAnn").click()} : null});
   if ($("fArr")) $("fArr").addEventListener("click", () => { chiudiFogli(); formPresenza({tipo:"nursery", nome:p.nome, adulto:p.adulto, telefono:p.telefono, camera:p.camera, nota:p.nota, bambino:p.bambino, prenotazione:p.id}); });
   if ($("fMod")) $("fMod").addEventListener("click", () => { chiudiFogli(); formNursery(p); });
   if ($("fAnn")) $("fAnn").addEventListener("click", () => salva("nursery", Object.assign({}, p, {stato:"Annullato"})).then(x => { if (x && x.ok) { chiudiFogli(); disegnaAnim(); } else $("fErr").textContent = (x && x.errore) || "Non salvato."; }));
@@ -1521,6 +1602,7 @@ function apriBimbo(b){
     campo("fNome", "Nome", "text", b.nome, db ? '' : ' readonly') + '<div class="duecol"><div>' + campo("fAdulto", "Adulto", "text", b.adulto, db ? '' : ' readonly') + '</div><div>' + campo("fTel", "Telefono", "tel", b.telefono, db ? '' : ' readonly') + '</div></div>' +
     campo("fCam", "Ultima camera", "text", b.camera, db ? '' : ' readonly') + '<label class="campo" for="fNote">Note</label><textarea id="fNote"' + (db ? '' : ' readonly') + '>' + esc(b.note || "") + '</textarea>' +
     (db ? '<button class="btn pieno" type="button" id="fSalva" style="width:100%;margin-top:12px">Salva</button>' : '') + '<div class="err" id="fErr"></div>');
+  barraUnica($("fSalva"), {salva:"#fSalva", nascondi:["#fSalva"]});
   if ($("fSalva")) $("fSalva").addEventListener("click", () => salva("bambini", {id:b.id, nome:$("fNome").value, adulto:$("fAdulto").value, telefono:$("fTel").value, camera:$("fCam").value, note:$("fNote").value}).then(x => { if (x && x.ok) { chiudiFogli(); $("anCerca").dispatchEvent(new Event("input")); } else $("fErr").textContent = (x && x.errore) || "Non salvato."; }));
 }
 document.addEventListener("click", e => {
@@ -1713,6 +1795,11 @@ function formNoleggio(n){
   };
   f.addEventListener("input", calc); f.addEventListener("change", calc); calc();
   if (ro) f.querySelectorAll(".chip").forEach(c => c.disabled = true);
+  // Bottone grande: Consegnata (prenotata -> fuori), poi Rientrata (fuori -> riconsegnata)
+  const salvaStato = st => { scegliChip($("fSalva").closest(".foglio"), "stato", st); $("fSalva").click(); };
+  barraUnica($("fSalva"), {salva:"#fSalva", nuovo:!n.id, nascondi:["#fSalva"],
+    grande: !n.id ? null : n.stato === "Prenotato" ? {testo:"Consegnata", ic:"bici", fai:() => salvaStato("In corso")} : n.stato === "In corso" ? {testo:"Rientrata", ic:"bici", fai:() => salvaStato("Restituito")} : null,
+    elimina: n.id && n.stato !== "Annullato" ? {cosa:"il noleggio della camera " + (n.camera || ""), fai:() => salvaStato("Annullato")} : null});
   if ($("fSalva")) $("fSalva").addEventListener("click", () => {
     const r = {id:n.id, bici:$("fBici").value, camera:$("fCam").value.trim(), cognome:$("fCogn").value.trim(), dal:$("fDal").value, al:$("fAl").value, plus:$("fPlus").checked, stato:valChip(f, "stato"), note:$("fNote").value.trim()};
     if (!r.bici) { $("fErr").textContent = "Scegli la bici."; return; }
@@ -1740,6 +1827,7 @@ function formBici(b){
     '<label class="sw" style="margin-top:8px"><input type="checkbox" id="fAtt"' + (b.id ? (b.attiva === "si" ? ' checked' : '') : ' checked') + '> In servizio (si può noleggiare)</label>' +
     (b.manut ? '<label class="sw" style="margin-top:8px;padding:10px;border-radius:12px;background:#fde3e8"><input type="checkbox" id="fSblocca"> È in manutenzione: rimettila disponibile senza aspettare la chiusura del lavoro</label>' : '') +
     '<label class="campo" for="fNote">Note</label><textarea id="fNote">' + esc(b.note || "") + '</textarea><div class="err" id="fErr"></div><button class="btn pieno" type="button" id="fSalva" style="width:100%">Salva</button>');
+  barraUnica($("fSalva"), {salva:"#fSalva", nuovo:!b.id, nascondi:["#fSalva"]});
   $("fSalva").addEventListener("click", async () => {
     const da = Math.round(+$("fNum").value), a = $("fNumA") && $("fNumA").value ? Math.round(+$("fNumA").value) : da;
     if (!(da > 0) || a < da || a - da > 200) { $("fErr").textContent = "Controlla i numeri."; return; }
@@ -1933,6 +2021,8 @@ function formExtra(r){
   box.addEventListener("change", agg); box.addEventListener("input", agg); agg();
   if (ro) box.querySelectorAll("input,button").forEach(x => { if (!x.closest(".chiudi")) x.disabled = true; });
   const fine = () => { chiudiFogli(); apriRisto(); };
+  barraUnica(q("#rxSalva"), {salva:"#rxSalva", nuovo:!r.id, nascondi:["#rxSalva", "#rxAnn"],
+    elimina: q("#rxAnn") ? {cosa:"l'addebito extra" + (r.camera ? " della camera " + r.camera : ""), fai:() => q("#rxAnn").click()} : null});
   if (q("#rxSalva")) q("#rxSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.descrizione) { q("#rxErr").textContent = "Scrivi cosa addebitare."; return; }
@@ -2022,6 +2112,10 @@ function formRisto(box, r, fatto){
   if (add) { let n = 0; box.querySelectorAll(".passo:not(.nascosto) > b").forEach(b => { b.textContent = b.textContent.replace(/^\d+\./, ++n + "."); }); }
   if (add && !valChip(box, "ora")) { const d = oraIT(); r.ora = pad(d.getHours()) + ":" + pad(d.getMinutes() - d.getMinutes() % 15); }
   if (ro) box.querySelectorAll("input,textarea,button.chip,.pm button,#rCambiaP").forEach(x => x.disabled = true);
+  const salvaPagR = st => { scegliChip(box, "stato", st); q("#rSalva").click(); };
+  barraUnica(q("#rSalva"), {salva:"#rSalva", nuovo:!r.id, nascondi:["#rSalva", "#rAnn"],
+    grande: r.id && r.stato === "Da pagare" ? (r.tipo === "interno" ? {testo:"In camera", ic:"camera", fai:() => salvaPagR("In camera")} : {testo:"Pagato", ic:"euro", fai:() => salvaPagR("Pagato")}) : null,
+    elimina: q("#rAnn") ? {cosa:"la prenotazione di " + (r.nome || "questo ospite"), fai:() => q("#rAnn").click()} : null});
   if (q("#rSalva")) q("#rSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.servizio) { q("#rErr").textContent = "Scegli il servizio."; return; }
@@ -2106,6 +2200,9 @@ function apriConsegna(r){
       (r.stato === "Chiusa" && (r.da === IO.nome || puo("consegne","tutte")) ? '<button class="btn" type="button" id="coRiapri">Riapri</button>' : '') +
       ((r.da === IO.nome || puo("consegne","tutte")) && r.stato !== "Chiusa" ? '<button class="btn" type="button" id="coMod">Modifica</button><button class="btn rosso" type="button" id="coAnn">Annulla</button>' : '') + '</div>');
   const q = s => f.querySelector(s);
+  barraUnica(f.firstElementChild, {nascondi:["#coAz1", "#coAnn"],
+    grande: q("#coAz1") ? {testo:r.tipo === "leggere" ? "Letto" : r.tipo === "fare" ? "Fatto" : "Chiusa", ic:r.tipo === "leggere" ? "letto" : "fatto", fai:() => q("#coAz1").click()} : null,
+    elimina: q("#coAnn") ? {cosa:"la consegna \"" + r.titolo + "\"", fai:() => q("#coAnn").click()} : null});
   if (q("#coAz1")) q("#coAz1").addEventListener("click", () => azioneConsegna(r.id, r.tipo === "leggere" ? "letto" : r.tipo === "fare" ? "fatto" : "chiudi", q("#coAz1"), q("#coNotaCh") ? q("#coNotaCh").value.trim() : ""));
   if (q("#coRiapri")) q("#coRiapri").addEventListener("click", () => azioneConsegna(r.id, "riapri", q("#coRiapri")));
   if (q("#coAnn")) q("#coAnn").addEventListener("click", () => azioneConsegna(r.id, "annulla", q("#coAnn")));
@@ -2138,6 +2235,7 @@ function formConsegna(r){
     const spiega = () => { q("#coSpiega").textContent = {fare:"Qualcuno la fa e la segna come fatta: da lì passa tra le fatte per tutti.", leggere:"Ognuno dei destinatari la deve aprire e spuntare \"ho letto e capito\". Si vede chi l'ha letta.", nota:"Resta visibile, anche nei giorni dopo, finché qualcuno non la chiude (es. una prenotazione da tenere d'occhio).", altro:"Quando non è nessuna delle altre: resta aperta finché qualcuno non la chiude."}[valChip(f, "ctipo")] || ""; };
     f.addEventListener("change", spiega); spiega();
     f.addEventListener("click", e => { const m = e.target.closest(".chipm"); if (m) { m.setAttribute("aria-pressed", m.getAttribute("aria-pressed") !== "true"); if (m.dataset.dt && m.getAttribute("aria-pressed") === "true") f.querySelectorAll("[data-dg],[data-dp]").forEach(x => x.setAttribute("aria-pressed", "false")); else if (!m.dataset.dt) q('[data-dt="tutti"]').setAttribute("aria-pressed", "false"); } });
+    barraUnica(q("#cSalva"), {salva:"#cSalva", nuovo:!r.id, nascondi:["#cSalva"]});
     q("#cSalva").addEventListener("click", () => {
       const sel = a => [...f.querySelectorAll("[" + a + "][aria-pressed=true]")].map(x => x.getAttribute(a));
       const x = {id:r.id, tipo:valChip(f, "ctipo"), prio:valChip(f, "cprio") || "Media", titolo:q("#cTit").value.trim(), testo:q("#cTesto").value.trim(), data:q("#cData").value, rif:q("#cRif").value.trim(),
@@ -2324,6 +2422,10 @@ function formMassa(box, r, fatto){
   disTr(); disOre(); agg();
   if (ro) box.querySelectorAll("input,textarea,button.chip").forEach(x => x.disabled = true);
   const leggi = () => ({id:r.id, cliente:valChip(box, "cl"), tratt:valChip(box, "tr"), upgrade:valChip(box, "up"), data:q("#xMData").value, ora:valChip(box, "ora"), nome:q("#xMNome").value.trim(), cognome:q("#xMCogn").value.trim(), camera:q("#xMCam").value.trim(), cel:q("#xMCel").value.trim() === "+39" ? "" : q("#xMCel").value.trim(), email:q("#xMMail").value.trim(), lingua:valChip(box, "mlin"), nota:q("#xMNota").value.trim(), pagamento:valChip(box, "mpag"), modo:valChip(box, "mmodo")});
+  const fattoM = box.querySelector('[data-maz="fatto"]'), annM = box.querySelector('[data-maz="annulla"]');
+  barraUnica(box, {salva:q("#xMSalva") ? "#xMSalva" : null, nuovo:nuovo, nascondi:["#xMSalva", '[data-maz="fatto"]', '[data-maz="annulla"]'],
+    grande: fattoM ? {testo:"Fatto", ic:"fatto", fai:() => fattoM.click()} : (!nuovo && r.pagamento === "Da pagare" && +r.importo && q("#xMSalva")) ? {testo:"Pagato", ic:"euro", fai:() => { scegliChip(box, "mpag", "Pagato"); q("#xMSalva").click(); }} : null,
+    elimina: annM ? {cosa:"il massaggio di " + r.nome + " " + r.cognome + " del " + it(r.data) + " alle " + r.ora, fai:() => annM.click()} : null});
   if (q("#xMSalva")) q("#xMSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.ora) { q("#xMErr").textContent = "Scegli l'orario."; return; }
@@ -2344,6 +2446,7 @@ function formMassa(box, r, fatto){
 // Disponibilità: la massaggiatrice mette le fasce orarie (dal +), qui c'è l'elenco delle prossime.
 function formDispM(){
   const f = foglio("Disponibilità della massaggiatrice", '<div class="duecol"><div>' + campo("xDGiorno", "Giorno", "date", MS.data) + '</div><div><label class="campo" for="xDRip">Ripeti ogni settimana</label><select id="xDRip">' + [0,1,2,3,4,6,8,12,16,20].map(n => '<option value="' + n + '">' + (n ? "per altre " + n + " settimane" : "solo quel giorno") + '</option>').join("") + '</select></div></div><div class="duecol"><div>' + campo("xDDalle", "Dalle", "time", "15:00") + '</div><div>' + campo("xDAlle", "Alle", "time", "19:00") + '</div></div><div class="err" id="xDErr"></div><button class="btn pieno" type="button" id="xDAgg" style="width:100%">Aggiungi</button>');
+  barraUnica($("xDAgg"), {salva:"#xDAgg", nuovo:true, nascondi:["#xDAgg"]});
   $("xDAgg").addEventListener("click", () => {
     const x = {data:$("xDGiorno").value, dalle:$("xDDalle").value, alle:$("xDAlle").value, ripeti:+$("xDRip").value};
     if (!x.data || !x.dalle || !x.alle || x.alle <= x.dalle) { $("xDErr").textContent = "Controlla giorno e orari."; return; }
@@ -2421,6 +2524,8 @@ function formUscita(u){
   const f = foglio(u.id ? "Modifica uscita" : "Nuova uscita", campo("xUNomeE", "Nome dell'uscita", "text", u.nome, ' placeholder="es. Uscita al tramonto"') + '<div class="duecol"><div>' + campo("xUData", "Giorno", "date", u.data) + '</div><div>' + campo("xUOra", "Partenza", "time", u.ora) + '</div></div>' + campo("xUPosti", "Posti", "number", u.posti, ' min="1" max="200"') + '<label class="campo" for="xUNotaE">Note (ritrovo, cosa portare...)</label><textarea id="xUNotaE">' + esc(u.nota || "") + '</textarea><div class="err" id="xUErr"></div><div class="riga"><button class="btn pieno" type="button" id="xUSalvaE">Salva</button>' + (u.id && u.stato !== "Annullata" ? '<button class="btn rosso" type="button" id="xUAnnE">Annulla l\'uscita</button>' : '') + '</div>');
   const q = s => f.querySelector(s);
   const manda = st => { q("#xUSalvaE").disabled = true; salva("barca_uscite", {id:u.id, nome:q("#xUNomeE").value.trim(), data:q("#xUData").value, ora:q("#xUOra").value, posti:+q("#xUPosti").value, nota:q("#xUNotaE").value.trim(), stato:st}).then(y => { if (!y || !y.ok) { q("#xUErr").textContent = (y && y.errore) || "Non salvata."; q("#xUSalvaE").disabled = false; return; } chiudiFogli(); caricaBarca(); }); };
+  barraUnica(q("#xUSalvaE"), {salva:"#xUSalvaE", nuovo:!u.id, nascondi:["#xUSalvaE", "#xUAnnE"],
+    elimina: q("#xUAnnE") ? {cosa:"l'uscita \"" + (u.nome || "") + "\" del " + it(u.data || oggi()) + " (le prenotazioni restano nello storico)", fai:() => q("#xUAnnE").click()} : null});
   q("#xUSalvaE").addEventListener("click", () => manda(u.stato === "Annullata" ? "Annullata" : "Aperta"));
   if (q("#xUAnnE")) q("#xUAnnE").addEventListener("click", () => manda("Annullata"));
 }
@@ -2469,6 +2574,10 @@ function formBarca(u, r){
     q("#xBInvia").disabled = true; q("#xBErr").textContent = "";
     invia(r.id, em).then(y => { q("#xBInvia").disabled = false; if (y && y.ok) { r.istruzioni = y.riga.istruzioni; r.email = em; q("#xBInvia").textContent = "Mandata"; } else q("#xBErr").textContent = (y && y.errore) || "Mail non partita."; });
   });
+  const annB = f.querySelector('[data-baz="annulla"]');
+  barraUnica(q("#xBSalva") || q("#xBErr"), {salva:q("#xBSalva") ? "#xBSalva" : null, nuovo:nuovo, nascondi:["#xBSalva", '[data-baz="annulla"]'],
+    grande: !nuovo && r.pagamento === "Da pagare" && q("#xBSalva") ? {testo:"Pagato", ic:"euro", fai:() => { scegliChip(f, "bpag", "Pagato"); q("#xBSalva").click(); }} : null,
+    elimina: annB ? {cosa:"la prenotazione di " + r.nome + " " + r.cognome + " sull'uscita del " + it(u.data), fai:() => annB.click()} : null});
   if (q("#xBSalva")) q("#xBSalva").addEventListener("click", () => {
     const x = leggi();
     if (!x.nome || !x.cognome) { q("#xBErr").textContent = "Servono nome e cognome."; return; }
@@ -2648,6 +2757,7 @@ function formManut(m, poi){
   };
   $("mProb").addEventListener("focus", sugg); $("mProb").addEventListener("input", sugg);
   $("mSugg").addEventListener("click", e => { const c = e.target.closest("[data-prob]"); if (c) { $("mProb").value = c.dataset.prob; $("mSugg").innerHTML = ""; } });
+  barraUnica($("mSalva"), {salva:"#mSalva", nuovo:true, nascondi:["#mSalva"]});
   $("mSalva").addEventListener("click", () => {
     const r = {bici:m.bici || "", zona:valChip(f, "zona") || (m.bici ? "Biciclette" : ""), luogo:$("mLuogo").value.trim(), problema:$("mProb").value.trim(), note:$("mNote").value.trim(), priorita:valChip(f, "prio"), quando:$("mQuando").value, assegnato:$("mAss") ? $("mAss").value : "", foto:fotoN};
     if (!r.problema) { $("mErr").textContent = "Scrivi qual è il problema."; return; }
@@ -2689,8 +2799,16 @@ function apriManut(id){
     caricaFoto(f);
     gestisciFoto("dFoto", fotoR);
     const salvaPQ = () => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, priorita:valChip(f, "dPrio"), quando:$("dQuando").value}}).then(y => { $("dErr").innerHTML = y && y.ok ? '<span class="ok">Salvato.</span>' : esc((y && y.errore) || "Non salvato."); caricaManut(); });
-    if ($("dQuando")) { $("dQuando").addEventListener("change", salvaPQ); f.querySelector('[data-chips="dPrio"]').addEventListener("change", salvaPQ); }
-    if ($("dAss")) $("dAss").addEventListener("change", () => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, assegnato:$("dAss").value}}).then(y => { $("dErr").innerHTML = y && y.ok ? '<span class="ok">Assegnazione salvata.</span>' : esc((y && y.errore) || "Non salvata."); caricaManut(); }));
+    // Salva: chi ci lavora, priorita', quando, e la risposta (testo, foto, stato) se c'e'.
+    const salvaTutto = async () => {
+      $("dErr").textContent = fotoR.length ? "Mando le foto..." : "Salvo...";
+      if (lav && $("dAss")) { const y = await chiama({az:"app_manut_salva", t:T, riga:{id:m.id, assegnato:$("dAss").value, priorita:valChip(f, "dPrio"), quando:$("dQuando").value}}); if (!y || !y.ok) { $("dErr").textContent = (y && y.errore) || "Non salvato."; return; } }
+      const st = lav ? valChip(f, "dStato") : "", testo = $("dTesto").value.trim();
+      if (testo || fotoR.length || (st && st !== m.stato)) { const y = await chiama({az:"app_manut_msg", t:T, rif:m.id, testo, foto:fotoR, stato:st !== m.stato ? st : ""}); if (!y || !y.ok) { $("dErr").textContent = (y && y.errore) || "Non salvato."; return; } }
+      chiudiFogli(); caricaManut();
+    };
+    barraUnica($("dErr"), {salva:salvaTutto, nascondi:["#dManda"],
+      grande: lav && m.stato !== "Fatto" && m.stato !== "Non risolto" ? {testo:"Fatto", ic:"fatto", fai:() => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, stato:"Fatto"}}).then(y => { if (y && y.ok) { chiudiFogli(); caricaManut(); } else $("dErr").textContent = (y && y.errore) || "Non salvato."; })} : null});
     $("dManda").addEventListener("click", () => {
       const st = lav ? valChip(f, "dStato") : "";
       $("dManda").disabled = true; $("dErr").textContent = fotoR.length ? "Mando le foto..." : "";
