@@ -1055,7 +1055,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-150312";
+const VERSIONE = "20261208-151400";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -2271,6 +2271,8 @@ function apriRinunce(){
     if (!x || !x.ok) { $("rnCorpo").innerHTML = '<div class="vuoto">Non riesco a caricare le rinunce.</div>'; return; }
     RN.righe = x.righe || []; RN.stat = x.stat || ""; RN.ore = +x.oreRosso || 24; RN.lavora = !!(x.io && x.io.lavora);
     disegnaRinunce();
+    // Link delle mail (?s=rinunce&id=riga): apre subito quella scheda.
+    if (ID_URL && !idAperto) { const r = RN.righe.find(y => String(y.r) === String(ID_URL)); if (r && r.k) { idAperto = true; apriRinuncia("/preventivo/scheda.html?r=" + encodeURIComponent(r.r) + "&k=" + encodeURIComponent(r.k), (r.n + " " + r.cg).trim() || "Rinuncia"); } }
   }).catch(() => { $("rnCorpo").innerHTML = '<div class="vuoto">Connessione assente. Riprova.</div>'; });
 }
 // Giorno in cui la rinuncia e' stata chiusa: la data piu' recente fra i segni di lavorazione ("... 08/12/2026 10:15 (Jessica, scheda)").
