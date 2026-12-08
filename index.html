@@ -167,6 +167,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .chiAv.chiGr{background:#fff;color:#6b7b66}.chiAv.chiGr svg{width:17px;height:17px}
 .chiFr{display:flex;align-items:center;color:#b5aea1}.chiFr svg{width:15px;height:15px}
 .riTx .chiRiga{align-self:flex-start;margin:6px 0 0}.riTx .chiAv{width:28px;height:28px;font-size:11px}
+.rapidi .chiSx{margin-right:auto;align-self:center;display:flex}
 .chiFum{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:5}
 .chTipi{display:grid;gap:8px;margin:12px 0}.chTipo{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:8px;align-items:center}.chTipo .scelte{margin:0}
 @media (max-width:560px){.chTipo{grid-template-columns:1fr}}
@@ -355,6 +356,17 @@ input::-webkit-date-and-time-value{text-align:left}
 .antRiga .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.antRiga b,.antRiga small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.antRiga b{font-size:15px}.antRiga small{font-size:13px;color:var(--tenue)}
 .antRiga .va{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center}
 .antRiga .urg{color:#c4321c}
+/* Home nuova (08/12): righe come le schede, striscia Oggi */
+.antRiga{border-left:5px solid #d9d4c8;padding:10px 0 10px 12px;margin:2px 0}
+.antRiga .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.antRiga .tx .dove{font-size:14px;font-weight:700;color:var(--ink)}
+.antRiga .antChi{flex:none}.antRiga .antChi .chiRiga{margin:0}.antRiga .antChi .chiAv{width:28px;height:28px;font-size:11px}
+.antRiga .antApri{flex:none;width:44px!important}.antRiga .antApri > span{width:40px;height:40px}
+.antLista{max-height:430px}
+.oggiStr{display:flex;gap:8px;overflow-x:auto;margin:12px -2px 0;padding:2px 2px 4px;scrollbar-width:none}.oggiStr::-webkit-scrollbar{display:none}
+.oggiN{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;border:1px solid var(--bordo);background:var(--card);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.oggiN .oggiIco{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center}.oggiN .oggiIco svg{width:19px;height:19px}
+.oggiN b{display:block;font-size:20px;line-height:1.1}.oggiN small{display:block;font-size:12px;color:var(--tenue);white-space:nowrap}
 .repTit{margin:20px 2px 10px;font-size:16px}
 .reparti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}
 @media (min-width:600px){.reparti{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -480,12 +492,13 @@ button,a,.chip{touch-action:manipulation}
   .rep .contaT{min-width:26px;height:26px;border-radius:13px;font-size:13px;top:-6px;right:-6px}
 }
 @media (min-width:1100px){
-  #vMenu:not(.nascosto){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;align-items:start}
-  #vMenu>.oggiData,#vMenu>#ciao{grid-column:1/-1}
-  #vMenu>.repTesta{grid-column:1;grid-row:3;margin-top:14px}
-  #vMenu>.reparti{grid-column:1;grid-row:4}
-  #vMenu>.legenda{grid-column:1;grid-row:5}
-  #vMenu>#antBox{grid-column:2;grid-row:3/6;position:sticky;top:84px;margin-top:14px}
+  #vMenu:not(.nascosto){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:28px;align-items:start}
+  #vMenu>.oggiData,#vMenu>#ciao,#vMenu>#oggiStr{grid-column:1/-1}
+  #vMenu>#oggiStr{grid-row:3}
+  #vMenu>.repTesta{grid-column:1;grid-row:4;margin-top:14px}
+  #vMenu>.reparti{grid-column:1;grid-row:5}
+  #vMenu>.legenda{grid-column:1;grid-row:6}
+  #vMenu>#antBox{grid-column:2;grid-row:4/7;position:sticky;top:84px;margin-top:14px}
   #antBox .antLista{max-height:calc(100vh - 200px)!important}
 }
 @media (min-width:900px){
@@ -572,6 +585,7 @@ button,a,.chip{touch-action:manipulation}
 <section id="vMenu" class="nascosto">
   <p class="oggiData" id="ciaoSub"></p>
   <h1 id="ciao" style="margin-top:2px"></h1>
+  <div class="oggiStr nascosto" id="oggiStr"></div>
   <div class="ant" id="antBox">
     <div class="antTesta"><h2>In evidenza</h2><button class="mini nascosto" type="button" id="antScegli" aria-label="Scegli cosa mettere in evidenza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Scegli</button></div>
     <div class="antLista" id="antLista"><div class="vuoto">Carico...</div></div>
@@ -997,7 +1011,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-095052";
+const VERSIONE = "20261208-101038";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1371,13 +1385,13 @@ function disegnaMenu(){
 }
 // Numeri sulle tessere: rosso = cose da fare, grigio = attive adesso
 // I numeri arrivano una volta e servono sia alle tessere della home sia al menu a sinistra.
-let ANT = null;
+let ANT = null, OGGI = null;
 function conteggi(subito){
   if (!subito && Date.now() - CNT_T < 60000) return;
   CNT_T = Date.now();
   chiama({az:"app_conteggi", t:T}).then(x => {
     if (!x || !x.ok) return;
-    CNT = x.c || {}; ANT = x.ant || [];
+    CNT = x.c || {}; ANT = x.ant || []; OGGI = x.oggi || null;
     if (!$("vMenu").classList.contains("nascosto")) { disegnaAnteprima(ANT); disegnaNumeri(); }
     disegnaCassetto();
   });
@@ -1396,11 +1410,33 @@ function disegnaNumeri(){
 }
 setInterval(() => { if (IO && !document.hidden) conteggi(true); }, 120000);
 // Anteprima della home: le cose da gestire delle sezioni scelte per il gruppo, urgenti in cima.
+// Home (Ale, 08/12): le urgenti una per riga in cima; il resto di una sezione, se sono tante, in una riga sola ("6 addebiti da fare").
+// Righe come le schede: barretta col colore dell'urgenza, titolo intero, luogo, pallini di chi c'entra, tondo Apri.
+const GRUPPO_ANT = {addebiti:["addebito da fare","addebiti da fare"], manut:["lavoro da fare","lavori da fare"], consegne:["consegna","consegne"], bici:["bici da gestire","bici da gestire"], massa:["massaggio oggi","massaggi oggi"], barca:["uscita in barca oggi","uscite in barca oggi"]};
 function disegnaAnteprima(l){
-  const nomi = Object.fromEntries(SEZ.map(s => [s.k, s.t]));
-  $("antLista").innerHTML = l.length ? l.map(a => '<button class="antRiga" type="button" data-ant="' + esc(a.sez) + '" data-antid="' + esc(a.id) + '">' + icoSez(a.sez, "ico") +
-    '<span class="tx"><b>' + (a.urg ? '<span class="urg">Urgente · </span>' : '') + esc(a.titolo) + '</b><small>' + esc([nomi[a.sez], a.sub].filter(Boolean).join(" · ")) + '</small></span><span class="va">Apri</span></button>').join("")
-    : '<div class="vuoto" style="padding:14px 0">Niente da gestire adesso.</div>';
+  const urg = l.filter(a => a.urg), resto = l.filter(a => !a.urg), per = {};
+  resto.forEach(a => (per[a.sez] = per[a.sez] || []).push(a));
+  const righe = urg.map(a => ({a}));
+  Object.keys(per).forEach(k => { const v = per[k]; if (v.length >= 3 && GRUPPO_ANT[k]) righe.push({g:k, v}); else v.forEach(a => righe.push({a})); });
+  const apri = '<span class="tc tcApri antApri"><span>' + svgB('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.3) + '</span></span>';
+  const col = a => COL_URG[a.pr] || (a.urg ? COL_URG.Urgente : "#d9d4c8");
+  $("antLista").innerHTML = righe.length ? righe.map(x => {
+    if (x.g) { const n = x.v.length, eur = x.v.reduce((t, a) => t + (+a.eur || 0), 0), w = GRUPPO_ANT[x.g];
+      return '<button class="antRiga" type="button" data-ant="' + esc(x.g) + '" style="border-left-color:#d9d4c8">' + icoSez(x.g, "ico") + '<span class="tx"><b>' + n + ' ' + esc(n === 1 ? w[0] : w[1]) + (eur ? ' · ' + euro(eur) : '') + '</b><small>' + esc(x.v.slice(0, 3).map(a => a.dove || a.titolo).join(", ") + (n > 3 ? "..." : "")) + '</small></span>' + apri + '</button>'; }
+    const a = x.a, chi = a.chi || [];
+    return '<button class="antRiga" type="button" data-ant="' + esc(a.sez) + '" data-antid="' + esc(a.id) + '" style="border-left-color:' + col(a) + '">' + icoSez(a.sez, "ico") +
+      '<span class="tx"><b>' + esc(a.titolo) + '</b>' + (a.dove ? '<span class="dove">' + esc(a.dove) + '</span>' : (a.sub ? '<small>' + esc(chi.length ? a.sub.replace(/ · da [^·]*$/, "") : a.sub) + '</small>' : '')) +
+      (a.rilanciato ? '<span class="etic e-no" style="align-self:flex-start">Rilanciato da ' + esc(a.rilanciato) + '</span>' : '') + '</span>' +
+      (chi.length ? '<span class="antChi">' + (chi.length > 1 ? chiCoppia(chi[0], "Da", chi[1], chi[1] ? "A" : "Da assegnare") : chiUno(chi[0], "Da")) + '</span>' : '') + apri + '</button>';
+  }).join("") : '<div class="vuoto" style="padding:14px 0">Niente da gestire adesso.</div>';
+  disegnaOggi();
+}
+// Striscia "Oggi": pochi numeri della giornata, si toccano per entrare nella sezione.
+function disegnaOggi(){
+  const b = $("oggiStr"); if (!b) return;
+  const l = (OGGI || []).filter(o => vede(o.sez));
+  b.innerHTML = l.map(o => '<button type="button" class="oggiN" data-vai="' + esc(o.sez) + '"' + (o.f ? ' data-oggif="' + esc(o.f) + '"' : '') + '>' + icoSez(o.sez, "oggiIco") + '<span><b>' + o.n + '</b><small>' + esc(o.et) + '</small></span></button>').join("");
+  b.classList.toggle("nascosto", !l.length);
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-ant]"); if (!a) return;
@@ -1760,7 +1796,7 @@ function disegnaAnim(){
       const r = AN.pres.filter(p => p.tipo === tipo).sort((a, b) => String(a.arrivo).localeCompare(b.arrivo));
       return r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-pres="' + esc(p.id) + '" style="border-left-color:' + col[tipo] + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">dalle ' + esc(oraDi(p.arrivo)) + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div>' +
         (p.uscita ? '<span class="etic e-no">Ritirato: togliere il braccialetto</span>' : '') + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') +
-        '<div class="rapidi">' + (puo("anim","gestisci") ? (!p.uscita ? '<button class="btn pieno" type="button" data-qa="ritiro|' + esc(p.id) + '">Ritirato</button>' : '<button class="btn pieno" type="button" data-qa="tolto|' + esc(p.id) + '">Braccialetto tolto</button>') : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessun bambino.</div>';
+        '<div class="rapidi">' + (p.da ? '<span class="chiSx">' + chiUno(p.da, "Preso in carico") + '</span>' : '') + (puo("anim","gestisci") ? (!p.uscita ? '<button class="btn pieno" type="button" data-qa="ritiro|' + esc(p.id) + '">Ritirato</button>' : '<button class="btn pieno" type="button" data-qa="tolto|' + esc(p.id) + '">Braccialetto tolto</button>') : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessun bambino.</div>';
     };
     c.innerHTML = (puo("anim","gestisci") ? '<div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="anNuovo">+ Prendi in carico un bambino</button></div>' : '') +
       '<div class="colonne2"><div><h2>Ludoteca</h2><div class="lista">' + lista("ludoteca") + '</div></div><div><h2>Nursery</h2><div class="lista">' + lista("nursery") + '</div></div></div>';
@@ -1769,7 +1805,7 @@ function disegnaAnim(){
     c.innerHTML = testaGiorni("np", AN.data, d => { AN.data = d; disegnaAnim(); }) + '<div class="lista" id="anPrenLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
     dati("nursery", {data:AN.data}).then(x => {
       const r = ((x && x.righe) || []).sort((a, b) => String(a.ora).localeCompare(b.ora));
-      $("anPrenLista").innerHTML = r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '<div class="rapidi">' + (puo("anim","gestisci") && p.stato === "Prenotato" ? '<button class="btn pieno" type="button" data-qa="arrivo|' + esc(p.id) + '">È arrivato</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
+      $("anPrenLista").innerHTML = r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '<div class="rapidi">' + (p.da ? '<span class="chiSx">' + chiUno(p.da, "Prenotato") + '</span>' : '') + (puo("anim","gestisci") && p.stato === "Prenotato" ? '<button class="btn pieno" type="button" data-qa="arrivo|' + esc(p.id) + '">È arrivato</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
       AN.pren = r;
     });
   } else {
@@ -2658,7 +2694,7 @@ function settimanaListaM(giorni){
   return legendaM() + giorni.map(g => { const G = MS.giorni[g], pr = G.pren;
     return '<div class="card" style="margin-bottom:10px;padding:12px"><div class="su" style="display:flex;justify-content:space-between;align-items:center"><b' + (g === oggi() ? ' style="color:#7ea212"' : '') + '>' + esc(itLungo(g)) + '</b><button class="btn piccoloB" type="button" data-mgo="' + g + '">Apri</button></div>' +
       (!G.disp.length ? '<p class="piccolo" style="margin:6px 0 0">Nessuna disponibilità.</p>' : '<p class="piccolo" style="margin:6px 0">Disponibile ' + G.disp.map(w => w.dalle + "-" + w.alle).join(", ") + '</p>') +
-      pr.map(p => '<button class="voce" type="button" data-massa="' + esc(p.id) + '" style="border-left-color:' + colM(p.cliente) + ';margin-top:6px"><div class="su"><h3>' + esc(p.ora) + '-' + esc(p.fine) + ' · ' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + esc(NOMI_CL[p.cliente] || "") + '</span></div></button>').join("") + '</div>'; }).join("");
+      pr.map(p => '<button class="voce" type="button" data-massa="' + esc(p.id) + '" style="border-left-color:' + colM(p.cliente) + ';margin-top:6px"><div class="su"><h3>' + esc(p.ora) + '-' + esc(p.fine) + ' · ' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + esc(NOMI_CL[p.cliente] || "") + '</span></div>' + (p.da ? '<div style="margin-top:4px">' + chiUno(p.da, "Prenotato") + '</div>' : '') + '</button>').join("") + '</div>'; }).join("");
 }
 TFR.ms = () => { document.querySelectorAll('#msNum [data-tf]').forEach(b => b.setAttribute("aria-pressed", b.dataset.tf.split("|")[1] !== "" && b.dataset.tf === "ms|" + (TF.ms || ""))); filtraAgendaM(); };
 function filtraAgendaM(){
@@ -2915,7 +2951,7 @@ function apriUscita(id){
     '<p style="margin:6px 0">' + tot("adulti") + ' adulti, ' + tot("ragazzi") + ' bambini e ragazzi, ' + tot("infant") + ' infant</p>' +
     '<div class="lista l2">' + (pr.length ? pr.map(p => '<button class="voce" type="button" data-bmod="' + esc(p.id) + '" style="border-left-color:' + (p.cliente === "esterno" ? colM("esterno") : colM("interno")) + '"><div class="su"><h3>' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + persone(p) + ' pers.</span></div>' +
       (dati_ ? '<div class="sub">' + esc([p.camera ? "Camera " + p.camera : "esterno", p.cel].filter(String).join(" · ")) + '</div>' : '') + '<div class="sub">' + (+p.adulti) + ' ad. · ' + (+p.ragazzi) + ' bamb./rag. · ' + (+p.infant) + ' inf.' + (p.nota ? ' · ' + esc(p.nota) : '') + '</div>' +
-      (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + (p.istruzioni ? '<span class="etic e-ok">istruzioni mandate</span>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
+      (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + (p.istruzioni ? '<span class="etic e-ok">istruzioni mandate</span>' : '') + (p.da ? '<div style="margin-top:6px">' + chiUno(p.da, "Prenotato") + '</div>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
     (puo("barca","uscite") && pr.length ? '<p class="piccolo">Per chiamare un ospite tocca il suo numero qui sotto.</p><div class="riga">' + pr.filter(p => p.cel).map(p => '<a class="btn" href="tel:' + esc(String(p.cel).replace(/[^\d+]/g, "")) + '">' + esc(p.cognome) + ' ' + esc(p.cel) + '</a>').join("") + '</div>' : '') +
     '<div class="riga" style="margin-top:14px">' + (u.stato !== "Annullata" && puo("barca","prenota") && occ < +u.posti ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + (puo("barca","uscite") ? '<button class="btn" type="button" id="xUsMod">Modifica uscita</button>' : '') + '</div>');
   if (f.querySelector("#xUsMod")) f.querySelector("#xUsMod").addEventListener("click", () => { chiudiFogli(); formUscita(u); });
@@ -3560,7 +3596,7 @@ const RACCOGLI = {
 };
 const TABS_IMP = ["utenti","gruppi","avvisi","consegne","rinunce","anim","bici","risto","addebiti","manut","massa","barca","turni","telegram","sicurezza"];
 document.addEventListener("click", e => {
-  const v = e.target.closest("[data-vai]"); if (v) { e.preventDefault(); vai(v.dataset.vai); return; }
+  const v = e.target.closest("[data-vai]"); if (v) { e.preventDefault(); if (v.dataset.oggif && v.dataset.vai === "risto") { TF.ri = v.dataset.oggif; RI.data = oggi(); } vai(v.dataset.vai); return; }
   const ut = e.target.closest("[data-ut]"); if (ut) { UF.tipo = ut.dataset.ut; UF.gruppo = ""; disegnaU(); return; }
   const u = e.target.closest("tr[data-u]"); if (u && !e.target.closest("a")) { apriU(+u.dataset.u); return; }
   const g = e.target.closest("[data-g]"); if (g) { SELG = g.dataset.g; disegnaG(); return; }
