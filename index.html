@@ -171,6 +171,22 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .chiFum{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:5}
 .chTipi{display:grid;gap:8px;margin:12px 0}.chTipo{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:8px;align-items:center}.chTipo .scelte{margin:0}
 @media (max-width:560px){.chTipo{grid-template-columns:1fr}}
+.promTesta{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}.promTesta h2{margin:0}
+.promGriglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.promT{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--card);border:1.5px solid var(--bordo);cursor:pointer;min-width:0}
+.promT .tx{flex:1;min-width:0;display:flex;flex-direction:column}.promT .tx b{font-size:14px;line-height:1.25}.promT .tx small{font-size:12px;color:var(--tenue)}
+.promV{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #cfc9bc;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.promV svg{width:18px;height:18px}
+.promT.attivo{border-color:#e3b341;background:#fffaf0}.promT.ritardo{border-color:#e5484d;background:#fff5f5;animation:lampo 1.6s ease-in-out infinite}.promT.ritardo .promV{border-color:#e5484d}.promT.attivo .promV{border-color:#e3b341}
+.promT.fatto{opacity:.85}.promT.fatto .promV{background:#dff0d3;border-color:#9cc47e;color:#3f7a24}.promT.fatto .tx b{text-decoration:line-through;color:var(--tenue)}
+.promT.futuro{opacity:.6}
+.promV.gira{opacity:.4}
+@keyframes lampo{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:0 0 0 5px rgba(229,72,77,.3)}}
+.antRiga.antLamp{animation:lampo 1.6s ease-in-out infinite;border-radius:10px}
+.fotoVia{position:relative;cursor:pointer}.fotoVia::after{content:"×";position:absolute;top:2px;right:4px;background:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-weight:700;color:#a3172b}
+@media (prefers-reduced-motion:reduce){.promT.attivo,.antRiga.antLamp{animation:none}}
+.video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin:10px 0}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.testoMan{white-space:pre-line;line-height:1.55;font-size:15px;margin:10px 0}
+#biConti{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .tcConf{order:2}.tcConf span{background:#22281f;color:#c9e07a}.tcConf small{color:var(--ink)}
 .tcAz{order:1}.tcAz span{background:#fff;border:1.5px solid var(--bordo);color:var(--ink)}
 .tcApri{order:3}.tcApri span{background:#eceae3;color:var(--ink)}
@@ -655,8 +671,8 @@ button,a,.chip{touch-action:manipulation}
 <!-- BICICLETTE -->
 <section id="vBici" class="nascosto">
   <h1>Biciclette</h1>
-  <div class="grandi g4" id="biConti"></div>
   <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Giorno</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Archivio</button><button class="tab2" data-bt="parco" aria-selected="false">Le bici</button></div>
+  <div class="grandi riNum" id="biConti"></div>
   <div id="biCorpo"></div>
 </section>
 
@@ -674,6 +690,11 @@ button,a,.chip{touch-action:manipulation}
 <section id="vFrame" class="nascosto"><iframe id="frame" class="frameIn alto" title="Scheda" src="about:blank"></iframe></section>
 
 <!-- CONSEGNE -->
+<section id="vManuali" class="nascosto">
+  <h1>Manuali</h1>
+  <div id="mnCorpo"></div>
+</section>
+
 <section id="vConsegne" class="nascosto">
   <h1>Consegne</h1>
   <div id="coCorpo"></div>
@@ -788,6 +809,7 @@ button,a,.chip{touch-action:manipulation}
   </div>
   <div id="tConsegne" class="card nascosto">
     <div class="reg"><span class="lab">A chi va una consegna nuova, se non si sceglie altro</span><span class="piccolo">Per esempio la Reception. Chi scrive può sempre cambiarlo, o mandarla a una persona sola.</span><div class="sw" id="iConsDest" style="flex-wrap:wrap;gap:14px"></div></div>
+    <div class="reg"><span class="lab">Promemoria non spuntati</span><span class="piccolo">All'orario compaiono tra le cose da fare (bordo giallo). Se dopo questi minuti nessuno li ha spuntati, iniziano a lampeggiare in rosso, anche nella home.</span><div class="sw"><span>Lampeggiano dopo</span><input type="number" min="0" max="600" step="5" id="iPromLampo" style="width:90px"><span>minuti</span></div></div>
     <div class="riga"><button class="btn pieno" type="button" data-salva="consegne">Salva</button><span class="piccolo" data-esito="consegne"></span></div>
   </div>
   <div id="tMassa" class="card nascosto">
@@ -868,7 +890,7 @@ const MOTORE = "https://script.google.com/macros/s/AKfycbwpf06WKj5uA_cGpVYQrpWY1
 // Sezioni e funzioni: la stessa lista sta nel motore (APP_SEZIONI in Codice.gs).
 const SEZ = [
   {k:"rinunce", t:"Rinunce", d:"Preventivi rinunciati da lavorare", v:"vRinunce", f:[["vedi","Vedere l'elenco e le schede"],["lavora","Segnare reminder e proposte"],["annulla","Annullare richieste doppie o sbagliate"],["stat","Statistiche"],["statop","Statistiche degli operatori"]]},
-  {k:"consegne", t:"Consegne", d:"Il libro delle consegne della reception", v:"vConsegne", f:[["vedi","Vedere le consegne per sé e spuntarle"],["scrivi","Scrivere consegne"],["tutte","Vedere tutte le consegne, anche non per sé"]]},
+  {k:"consegne", t:"Consegne", d:"Il libro delle consegne della reception", v:"vConsegne", f:[["vedi","Vedere le consegne per sé e spuntarle"],["scrivi","Scrivere consegne"],["promemoria","Creare e cambiare i promemoria (attività ripetitive)"],["tutte","Vedere tutte le consegne, anche non per sé"]]},
   {k:"anim", t:"Animazione", d:"Ludoteca e nursery", v:"vAnim", f:[["vedi","Vedere i bambini presenti e le prenotazioni"],["gestisci","Prendere in carico, riconsegnare, prenotare"],["database","Modificare l'archivio dei bambini"]]},
   {k:"bici", t:"Biciclette", d:"Noleggio e planning", v:"vBici", f:[["vedi","Vedere planning e noleggi"],["noleggia","Fare e modificare i noleggi"],["parco","Gestire il parco bici"]]},
   {k:"risto", t:"Ristorante", d:"Prenotazioni dei tavoli", v:"vRisto", f:[["vedi","Vedere le prenotazioni"],["prenota","Prendere e modificare le prenotazioni"],["conferma","Confermare le richieste di prenotazione (responsabile)"]]},
@@ -877,6 +899,8 @@ const SEZ = [
   {k:"manut", t:"Manutenzioni", d:"Guasti, lavori e interventi", v:"vManut", f:[["segnala","Segnalare un lavoro e seguire i propri"],["lavora","Vedere tutti i lavori, assegnarli, rispondere e chiuderli"],["storico","Vedere lo storico dei lavori chiusi"]]},
   {k:"massa", t:"Massaggi", d:"Agenda della massaggiatrice", v:"vMassa", f:[["vedi","Vedere l'agenda"],["prenota","Prendere e modificare le prenotazioni"],["agenda","Mettere le proprie disponibilità (massaggiatrice)"]]},
   {k:"barca", t:"Barca", d:"Escursioni in barca", v:"vBarca", f:[["vedi","Vedere le uscite e i posti"],["prenota","Prenotare gli ospiti"],["uscite","Creare le uscite e vedere i dati degli ospiti (barca)"]]},
+  // Manuali (Ale, 08/12): nessun permesso a parte, ognuno vede quelli delle sue sezioni; li scrive solo l'amministratore.
+  {k:"manuali", t:"Manuali", d:"Procedure e tutorial", v:"vManuali", fondo:true, f:[]},
   {k:"crm", t:"Clienti", d:"Il CRM degli ospiti", pres:true, f:[["vedi","Cercare e vedere i clienti"],["modifica","Modificare i dati"],["esporta","Esportare elenchi"]]},
   {k:"imp", t:"Impostazioni", d:"Utenti, gruppi e regole", f:[["tutto","Gestire utenti e impostazioni (amministratore)"]]}
 ];
@@ -1007,11 +1031,11 @@ function chiama(corpo){
 const dati = (tab, extra) => chiama(Object.assign({az:"app_dati", t:T, tab}, extra || {}));
 const salva = (tab, riga) => chiama({az:"app_salva", t:T, tab, riga});
 const puo = (sez, f) => !!IO && (IO.p[sez] || []).includes(f);
-const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
+const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length > 0);
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-101038";
+const VERSIONE = "20261208-134418";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1045,6 +1069,7 @@ const chiudiFogli = () => { $("fogli").innerHTML = ""; };
  * [bottone grande con l'azione del momento] (Esci) (Salva) (Elimina), sempre nello stesso ordine.
  * Il grande salva da solo; Salva si accende solo se hai cambiato qualcosa; Esci chiede se ci sono modifiche; Elimina chiede conferma. */
 const ICB = {
+  matita:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
   fatto:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   arrivo:'<path d="M4 12h11M11 7l5 5-5 5"/><path d="M20 4v16"/>',
   uscita:'<path d="M9 12h11M16 7l5 5-5 5"/><path d="M4 4v16"/>',
@@ -1186,7 +1211,7 @@ document.addEventListener("click", e => {
 const campo = (id, et, tipo, val, extra) => '<label class="campo" for="' + id + '">' + et + '</label><input type="' + (tipo || "text") + '" id="' + id + '" value="' + esc(val == null ? "" : val) + '"' + (extra || "") + '>';
 
 function vai(v){
-  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne","vRinunce","vFrame"].forEach(x => $(x).classList.add("nascosto"));
+  ["vAttesa","vAccedi","vMenu","vSezione","vImp","vScorc","vProfilo","vAnim","vBici","vRisto","vAddebiti","vTurni","vManut","vMassa","vBarca","vConsegne","vRinunce","vFrame","vManuali"].forEach(x => $(x).classList.add("nascosto"));
   $("io").classList.toggle("nascosto", !IO); $("campana").classList.add("nascosto"); chiudiFogli();
   chiudiCassetto();
   if (!IO) { $("vAccedi").classList.remove("nascosto"); aggiornaTesta("accedi"); return; }
@@ -1203,7 +1228,7 @@ function vai(v){
   else if (v === "rinuncia") { $("vFrame").classList.remove("nascosto"); if (!$("frame").src.includes(RN.link)) $("frame").src = RN.link; }
   else if (v === "scorciatoie") { $("vScorc").classList.remove("nascosto"); disegnaScorc(); }
   else if (v === "profilo") { $("vProfilo").classList.remove("nascosto"); disegnaProfilo(); }
-  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca, consegne:apriConsegne, rinunce:apriRinunce})[v](); }
+  else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca, consegne:apriConsegne, rinunce:apriRinunce, manuali:apriManuali})[v](); }
   else if (s && vede(v)) { apriSezione(v); }
   else { $("vMenu").classList.remove("nascosto"); disegnaMenu(); }
   window.scrollTo(0, 0);
@@ -1368,7 +1393,7 @@ document.addEventListener("click", e => {
 setInterval(() => { if (IO && document.visibilityState === "visible") chiama({az:"app_campanella", t:T}).then(x => { if (x && x.ok) { IO.nonLette = x.n.filter(m => m.nuova).length; disegnaTesta(); } }); }, 90000);
 
 /* ---------- menu ---------- */
-const ICO2 = {"consegne": ["#6b4f1d", "#f5ecd9", "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6\"/>"], "rinunce": ["#4d5b47", "#eef1ea", "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>"], "anim": ["#a06a00", "#fff4d6", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 10h.01M15 10h.01\"/>"], "bici": ["#1d6fa5", "#e3f1fb", "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M5.5 17l4-8h6l3 8M9.5 9L12 17M14 6h3\"/>"], "risto": ["#b23a26", "#fde7e3", "<path d=\"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4-3 7h3v11\"/>"], "addebiti": ["#b5420d", "#fde9df", "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/>"], "staff": ["#3d5a80", "#e6ecf5", "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>"], "manut": ["#3f4a56", "#eceef1", "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>"], "massa": ["#7d3f98", "#f3e8f7", "<path d=\"M12 20c-4 0-8-3-8-8 4 0 8 3 8 8zm0 0c4 0 8-3 8-8-4 0-8 3-8 8zm0 0V10m0 0c-2-2-2-4 0-6 2 2 2 4 0 6z\"/>"], "barca": ["#0f7a6c", "#e0f4f1", "<path d=\"M3 17h18l-2 4H5zM12 3v12M12 4l6 9h-6\"/>"], "crm": ["#5b5f97", "#ecebf7", "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.6 5.2\"/>"], "imp": ["#4d5b47", "#eef1ea", "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>"], "scorciatoie": ["#4d5b47", "#eef1ea", "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/>"]};
+const ICO2 = {"manuali": ["#3d5a80", "#e7eef7", "<path d=\"M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2zM4 21V5M20 21V5\"/>"], "consegne": ["#6b4f1d", "#f5ecd9", "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6\"/>"], "rinunce": ["#4d5b47", "#eef1ea", "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>"], "anim": ["#a06a00", "#fff4d6", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 10h.01M15 10h.01\"/>"], "bici": ["#1d6fa5", "#e3f1fb", "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M5.5 17l4-8h6l3 8M9.5 9L12 17M14 6h3\"/>"], "risto": ["#b23a26", "#fde7e3", "<path d=\"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4-3 7h3v11\"/>"], "addebiti": ["#b5420d", "#fde9df", "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/>"], "staff": ["#3d5a80", "#e6ecf5", "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>"], "manut": ["#3f4a56", "#eceef1", "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>"], "massa": ["#7d3f98", "#f3e8f7", "<path d=\"M12 20c-4 0-8-3-8-8 4 0 8 3 8 8zm0 0c4 0 8-3 8-8-4 0-8 3-8 8zm0 0V10m0 0c-2-2-2-4 0-6 2 2 2 4 0 6z\"/>"], "barca": ["#0f7a6c", "#e0f4f1", "<path d=\"M3 17h18l-2 4H5zM12 3v12M12 4l6 9h-6\"/>"], "crm": ["#5b5f97", "#ecebf7", "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.6 5.2\"/>"], "imp": ["#4d5b47", "#eef1ea", "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>"], "scorciatoie": ["#4d5b47", "#eef1ea", "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M11 18h2\"/>"]};
 const icoSez = (k, s) => { const v = ICO2[k] || ICO2.imp; return '<span class="' + (s || "repIco") + '" style="background:' + v[1] + ';color:' + v[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + v[2] + '</svg></span>'; };
 // Chi del gruppo vede questa sezione solo come numero (grigio) e chi la gestisce (rosso)
 const mioGruppo = () => (((IMP && IMP.gruppi) || []).find(g => g.id === IO.gruppo) || {});
@@ -1378,6 +1403,7 @@ function disegnaMenu(){
   const mie = mieSezioni();
   $("ciaoSub").textContent = mie.length ? oraIT().toLocaleDateString("it-IT", {weekday:"long", day:"numeric", month:"long"}).replace(/^./, c => c.toUpperCase()) : "Non hai ancora nessuna sezione: chiedi a un amministratore.";
   $("tessere").innerHTML = mie.map(s => '<button class="rep" type="button" data-vai="' + s.k + '" title="' + esc(s.d) + '">' + icoSez(s.k) + '<b>' + esc(s.t) + '</b></button>').join("") +
+    (vede("manuali") ? '<button class="rep" type="button" data-vai="manuali" title="Procedure e tutorial">' + icoSez("manuali") + '<b>Manuali</b></button>' : '') +
     '<button class="rep" type="button" data-vai="scorciatoie" title="Un\'icona sulla Home per ogni sezione">' + icoSez("scorciatoie") + '<b>Scorciatoie</b></button>';
   $("antScegli").classList.toggle("nascosto", !puo("imp","tutto"));
   $("homeStat").classList.toggle("nascosto", !sezStat().length);
@@ -1414,17 +1440,21 @@ setInterval(() => { if (IO && !document.hidden) conteggi(true); }, 120000);
 // Righe come le schede: barretta col colore dell'urgenza, titolo intero, luogo, pallini di chi c'entra, tondo Apri.
 const GRUPPO_ANT = {addebiti:["addebito da fare","addebiti da fare"], manut:["lavoro da fare","lavori da fare"], consegne:["consegna","consegne"], bici:["bici da gestire","bici da gestire"], massa:["massaggio oggi","massaggi oggi"], barca:["uscita in barca oggi","uscite in barca oggi"]};
 function disegnaAnteprima(l){
-  const urg = l.filter(a => a.urg), resto = l.filter(a => !a.urg), per = {};
+  // Promemoria (Ale, 08/12): se sono 3 o piu', una riga sola in cima ("6 promemoria da fare"), che lampeggia se uno e' in ritardo.
+  const prom = l.filter(a => a.prom), urg = l.filter(a => a.urg && !a.prom), resto = l.filter(a => !a.urg && !a.prom), per = {};
   resto.forEach(a => (per[a.sez] = per[a.sez] || []).push(a));
-  const righe = urg.map(a => ({a}));
+  const righe = prom.length >= 3 ? [{g:"prom", v:prom}] : prom.map(a => ({a}));
+  urg.forEach(a => righe.push({a}));
   Object.keys(per).forEach(k => { const v = per[k]; if (v.length >= 3 && GRUPPO_ANT[k]) righe.push({g:k, v}); else v.forEach(a => righe.push({a})); });
   const apri = '<span class="tc tcApri antApri"><span>' + svgB('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.3) + '</span></span>';
   const col = a => COL_URG[a.pr] || (a.urg ? COL_URG.Urgente : "#d9d4c8");
   $("antLista").innerHTML = righe.length ? righe.map(x => {
+    if (x.g === "prom") { const lam = x.v.some(a => a.lampo);
+      return '<button class="antRiga' + (lam ? ' antLamp' : '') + '" type="button" data-ant="consegne" style="border-left-color:' + (lam ? COL_URG.Urgente : COL_URG.Normale) + '">' + icoSez("consegne", "ico") + '<span class="tx"><b>' + x.v.length + ' promemoria da fare</b><small>' + esc(x.v.slice(0, 3).map(a => a.titolo).join(", ") + (x.v.length > 3 ? "..." : "")) + '</small></span>' + apri + '</button>'; }
     if (x.g) { const n = x.v.length, eur = x.v.reduce((t, a) => t + (+a.eur || 0), 0), w = GRUPPO_ANT[x.g];
       return '<button class="antRiga" type="button" data-ant="' + esc(x.g) + '" style="border-left-color:#d9d4c8">' + icoSez(x.g, "ico") + '<span class="tx"><b>' + n + ' ' + esc(n === 1 ? w[0] : w[1]) + (eur ? ' · ' + euro(eur) : '') + '</b><small>' + esc(x.v.slice(0, 3).map(a => a.dove || a.titolo).join(", ") + (n > 3 ? "..." : "")) + '</small></span>' + apri + '</button>'; }
     const a = x.a, chi = a.chi || [];
-    return '<button class="antRiga" type="button" data-ant="' + esc(a.sez) + '" data-antid="' + esc(a.id) + '" style="border-left-color:' + col(a) + '">' + icoSez(a.sez, "ico") +
+    return '<button class="antRiga' + (a.lampo ? ' antLamp' : '') + '" type="button" data-ant="' + esc(a.sez) + '" data-antid="' + esc(a.id) + '" style="border-left-color:' + col(a) + '">' + icoSez(a.sez, "ico") +
       '<span class="tx"><b>' + esc(a.titolo) + '</b>' + (a.dove ? '<span class="dove">' + esc(a.dove) + '</span>' : (a.sub ? '<small>' + esc(chi.length ? a.sub.replace(/ · da [^·]*$/, "") : a.sub) + '</small>' : '')) +
       (a.rilanciato ? '<span class="etic e-no" style="align-self:flex-start">Rilanciato da ' + esc(a.rilanciato) + '</span>' : '') + '</span>' +
       (chi.length ? '<span class="antChi">' + (chi.length > 1 ? chiCoppia(chi[0], "Da", chi[1], chi[1] ? "A" : "Da assegnare") : chiUno(chi[0], "Da")) + '</span>' : '') + apri + '</button>';
@@ -1473,7 +1503,7 @@ function aggiornaTesta(v){
 function mieSezioni(){
   const go = mioGruppo().o || [];
   const pos = k => { const i = go.indexOf(k); return i < 0 ? 100 + SEZ.findIndex(s => s.k === k) : i; };
-  return SEZ.filter(s => vede(s.k) && s.k !== "imp" && !s.pres).sort((a, b) => pos(a.k) - pos(b.k));
+  return SEZ.filter(s => vede(s.k) && s.k !== "imp" && !s.pres && !s.fondo).sort((a, b) => pos(a.k) - pos(b.k));
 }
 function contaHtml(k, cls){
   const c = CNT[k]; if (!c || !c.n) return "";
@@ -1485,6 +1515,7 @@ function disegnaCassetto(){
   const casa = '<span class="ico" style="background:#eef3e1;color:#4d5b47"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>';
   $("cassLista").innerHTML = voce("menu", "Oggi", casa) + mieSezioni().map(s => voce(s.k, s.t, icoSez(s.k, "ico"))).join("") +
     '<div class="cSep"></div>' + (sezStat().length ? '<button class="cVoce" type="button" data-statall="1"><span class="ico" style="background:#eef3e1;color:#4d5b47"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></span><span class="nm">Statistiche</span></button>' : '') + voce("scorciatoie", "Scorciatoie", icoSez("scorciatoie", "ico")) +
+    (vede("manuali") ? voce("manuali", "Manuali", icoSez("manuali", "ico")) : "") +
     (puo("imp","tutto") ? voce("imp", "Impostazioni", icoSez("imp", "ico")) : "") +
     '<button class="cVoce" type="button" data-esci="1"><span class="ico" style="background:#f4f2ec;color:#5f665b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span class="nm">Esci (' + esc(IO.nome) + ')</span></button>' +
     '<div class="cLeg"><span><i class="lg fare"></i>Ti riguarda</span><span><i class="lg"></i>Da tenere d\'occhio</span></div>';
@@ -1611,6 +1642,8 @@ function apriStat(sez){
 }
 function azioniPiu(){
   const az = [];
+  if (puo("imp","tutto")) az.push(["manuali", "Nuovo manuale", () => manualiLista().then(() => formManuale({}))]);
+  if (puo("consegne","promemoria")) az.push(["consegne", "Nuovo promemoria", () => { vai("consegne"); setTimeout(() => formProm({}), 300); }]);
   if (puo("consegne","scrivi")) az.push(["consegne", "Nuova consegna", () => { vai("consegne"); setTimeout(() => formConsegna({data:oggi(), tipo:"fare", prio:"Media"}), 300); }]);
   if (puo("manut","segnala") || puo("manut","lavora")) az.push(["manut", "Segnala un lavoro", () => { vai("manut"); setTimeout(() => formManut({}), 300); }]);
   if (puo("massa","prenota")) az.push(["massa", "Prenota un massaggio", () => { vai("massa"); setTimeout(() => nuovoMassaggio(VISTA === "massa" ? MS.data : oggi(), ""), 300); }]);
@@ -1993,6 +2026,8 @@ const vaiGiornoBici = g => { BI.giorno = g; BI.tab = "oggi"; if (g < piuGiorni(o
 const contaBici = () => contaGiorni("bi", g => { const n = BI.nol.filter(x => x.stato !== "Annullato" && x.stato !== "Restituito" && x.dal <= g && x.al >= g).length; return n ? n + " fuori" : ""; });
 function disegnaBici(){
   disegnaConti();
+  // Ordine come nelle altre sotto app (Ale, 08/12): linguette, data, riquadri-filtro, elenco.
+  setTimeout(() => { const p = $("biContiPosto"), cn = $("biConti"); if (p) p.appendChild(cn); else document.querySelector("#vBici .tabs2").after(cn); cn.classList.toggle("nascosto", !p); }, 0);
   const c = $("biCorpo"), attive = BI.bici.filter(b => b.attiva === "si" && (!BI.tipo || b.tipo === BI.tipo));
   const nuovo = puo("bici","noleggia") ? '<button class="ins btn pieno" type="button" id="biNuovo">+ Nuovo noleggio</button>' : '';
   const filtro = '<select id="biTipo" style="max-width:200px"><option value="">Tutti i tipi</option>' + (IMP.bici_tipi || []).map(t => '<option value="' + esc(t.id) + '"' + (t.id === BI.tipo ? ' selected' : '') + '>' + esc(t.nome) + '</option>').join("") + '</select>';
@@ -2007,7 +2042,7 @@ function disegnaBici(){
   } else if (BI.tab === "oggi") {
     const q = BI.cerca.toLowerCase();
     const trova = n => { const b = BI.bici.find(x => x.id === n.bici); return !q || (n.camera + " " + n.cognome).toLowerCase().includes(q) || String(b && b.numero) === q; };
-    let h = testaGiorni("bi", oggi(), vaiGiornoBici) + '<div class="riga barraAz" style="margin-top:12px"><input type="search" id="biCerca" placeholder="Camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="max-width:280px"></div>';
+    let h = testaGiorni("bi", oggi(), vaiGiornoBici) + '<div id="biContiPosto"></div>' + '<div class="riga barraAz" style="margin-top:12px"><input type="search" id="biCerca" placeholder="Camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="max-width:280px"></div>';
     if (BI.filtro === "libere") {
       const l = libereOggi().filter(b => (!BI.tipo || b.tipo === BI.tipo) && (!q || String(b.numero) === q));
       h += '<div class="riga">' + filtro + '</div><div class="lista l2" style="margin-top:12px">' + (l.length ? l.map(b => '<div class="voce div"><div class="su"><h3>Bici ' + b.numero + '</h3><span class="q">' + esc(tipoBici(b.tipo).nome) + '</span></div><div class="sub">' + esc(String(b.accessori || "").split("|").filter(String).join(", ") || "Nessun accessorio") + '</div>' + (puo("bici","noleggia") ? '<div class="azioniV"><button class="btn pieno" type="button" data-libera="' + esc(b.id) + '|' + oggi() + '">Noleggia</button></div>' : '') + '</div>').join("") : '<div class="vuoto">Nessuna bici libera.</div>') + '</div>';
@@ -2529,7 +2564,8 @@ function apriConsegne(){
   const ng = ["L","M","M","G","V","S","D"];
   c.innerHTML = testaGiorni("co", CO.data, d => { CO.data = d; apriConsegne(); }) +
     '<div class="riga barraAz">' + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
-    '<div id="coLista"><div class="vuoto">Carico...</div></div>';
+    '<div id="coProm"></div><div id="coLista"><div class="vuoto">Carico...</div></div>';
+  caricaProm();
   if ($("coNuova")) $("coNuova").addEventListener("click", () => formConsegna({data:CO.data, tipo:"fare", prio:"Media"}));
   if ($("coTutte")) $("coTutte").addEventListener("change", e => { CO.tutte = e.target.checked; disegnaConsegne(); });
   const dal = CO.data === oggi() ? piuGiorni(oggi(), -60) : CO.data;
@@ -2567,11 +2603,105 @@ function perChi(r){
   try { const d = JSON.parse(r.dest || "{}"); const g = (d.gruppi || []).map(id => ((CO.gruppi.find(x => x.id === id) || {}).nome) || nomeGruppoC(id)); return d.tutti ? "Tutti" : g.concat(d.persone || []).join(", "); } catch (e) { return ""; }
 }
 const nomeGruppoC = id => ({ricevimento:"Reception", admin:"Amministratori"})[id] || id;
+/* ----- Promemoria (Ale, 08/12): attivita' ripetitive in cima alle consegne. Ogni giorno del periodo compaiono
+   all'orario e restano finche' qualcuno non le spunta. Compatti come i riquadri della home. ----- */
+let PR = {righe:[], fatti:[], manuali:null};
+const GG_N = [["1","L"],["2","M"],["3","M"],["4","G"],["5","V"],["6","S"],["7","D"]];
+const promDelGiorno = (d) => { const gs = String(daIso(d).getDay() || 7);
+  return PR.righe.filter(p => p.stato === "Attivo" && p.dal <= d && p.al >= d && String(p.giorni || "1,2,3,4,5,6,7").split(",").includes(gs) && (() => { let x = {}; try { x = JSON.parse(p.dest || "{}"); } catch (e) {} return !(x.gruppi || []).length || x.gruppi.includes(IO.gruppo) || IO.admin || puo("consegne","tutte"); })())
+    .sort((a, b) => a.ora.localeCompare(b.ora)); };
+function caricaProm(){
+  return Promise.all([dati("promemoria", {}), dati("prom_fatti", {dal:CO.data, al:CO.data})]).then(([a, b]) => { PR.righe = (a && a.righe) || []; PR.fatti = (b && b.righe) || []; disegnaProm(); });
+}
+function disegnaProm(){
+  const box = $("coProm"); if (!box) return;
+  const d = CO.data, l = promDelGiorno(d), ad = oraIT(), ora = pad(ad.getHours()) + ":" + pad(ad.getMinutes()), og = oggi();
+  const gest = puo("consegne","promemoria");
+  if (!l.length && !gest) { box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="promTesta"><h2>Promemoria <span class="piccolo">' + l.filter(p => PR.fatti.some(f => f.prom === p.id)).length + ' su ' + l.length + '</span></h2>' +
+    (gest ? '<button class="tc tcAz" type="button" id="promTutti"><span>' + svgB('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', 2) + '</span><small>Tutti</small></button>' : '') + '</div>' +
+    (l.length ? '<div class="promGriglia">' + l.map(p => {
+      const f = PR.fatti.find(x => x.prom === p.id), att = !f && (d < og || (d === og && p.ora <= ora)), fut = !f && !att;
+      const rit = att && (d < og || o2m(ora) - o2m(p.ora) >= (+IMP.prom_lampo_min || 30));
+      return '<div class="promT' + (f ? ' fatto' : att ? ' attivo' + (rit ? ' ritardo' : '') : ' futuro') + '" role="button" tabindex="0" data-prom="' + esc(p.id) + '">' +
+        '<button type="button" class="promV" data-promok="' + esc(p.id) + '" aria-label="' + (f ? "Togli la spunta" : "Fatto") + '">' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6) + '</button>' +
+        '<span class="tx"><b>' + esc(p.titolo) + '</b><small>' + (f ? 'fatto alle ' + esc(oraDi(f.il)) : (fut ? 'dalle ' : 'da fare, dalle ') + esc(p.ora)) + (p.foto ? ' · foto' : '') + (p.manuale ? ' · manuale' : '') + '</small></span>' +
+        (f ? chiUno(f.da, "Fatto") : '') + '</div>'; }).join("") + '</div>' : '<div class="vuoto" style="padding:6px 0">Nessun promemoria in questo giorno.</div>');
+  if ($("promTutti")) $("promTutti").addEventListener("click", elencoProm);
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-promok]");
+  if (v) { e.stopPropagation(); const id = v.dataset.promok, f = PR.fatti.find(x => x.prom === id); v.classList.add("gira");
+    (f ? salva("prom_fatti", {id:f.id, annulla:true}) : salva("prom_fatti", {prom:id, data:CO.data})).then(y => { if (!y || !y.ok) alertLocal((y && y.errore) || "Non salvato."); caricaProm(); conteggi(true); }); return; }
+  const t = e.target.closest("[data-prom]"); if (t) { const p = PR.righe.find(x => x.id === t.dataset.prom); if (p) apriProm(p); }
+});
+// Dettaglio: chi gestisce i promemoria lo cambia qui; gli altri lo leggono e lo spuntano.
+function apriProm(p){
+  if (puo("consegne","promemoria")) return formProm(p);
+  const f = PR.fatti.find(x => x.prom === p.id);
+  const fo = foglio(p.titolo, '<p class="piccolo" style="margin-top:0">Ogni ' + giorniTesto(p.giorni) + ' dalle ' + esc(p.ora) + ', dal ' + esc(itLungo(p.dal)) + ' al ' + esc(itLungo(p.al)) + '</p>' +
+    (p.testo ? '<p style="white-space:pre-line">' + esc(p.testo) + '</p>' : '') + fotoDi(p.foto, "prFotoD") + linkManuale(p.manuale) +
+    (f ? '<p><b>Fatto da ' + esc(f.da) + '</b> alle ' + esc(oraDi(f.il)) + '</p>' : '') + '<button class="nascosto" type="button" id="prFatto"></button>');
+  if (fo.querySelector("#prFotoD")) caricaFoto(fo.querySelector("#prFotoD"));
+  barraUnica(fo.firstElementChild, {grande: f ? null : {testo:"Fatto", ic:"fatto", fai:() => salva("prom_fatti", {prom:p.id, data:CO.data}).then(() => { chiudiFogli(); caricaProm(); conteggi(true); })}});
+}
+const giorniTesto = g => { const v = String(g || "1,2,3,4,5,6,7").split(","); return v.length === 7 ? "giorno" : v.map(n => ["","lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"][+n]).join(", "); };
+const fotoDi = (ids, id) => ids ? '<div class="miniature" id="' + id + '">' + String(ids).split(",").filter(Boolean).map(x => '<span data-foto="' + esc(x) + '"></span>').join("") + '</div>' : '';
+const linkManuale = id => id ? '<p><button class="btn" type="button" data-manuale="' + esc(id) + '">Apri il manuale</button></p>' : '';
+function formProm(p){
+  personeConsegne().then(() => manualiLista()).then(() => {
+    const ric = id => /^ricevimento/.test(id), gr = CO.gruppi.filter(g => ric(g.id)), nuova = !p.id;
+    let dest = {gruppi:gr.map(g => g.id)}; try { if (p.dest) dest = JSON.parse(p.dest); } catch (e) {}
+    const gg = String(p.giorni || "1,2,3,4,5,6,7").split(","), fv = String(p.foto || "").split(",").filter(Boolean), fn = [];
+    const f = PR.fatti.find(x => x.prom === p.id);
+    const fo = foglio(nuova ? "Nuovo promemoria" : "Promemoria",
+      campo("pTit", "Cosa c'è da fare *", "text", p.titolo, ' placeholder="es. Controllare che le governanti abbiano reso chiavi e pass"') +
+      '<label class="campo" for="pTesto">Come si fa (facoltativo)</label><textarea id="pTesto">' + esc(p.testo || "") + '</textarea>' +
+      '<div class="duecol"><div>' + campo("pDal", "Dal", "date", p.dal || oggi()) + '</div><div>' + campo("pAl", "Al", "date", p.al || (oggi().slice(0, 4) + "-12-31")) + '</div></div>' +
+      campo("pOra", "Da che ora compare", "time", p.ora || "18:00") +
+      '<label class="campo">Quali giorni</label><div class="scelte" id="pGg">' + GG_N.map(x => '<button type="button" class="chipm" data-gg="' + x[0] + '" aria-pressed="' + gg.includes(x[0]) + '">' + x[1] + '</button>').join("") + '</div>' +
+      '<label class="campo">Per chi</label><div class="scelte" id="pDest">' + gr.map(g => '<button type="button" class="chipm" data-dg="' + esc(g.id) + '" aria-pressed="' + (dest.gruppi || []).includes(g.id) + '">' + esc(g.nome) + '</button>').join("") + '</div>' +
+      '<label class="campo">Foto</label>' + (fv.length ? '<div class="miniature" id="pFotoV">' + fv.map(id => '<span class="fotoVia" data-fv="' + esc(id) + '"><span data-foto="' + esc(id) + '"></span></span>').join("") + '</div>' : '') + campoFoto("pFoto") +
+      '<label class="campo" for="pMan">Manuale collegato</label><select id="pMan"><option value="">Nessuno</option>' + PR.manuali.map(m => '<option value="' + esc(m.id) + '"' + (m.id === p.manuale ? ' selected' : '') + '>' + esc(m.titolo) + '</option>').join("") + '</select>' +
+      (f ? '<p><b>Oggi fatto da ' + esc(f.da) + '</b> alle ' + esc(oraDi(f.il)) + '</p>' : '') +
+      '<div class="err" id="pErr"></div><button class="nascosto" type="button" id="pSalva">Salva</button>');
+    const q = x => fo.querySelector(x);
+    gestisciFoto("pFoto", fn); if (q("#pFotoV")) { caricaFoto(q("#pFotoV")); q("#pFotoV").addEventListener("click", e => { const v = e.target.closest("[data-fv]"); if (v) { fv.splice(fv.indexOf(v.dataset.fv), 1); v.remove(); } }); }
+    fo.addEventListener("click", e => { const m = e.target.closest(".chipm"); if (m) m.setAttribute("aria-pressed", m.getAttribute("aria-pressed") !== "true"); });
+    const registra = x => salva("promemoria", x).then(y => { if (!y || !y.ok) { q("#pErr").textContent = (y && y.errore) || "Non salvato."; q("#pSalva").disabled = false; return; } chiudiFogli(); if (VISTA === "consegne") caricaProm(); conteggi(true); });
+    q("#pSalva").addEventListener("click", () => {
+      const sel = a => [...fo.querySelectorAll("[" + a + "][aria-pressed=true]")].map(x => x.getAttribute(a));
+      const x = {id:p.id, titolo:q("#pTit").value.trim(), testo:q("#pTesto").value.trim(), dal:q("#pDal").value, al:q("#pAl").value, ora:q("#pOra").value, giorni:sel("data-gg"), dest:{gruppi:sel("data-dg")}, foto:fv, fotoN:fn, manuale:q("#pMan").value};
+      if (!x.titolo) { q("#pErr").textContent = "Scrivi cosa c'è da fare."; return; }
+      if (!x.giorni.length) { q("#pErr").textContent = "Scegli almeno un giorno."; return; }
+      q("#pSalva").disabled = true; registra(x);
+    });
+    const oggiVale = !nuova && promDelGiorno(CO.data).some(y => y.id === p.id);
+    barraUnica(q("#pSalva"), {salva:"#pSalva", nuovo:nuova, nascondi:["#pSalva"],
+      grande: oggiVale && !f ? {testo:"Fatto", ic:"fatto", fai:() => salva("prom_fatti", {prom:p.id, data:CO.data}).then(() => { chiudiFogli(); caricaProm(); conteggi(true); })} : null,
+      elimina: nuova ? null : {cosa:"il promemoria \"" + p.titolo + "\"", fai:() => registra({id:p.id, elimina:true})}});
+  });
+}
+// Elenco di tutti i promemoria (anche quelli di altri giorni o finiti), per chi li gestisce.
+function elencoProm(){
+  const l = PR.righe.slice().sort((a, b) => a.ora.localeCompare(b.ora));
+  const fo = foglio("Tutti i promemoria", l.length ? '<div class="lista l2">' + l.map(p => '<div class="voce cliccabile" role="button" tabindex="0" data-promed="' + esc(p.id) + '" style="border-left-color:' + (p.al < oggi() ? '#d9d4c8' : '#e3b341') + '"><div class="su"><h3>' + esc(p.titolo) + '</h3><span class="q">' + esc(p.ora) + '</span></div><div class="sub">Ogni ' + esc(giorniTesto(p.giorni)) + ' · dal ' + esc(it(p.dal)) + ' al ' + esc(it(p.al)) + '</div>' + (p.al < oggi() ? '<span class="etic e-neutro">finito</span>' : '') + '</div>').join("") + '</div>' : '<div class="vuoto">Nessun promemoria. Si aggiungono dal + verde.</div>');
+  fo.addEventListener("click", e => { const v = e.target.closest("[data-promed]"); if (v) { const p = PR.righe.find(x => x.id === v.dataset.promed); chiudiFogli(); setTimeout(() => formProm(p), 50); } });
+  barraUnica(fo.firstElementChild, {});
+}
+// "entro le 20:00": giallo nell'ultima ora, rosso quando e' passata e la consegna e' ancora aperta.
+function oraConsegna(r){
+  const aperta = r.stato !== "Chiusa" && r.stato !== "Annullata", ad = oraIT(), ora = pad(ad.getHours()) + ":" + pad(ad.getMinutes()), og = oggi();
+  const scad = aperta && (r.data < og || (r.data === og && r.ora <= ora));
+  const presto = aperta && !scad && r.data === og && o2m(r.ora) - o2m(ora) <= 60;
+  return '<span class="etic ' + (scad ? 'e-no' : presto ? 'e-avv' : 'e-neutro') + '">' + (scad ? 'scaduta alle ' : 'entro le ') + esc(r.ora) + (presto ? ' · tra ' + (o2m(r.ora) - o2m(ora)) + ' min' : '') + '</span>';
+}
 function cartaConsegna(r){
   const chiusa = r.stato === "Chiusa", az = !chiusa && r.apertaPerMe ? (r.tipo === "leggere" ? '<button class="btn pieno" type="button" data-coaz="letto" data-coid="' + esc(r.id) + '">Letto</button>' : r.tipo === "fare" ? '<button class="btn pieno" type="button" data-coaz="fatto" data-coid="' + esc(r.id) + '">Fatto</button>' : '<button class="btn" type="button" data-coaz="chiudi" data-coid="' + esc(r.id) + '">Chiudi</button>') : '';
   const stato = chiusa ? (r.tipo === "fare" ? "Fatta da " : "Chiusa da ") + esc(r.chiusa_da) : r.tipo === "leggere" ? [r.lettaDaMe ? "Letta da te" : "", r.da === IO.nome || CO.tutte ? 'letta da ' + r.lette.length + ' su ' + r.destinatari.length : ''].filter(Boolean).join(" · ") : '';
   return '<div class="voce' + (chiusa || r.stato === "Annullata" ? ' chiusa' : '') + '" role="button" tabindex="0" data-cons="' + esc(r.id) + '" style="border-left-color:' + PRIO_C[r.prio] + '">' +
     '<div class="su"><h3>' + esc(r.titolo) + '</h3><span class="etic e-neutro" style="white-space:nowrap;flex:none">' + TIPO_N[r.tipo] + '</span></div>' +
+    (r.ora ? oraConsegna(r) : '') + (r.foto ? '<span class="etic e-neutro">foto</span>' : '') +
     (r.testo ? '<div class="sub" style="white-space:pre-line">' + esc(r.testo.length > 180 ? r.testo.slice(0, 180) + "..." : r.testo) + '</div>' : '') +
     '<div class="sub">' + esc([r.rif, it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
     (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + '<div class="piede">' + chiConsegna(r) + '<div class="rapidi">' + az + '<button class="btn apriB" type="button">Apri</button></div></div></div>';
@@ -2582,7 +2712,9 @@ function azioneConsegna(id, az, b, nota){
 }
 function apriConsegna(r){
   const f = foglio(r.titolo, '<p class="piccolo" style="margin-top:0"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:' + PRIO_C[r.prio] + '"></span> Priorità ' + r.prio.toLowerCase() + ' · ' + TIPO_N[r.tipo] + ' · ' + esc(itLungo(r.data)) + '</p>' +
+    (r.ora ? '<p>' + oraConsegna(r) + '</p>' : '') +
     (r.testo ? '<p style="white-space:pre-line">' + esc(r.testo) + '</p>' : '') + (r.rif ? '<p><b>Riferimento:</b> ' + esc(r.rif) + '</p>' : '') +
+    (r.foto ? '<div class="miniature" id="coFotoD">' + String(r.foto).split(",").filter(Boolean).map(id => '<span data-foto="' + esc(id) + '"></span>').join("") + '</div>' : '') +
     '<p class="piccolo">Per ' + esc(perChi(r)) + ' · scritta da ' + avatar(r.da) + esc(r.da) + ' il ' + esc(it(r.creato)) + ' alle ' + esc(oraDi(r.creato)) + '</p>' +
     (r.tipo === "leggere" ? '<div class="passo"><b>Chi l\'ha letta</b>' + (r.destinatari.length ? '<div class="lista l2" style="margin-top:6px">' + r.destinatari.map(n => { const l = r.lette.find(x => x.nome === n); return '<div class="sub">' + (l ? '✓ ' : '○ ') + esc(n) + (l ? ' · ' + esc(it(l.quando)) + ' ' + esc(oraDi(l.quando)) : ' · non ancora') + '</div>'; }).join("") + '</div>' : '') + '</div>' : '') +
     (r.stato === "Chiusa" ? '<p><b>' + (r.tipo === "fare" ? "Fatta" : "Chiusa") + ' da ' + esc(r.chiusa_da) + '</b> il ' + esc(it(r.chiusa_il)) + ' alle ' + esc(oraDi(r.chiusa_il)) + (r.nota_chiusura ? ': ' + esc(r.nota_chiusura) : '') + '</p>' : '') +
@@ -2592,6 +2724,7 @@ function apriConsegna(r){
       (r.stato === "Chiusa" && (r.da === IO.nome || puo("consegne","tutte")) ? '<button class="btn" type="button" id="coRiapri">Riapri</button>' : '') +
       ((r.da === IO.nome || puo("consegne","tutte")) && r.stato !== "Chiusa" ? '<button class="btn" type="button" id="coMod">Modifica</button><button class="btn rosso" type="button" id="coAnn">Annulla</button>' : '') + '</div>');
   const q = s => f.querySelector(s);
+  if (q("#coFotoD")) caricaFoto(q("#coFotoD"));
   barraUnica(f.firstElementChild, {nascondi:["#coAz1", "#coAnn"],
     grande: q("#coAz1") ? {testo:r.tipo === "leggere" ? "Letto" : r.tipo === "fare" ? "Fatto" : "Chiusa", ic:r.tipo === "leggere" ? "letto" : "fatto", fai:() => q("#coAz1").click()} : null,
     elimina: q("#coAnn") ? {cosa:"la consegna \"" + r.titolo + "\"", fai:() => q("#coAnn").click()} : null});
@@ -2619,6 +2752,10 @@ function formConsegna(r){
       campo("cTit", "Di cosa si tratta *", "text", r.titolo, ' placeholder="es. Corriere: pacco per Ale in ufficio"') +
       '<label class="campo" for="cTesto">Dettagli</label><textarea id="cTesto">' + esc(r.testo || "") + '</textarea>' +
       '<div class="duecol"><div>' + campo("cData", "Per il giorno", "date", r.data) + '</div><div>' + campo("cRif", "Riferimento (camera, prenotazione...)", "text", r.rif) + '</div></div>' +
+      // Orario (Ale, 08/12): di base tutto il giorno; togliendo la spunta si mette entro che ora va fatta.
+      '<label class="sw" style="margin-top:10px"><input type="checkbox" id="cTutto"' + (r.ora ? '' : ' checked') + '> Tutto il giorno</label>' +
+      '<div id="cOraBox" class="' + (r.ora ? '' : 'nascosto') + '">' + campo("cOra", "Entro le", "time", r.ora || "") + '</div>' +
+      '<label class="campo">Foto</label>' + (r.foto ? '<div class="miniature" id="cFotoV">' + String(r.foto).split(",").filter(Boolean).map(id => '<span class="fotoVia" data-fv="' + esc(id) + '"><span data-foto="' + esc(id) + '"></span></span>').join("") + '</div>' : '') + campoFoto("cFoto") +
       '<label class="campo">Per chi</label><div class="scelte" id="cDest"><button type="button" class="chipm" data-dt="tutti" aria-pressed="' + (gr.length > 1 && gr.every(g => (dest.gruppi || []).includes(g.id))) + '">Tutta la reception</button>' +
         gr.map(g => '<button type="button" class="chipm" data-dg="' + esc(g.id) + '" aria-pressed="' + (dest.gruppi || []).includes(g.id) + '">' + esc(g.nome) + '</button>').join("") + '</div>' +
       '<label class="campo">Oppure a una persona della reception</label><div class="scelte" id="cPers">' + pers.map(p => '<button type="button" class="chipm" data-dp="' + esc(p.nome) + '" aria-pressed="' + (dest.persone || []).includes(p.nome) + '">' + esc(p.nome) + '</button>').join("") + '</div>' +
@@ -2627,10 +2764,14 @@ function formConsegna(r){
     const spiega = () => { q("#coSpiega").textContent = {fare:"Qualcuno la fa e la segna come fatta: da lì passa tra le fatte per tutti.", leggere:"Ognuno dei destinatari la deve aprire e spuntare \"ho letto e capito\". Si vede chi l'ha letta.", nota:"Resta visibile, anche nei giorni dopo, finché qualcuno non la chiude (es. una prenotazione da tenere d'occhio).", altro:"Quando non è nessuna delle altre: resta aperta finché qualcuno non la chiude."}[valChip(f, "ctipo")] || ""; };
     f.addEventListener("change", spiega); spiega();
     f.addEventListener("click", e => { const m = e.target.closest(".chipm"); if (m) { m.setAttribute("aria-pressed", m.getAttribute("aria-pressed") !== "true"); if (m.dataset.dt && m.getAttribute("aria-pressed") === "true") f.querySelectorAll("[data-dg],[data-dp]").forEach(x => x.setAttribute("aria-pressed", "false")); else if (!m.dataset.dt) q('[data-dt="tutti"]').setAttribute("aria-pressed", "false"); } });
+    const fotoN = [], fotoV = String(r.foto || "").split(",").filter(Boolean);
+    gestisciFoto("cFoto", fotoN); if (q("#cFotoV")) { caricaFoto(q("#cFotoV")); q("#cFotoV").addEventListener("click", e => { const v = e.target.closest("[data-fv]"); if (v) { fotoV.splice(fotoV.indexOf(v.dataset.fv), 1); v.remove(); } }); }
+    q("#cTutto").addEventListener("change", () => { q("#cOraBox").classList.toggle("nascosto", q("#cTutto").checked); if (!q("#cTutto").checked && !q("#cOra").value) q("#cOra").value = "20:00"; });
     barraUnica(q("#cSalva"), {salva:"#cSalva", nuovo:!r.id, nascondi:["#cSalva"]});
     q("#cSalva").addEventListener("click", () => {
       const sel = a => [...f.querySelectorAll("[" + a + "][aria-pressed=true]")].map(x => x.getAttribute(a));
       const x = {id:r.id, tipo:valChip(f, "ctipo"), prio:valChip(f, "cprio") || "Media", titolo:q("#cTit").value.trim(), testo:q("#cTesto").value.trim(), data:q("#cData").value, rif:q("#cRif").value.trim(),
+        ora:q("#cTutto").checked ? "" : q("#cOra").value, foto:fotoV, fotoN,
         dest:{tutti:false, gruppi:q('[data-dt="tutti"]').getAttribute("aria-pressed") === "true" ? gr.map(g => g.id) : sel("data-dg"), persone:sel("data-dp")}};
       if (!x.titolo) { q("#cErr").textContent = "Scrivi di cosa si tratta."; return; }
       if (!x.dest.tutti && !x.dest.gruppi.length && !x.dest.persone.length) { q("#cErr").textContent = "Scegli a chi è rivolta."; return; }
@@ -2638,6 +2779,75 @@ function formConsegna(r){
       salva("consegne", x).then(y => { if (!y || !y.ok) { q("#cErr").textContent = (y && y.errore) || "Non salvata."; q("#cSalva").disabled = false; return; } chiudiFogli(); CO.data = x.data; apriConsegne(); });
     });
   });
+}
+
+/* =================== MANUALI (Ale, 08/12) =================== */
+// Procedure della reception e delle sezioni: testo, foto e video. Si leggono qui e si aprono dai promemoria.
+let MN = {sez:"", cerca:""};
+const SEZ_MAN = () => [["reception","Reception"]].concat(SEZ.filter(x => !x.pres && !x.fondo && x.k !== "imp" && x.k !== "rinunce").map(x => [x.k, x.t]));
+function manualiLista(){
+  if (!vede("manuali")) { PR.manuali = []; return Promise.resolve(); }
+  return dati("manuali", {}).then(x => { PR.manuali = ((x && x.righe) || []).sort((a, b) => a.titolo.localeCompare(b.titolo)); });
+}
+function apriManuali(){
+  $("mnCorpo").innerHTML = '<div class="riga barraAz"><input type="search" id="mnCerca" placeholder="Cerca un manuale" value="' + esc(MN.cerca) + '" style="flex:1"></div>' +
+    '<div class="scelte" id="mnSez" style="margin:10px 0"></div><div id="mnLista"><div class="vuoto">Carico...</div></div>';
+  $("mnCerca").addEventListener("input", e => { MN.cerca = e.target.value; disegnaManuali(); });
+  manualiLista().then(disegnaManuali);
+}
+function disegnaManuali(){
+  const l = PR.manuali || [], usate = SEZ_MAN().filter(x => l.some(m => m.sezione === x[0]));
+  $("mnSez").innerHTML = '<button type="button" class="chip" data-mns="" aria-pressed="' + !MN.sez + '">Tutti</button>' + usate.map(x => '<button type="button" class="chip" data-mns="' + x[0] + '" aria-pressed="' + (MN.sez === x[0]) + '">' + esc(x[1]) + '</button>').join("");
+  const q = MN.cerca.toLowerCase(), vis = l.filter(m => (!MN.sez || m.sezione === MN.sez) && (!q || (m.titolo + " " + m.testo).toLowerCase().includes(q)));
+  $("mnLista").innerHTML = vis.length ? '<div class="lista l2">' + vis.map(m => '<div class="voce cliccabile" role="button" tabindex="0" data-manuale="' + esc(m.id) + '" style="border-left-color:#3d5a80"><div class="su"><h3>' + esc(m.titolo) + '</h3><span class="q">' + esc(it(m.aggiornato)) + '</span></div>' +
+    (m.testo ? '<div class="sub">' + esc(m.testo.length > 140 ? m.testo.slice(0, 140) + "..." : m.testo) + '</div>' : '') +
+    '<span class="etic e-neutro">' + esc((SEZ_MAN().find(x => x[0] === m.sezione) || [0, "Reception"])[1]) + '</span>' + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (m.video ? '<span class="etic e-tema">video</span>' : '') +
+    '<div class="piede">' + chiUno(m.da, "Scritto") + '<div class="rapidi"><button class="btn apriB" type="button">Apri</button></div></div></div>').join("") + '</div>'
+    : '<div class="vuoto">' + (l.length ? 'Nessun manuale trovato.' : 'Ancora nessun manuale.' + (puo("imp","tutto") ? ' Si aggiungono dal + verde.' : '')) + '</div>';
+  tondi();
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-mns]"); if (c) { MN.sez = c.dataset.mns; disegnaManuali(); return; }
+  const m = e.target.closest("[data-manuale]"); if (!m) return;
+  const vai2 = () => { const x = (PR.manuali || []).find(y => y.id === m.dataset.manuale); if (x) apriManuale(x); };
+  PR.manuali ? vai2() : manualiLista().then(vai2);
+});
+// Video: YouTube dentro la pagina; un file mp4 col lettore; Google Drive o altro con il bottone.
+function videoHtml(u){
+  const yt = String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + yt[1] + '" title="Video" allowfullscreen></iframe></div>';
+  const dr = String(u).match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (dr) return '<div class="video"><iframe src="https://drive.google.com/file/d/' + dr[1] + '/preview" title="Video" allow="autoplay"></iframe></div>';
+  if (/\.(mp4|mov|webm)(\?|$)/i.test(u)) return '<video controls playsinline src="' + esc(u) + '" style="width:100%;border-radius:12px"></video>';
+  return '<p><a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">Guarda il video</a></p>';
+}
+// Il manuale si apre sempre da leggere (video, testo, foto); chi li scrive ha in piu' il tondo "Modifica".
+function apriManuale(m){
+  const fo = foglio(m.titolo, '<p class="piccolo" style="margin-top:0">' + esc((SEZ_MAN().find(x => x[0] === m.sezione) || [0, "Reception"])[1]) + ' · aggiornato il ' + esc(it(m.aggiornato)) + '</p>' +
+    (m.video ? videoHtml(m.video) : '') + (m.testo ? '<div class="testoMan">' + esc(m.testo) + '</div>' : '') + fotoDi(m.foto, "mnFotoD"));
+  if (fo.querySelector("#mnFotoD")) caricaFoto(fo.querySelector("#mnFotoD"));
+  barraUnica(fo.firstElementChild, {altro: puo("imp","tutto") ? [{testo:"Modifica", ic:"matita", fai:() => { chiudiFogli(); setTimeout(() => formManuale(m), 50); }}] : []});
+}
+function formManuale(m){
+  const nuovo = !m.id, fv = String(m.foto || "").split(",").filter(Boolean), fn = [];
+  const fo = foglio(nuovo ? "Nuovo manuale" : "Manuale",
+    campo("mTit", "Titolo *", "text", m.titolo, ' placeholder="es. Resettare un condizionatore che non parte"') +
+    '<label class="campo">Sezione</label>' + chips("msez", SEZ_MAN(), m.sezione || "reception") +
+    '<label class="campo" for="mTesto">Come si fa</label><textarea id="mTesto" rows="8" placeholder="1. ...&#10;2. ...">' + esc(m.testo || "") + '</textarea>' +
+    '<label class="campo">Foto</label>' + (fv.length ? '<div class="miniature" id="mFotoV">' + fv.map(id => '<span class="fotoVia" data-fv="' + esc(id) + '"><span data-foto="' + esc(id) + '"></span></span>').join("") + '</div>' : '') + campoFoto("mFotoN") +
+    campo("mVideo", "Video (link)", "url", m.video, ' placeholder="Link di YouTube (anche non in elenco) o di Google Drive"') +
+    (m.video ? videoHtml(m.video) : '') +
+    '<div class="err" id="mErr"></div><button class="nascosto" type="button" id="mSalva">Salva</button>');
+  const q = x => fo.querySelector(x);
+  gestisciFoto("mFotoN", fn); if (q("#mFotoV")) { caricaFoto(q("#mFotoV")); q("#mFotoV").addEventListener("click", e => { const v = e.target.closest("[data-fv]"); if (v) { fv.splice(fv.indexOf(v.dataset.fv), 1); v.remove(); } }); }
+  const registra = x => salva("manuali", x).then(y => { if (!y || !y.ok) { q("#mErr").textContent = (y && y.errore) || "Non salvato."; q("#mSalva").disabled = false; return; } chiudiFogli(); if (VISTA === "manuali") apriManuali(); else manualiLista(); });
+  q("#mSalva").addEventListener("click", () => {
+    const x = {id:m.id, titolo:q("#mTit").value.trim(), sezione:valChip(fo, "msez") || "reception", testo:q("#mTesto").value.trim(), video:q("#mVideo").value.trim(), foto:fv, fotoN:fn};
+    if (!x.titolo) { q("#mErr").textContent = "Manca il titolo."; return; }
+    if (x.video && !/^https:\/\//.test(x.video)) { q("#mErr").textContent = "Il video deve essere un link che inizia con https://"; return; }
+    q("#mSalva").disabled = true; registra(x);
+  });
+  barraUnica(q("#mSalva"), {salva:"#mSalva", nuovo, nascondi:["#mSalva"], elimina: nuovo ? null : {cosa:"il manuale \"" + m.titolo + "\"", fai:() => registra({id:m.id, elimina:true})}});
 }
 
 /* =================== MASSAGGI =================== */
@@ -3400,7 +3610,7 @@ function scadenzaBase(){
 }
 function permHtml(gp, ex, admin){
   if (admin) return '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese.</p>';
-  return SEZ.map(s => '<div class="grp"><b>' + esc(s.t) + (s.pres ? ' <span class="pres">in arrivo</span>' : '') + '</b>' + s.f.map(f => {
+  return SEZ.filter(s => s.f.length).map(s => '<div class="grp"><b>' + esc(s.t) + (s.pres ? ' <span class="pres">in arrivo</span>' : '') + '</b>' + s.f.map(f => {
     const g = (gp[s.k] || []).includes(f[0]), x = (ex[s.k] || []).includes(f[0]);
     return '<label' + (g ? ' class="dalgruppo"' : '') + '><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + (g || x ? ' checked' : '') + (g ? ' disabled' : '') + '> ' + esc(f[1]) + (g ? ' (gruppo)' : '') + '</label>';
   }).join("") + '</div>').join("");
@@ -3444,7 +3654,7 @@ function disegnaG(){
   $("edG").innerHTML = '<h2>' + esc(g.nome) + '</h2><label class="campo" for="gNome">Nome del gruppo</label><input type="text" id="gNome" value="' + esc(g.nome) + '">' +
     '<label class="campo" style="margin-top:16px">Cosa possono fare</label>' +
     (g.id === "admin" ? '<p class="avviso">Gli amministratori possono fare tutto, impostazioni comprese. Questo gruppo non si toglie.</p>'
-      : '<div id="gPerm">' + SEZ.filter(s => s.k !== "imp").map(s => '<div class="grp"><b>' + esc(s.t) + '</b>' + s.f.map(f => '<label><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + ((g.p[s.k] || []).includes(f[0]) ? ' checked' : '') + '> ' + esc(f[1]) + '</label>').join("") + '</div>').join("") + '</div>') +
+      : '<div id="gPerm">' + SEZ.filter(s => s.k !== "imp" && s.f.length).map(s => '<div class="grp"><b>' + esc(s.t) + '</b>' + s.f.map(f => '<label><input type="checkbox" data-s="' + s.k + '" data-f="' + f[0] + '"' + ((g.p[s.k] || []).includes(f[0]) ? ' checked' : '') + '> ' + esc(f[1]) + '</label>').join("") + '</div>').join("") + '</div>') +
     '<label class="campo" style="margin-top:16px">Come arrivano gli avvisi</label><p class="piccolo" style="margin-top:0">"Solo il numero": la sezione mostra il numero rosso sul riquadro, ma i suoi messaggi non finiscono nella campanella e non arrivano notifiche sul telefono. I messaggi rivolti alla persona si regolano in "Promemoria e notifiche".</p>' +
     '<label class="campo" style="margin-top:16px">Cosa va in evidenza nella home</label><p class="piccolo" style="margin-top:0">Nessuna spuntata: tutte quelle che il gruppo vede.</p><div class="sw" id="gAnt" style="flex-wrap:wrap;gap:12px">' + SEZ.filter(s => !["imp","crm","staff","anim"].includes(s.k)).map(s => '<label class="sw"><input type="checkbox" value="' + s.k + '"' + ((g.a || []).includes(s.k) ? ' checked' : '') + '> ' + esc(s.t) + '</label>').join("") + '</div>' +
     '<label class="campo" style="margin-top:16px">Ordine delle sezioni in home</label><p class="piccolo" style="margin-top:0">Con le frecce sposti una sezione più in alto o più in basso nella home di chi è in questo gruppo.</p>' +
@@ -3561,6 +3771,7 @@ function riempiImp(){
   $("iColMEst").value = IMP.massa_col_est || "#3b9fd8"; $("iColMInt").value = IMP.massa_col_int || "#7ea212"; $("iColMPlus").value = IMP.massa_col_plus || "#e5484d";
   $("iMassaRisp").value = IMP.massa_mail_risposta || ""; $("iMassaOgg").value = IMP.massa_oggetto || ""; $("iMassaTesto").value = IMP.massa_istruzioni_testo || ""; $("iMassaOggEn").value = IMP.massa_oggetto_en || ""; $("iMassaTestoEn").value = IMP.massa_istruzioni_en_testo || "";
   $("iBarcaPosti").value = IMP.barca_posti; $("iBarcaPA").value = IMP.barca_prezzo_adulti; $("iBarcaPR").value = IMP.barca_prezzo_ragazzi; $("iBarcaPI").value = IMP.barca_prezzo_infant; $("iBarcaPrivOn").checked = !!IMP.barca_privata_on; $("iBarcaPPriv").value = IMP.barca_prezzo_privata;
+  $("iPromLampo").value = IMP.prom_lampo_min || 30;
   $("iConsDest").innerHTML = (IMP.gruppi || []).filter(g => /^ricevimento/.test(g.id)).map(g => '<label class="sw"><input type="checkbox" value="' + esc(g.id) + '"' + ((IMP.consegne_dest || []).includes(g.id) ? ' checked' : '') + '> ' + esc(g.nome) + '</label>').join("");
   $("iTurniTab").value = IMP.turni_tabella || ""; $("iTurniScheda").value = IMP.turni_scheda || ""; $("iTurniAnno").value = +IMP.turni_anno || ""; $("iTurniRep").value = IMP.turni_reparto || ""; $("iTurniNotte").value = IMP.turni_notte || "";
   $("iManZone").value = (IMP.manut_zone || []).join(", "); $("iManProb").value = (IMP.manut_problemi || []).join("\n");
@@ -3589,7 +3800,7 @@ const RACCOGLI = {
     massa_plus_on:$("iPlusOn").checked, massa_plus_nome:$("iPlusNome").value.trim(), massa_plus_min:+$("iMassaPlusMin").value, massa_pagamenti:$("iMassaPag").value.split(",").map(x => x.trim()).filter(String), massa_mail_risposta:$("iMassaRisp").value.trim(), massa_oggetto:$("iMassaOgg").value.trim(), massa_istruzioni_testo:$("iMassaTesto").value.trim(), massa_oggetto_en:$("iMassaOggEn").value.trim(), massa_istruzioni_en_testo:$("iMassaTestoEn").value.trim(), massa_avviso_testo:$("iMassaAvviso").value.trim(), massa_col_est:$("iColMEst").value, massa_col_int:$("iColMInt").value, massa_col_plus:$("iColMPlus").value}),
   barca: () => ({barca_posti:+$("iBarcaPosti").value, barca_prezzo_adulti:+$("iBarcaPA").value, barca_prezzo_ragazzi:+$("iBarcaPR").value, barca_prezzo_infant:+$("iBarcaPI").value, barca_privata_on:$("iBarcaPrivOn").checked, barca_prezzo_privata:+$("iBarcaPPriv").value,
     barca_pagamenti:$("iBarcaPag").value.split(",").map(x => x.trim()).filter(String), barca_avviso_testo:$("iBarcaAvviso").value.trim(), barca_mappa:$("iBarcaMappa").value.trim(), barca_mail_risposta:$("iBarcaRisp").value.trim(), barca_oggetto:$("iBarcaOgg").value.trim(), barca_istruzioni_testo:$("iBarcaTesto").value, barca_oggetto_en:$("iBarcaOggEn").value.trim(), barca_istruzioni_en_testo:$("iBarcaTestoEn").value}),
-  consegne: () => ({consegne_dest:[...document.querySelectorAll("#iConsDest input:checked")].map(x => x.value)}),
+  consegne: () => ({consegne_dest:[...document.querySelectorAll("#iConsDest input:checked")].map(x => x.value), prom_lampo_min:+$("iPromLampo").value || 30}),
   turni: () => ({turni_tabella:$("iTurniTab").value.trim(), turni_scheda:$("iTurniScheda").value.trim(), turni_anno:+$("iTurniAnno").value || 0, turni_reparto:$("iTurniRep").value.trim() || "Reception", turni_notte:$("iTurniNotte").value.trim() || "00-08"}),
   telegram: () => ({tg_chat:$("iTgChat").value.trim(), tg_addebiti:$("iTgAdd").checked, tg_manut_urgenti:$("iTgManU").checked, tg_manut_tutte:$("iTgManT").checked, tg_rinunce:$("iTgRin").checked, tg_promemoria:$("iTgProm").checked}),
   sicurezza: () => { const m = $("iScadBase").value.trim().match(/^(\d{1,2})\/(\d{1,2})$/); return {link_chiave:$("iLinkChiave").checked, utenti_scadenza: m ? pad(+m[2]) + "-" + pad(+m[1]) : "", sess_giorni:Math.max(1, +$("iSessGiorni").value || 30), sess_condiviso_ore:Math.max(1, Math.min(24, +$("iSessOre").value || 10)), sess_inattivo_min:Math.max(5, Math.min(600, +$("iSessInatt").value || 60))}; }
