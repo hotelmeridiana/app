@@ -155,18 +155,18 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .voce .su:has(.inAttesa){align-items:flex-start}.voce .q:has(.inAttesa){display:flex;flex-direction:column;align-items:flex-end;gap:2px}.voce .q small.inAttesa{font-size:13px;color:#9a5b00;font-weight:600}
 .voce .dove{font-size:19px;font-weight:700;margin-top:4px}.voce .dove small{font-size:14px;font-weight:400;color:var(--tenue)}
 .voce .etics{margin-top:8px}
-.voce .piede{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:10px}.voce .piede > .sub{flex:1 1 140px;margin:0 0 6px}.voce .piede .rapidi{margin-top:0;margin-left:auto}
+.voce .piede{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:10px}.voce .piede > .sub{flex:1 1 140px;margin:0 0 6px}.voce .piede .rapidi{margin-top:0;margin-left:auto}
 .tc.tcPiu{width:auto!important;min-width:64px;margin:6px 0}.uFiltri .tc.tcPiu{margin:0}
 .regR.regNuova{border-color:var(--salvia);box-shadow:0 0 0 2px var(--salvia) inset}
-.chiRiga{display:inline-flex;align-items:center;gap:6px;background:#f4f2ec;border-radius:999px;padding:4px 12px 4px 4px;margin-bottom:6px;max-width:100%}
-.chi{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:default;min-width:0}
-.chiAv{width:26px;height:26px;border-radius:50%;background:#e2ead9;color:#4d5b47;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
-.chiAv.chiGr{background:#fff;color:#6b7b66;border:1px solid var(--bordo)}.chiAv.chiGr svg{width:16px;height:16px}
-.riTx .chiRiga{align-self:flex-start;margin:6px 0 0;padding:3px 10px 3px 3px}.riTx .chiAv{width:22px;height:22px;font-size:10px}.riTx .chi small{font-size:12px}
-.chiAv img{width:100%;height:100%;object-fit:cover}
-.chi small{font-size:13px;font-weight:500;color:var(--tenue);white-space:nowrap}
+.chiRiga{display:inline-flex;align-items:center;gap:6px;max-width:100%}.piede > .chiRiga{margin-top:7px}.voce .piede .azioniV{margin-top:0;margin-left:auto}
+.chi{position:relative;display:inline-flex;align-items:center;cursor:default}
+.chiAv{width:34px;height:34px;border-radius:50%;background:#e2ead9;color:#4d5b47;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;border:1.5px solid #cfd8c6;padding:1px;background-clip:content-box}
+.chiAv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.chi small{display:none}
 .chiVuoto .chiAv{background:#fff;color:#a39c90;border:1.5px dashed #cfc9bc}
+.chiAv.chiGr{background:#fff;color:#6b7b66}.chiAv.chiGr svg{width:17px;height:17px}
 .chiFr{display:flex;align-items:center;color:#b5aea1}.chiFr svg{width:15px;height:15px}
+.riTx .chiRiga{align-self:flex-start;margin:6px 0 0}.riTx .chiAv{width:28px;height:28px;font-size:11px}
 .chiFum{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:5}
 .chTipi{display:grid;gap:8px;margin:12px 0}.chTipo{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:8px;align-items:center}.chTipo .scelte{margin:0}
 @media (max-width:560px){.chTipo{grid-template-columns:1fr}}
@@ -997,7 +997,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-094528";
+const VERSIONE = "20261208-095052";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1951,7 +1951,7 @@ function cartaNoleggio(n){
   else if (mod && k === "completare") az = (!si(n.chiave) ? '<button class="btn pieno" type="button" data-bazione="chiave|' + esc(n.id) + '">Chiave restituita</button>' : '') + (!si(n.controllata) ? '<button class="btn" type="button" data-bazione="controllata|' + esc(n.id) + '">Bici controllata</button>' : '');
   return '<div class="voce div" style="border-left-color:' + ({consegna:"#e3c56f", ritardo:"#e95770", rientro:"#e3c56f", completare:"#e95770", fuori:"#6b7b66"}[k] || "#e9dcc9") + '"><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div>' +
     '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') +
-    '<div>' + chiAdd(n, n.da, "Noleggiato") + '</div><div class="azioniV">' + az + '<button class="btn apriB" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div>';
+    '<div class="piede">' + chiAdd(n, n.da, "Noleggiato") + '<div class="azioniV">' + az + '<button class="btn apriB" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div></div>';
 }
 const vaiGiornoBici = g => { BI.giorno = g; BI.tab = "oggi"; if (g < piuGiorni(oggi(), -60) || g > piuGiorni(BI.da, BI.giorni + 59)) { BI.da = lunediDi(g); caricaBici(); } else disegnaBici(); };
 const contaBici = () => contaGiorni("bi", g => { const n = BI.nol.filter(x => x.stato !== "Annullato" && x.stato !== "Restituito" && x.dal <= g && x.al >= g).length; return n ? n + " fuori" : ""; });
@@ -2538,7 +2538,7 @@ function cartaConsegna(r){
     '<div class="su"><h3>' + esc(r.titolo) + '</h3><span class="etic e-neutro" style="white-space:nowrap;flex:none">' + TIPO_N[r.tipo] + '</span></div>' +
     (r.testo ? '<div class="sub" style="white-space:pre-line">' + esc(r.testo.length > 180 ? r.testo.slice(0, 180) + "..." : r.testo) + '</div>' : '') +
     '<div class="sub">' + esc([r.rif, it(r.creato) + " " + oraDi(r.creato)].filter(Boolean).join(" · ")) + (r.arretrata ? ' · <b style="color:#b5420d">dal ' + esc(it(r.data)) + '</b>' : '') + '</div>' +
-    (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + '<div style="margin-top:8px">' + chiConsegna(r) + '</div><div class="rapidi">' + az + '<button class="btn apriB" type="button">Apri</button></div></div>';
+    (stato ? '<div class="sub"><b>' + stato + '</b></div>' : '') + '<div class="piede">' + chiConsegna(r) + '<div class="rapidi">' + az + '<button class="btn apriB" type="button">Apri</button></div></div></div>';
 }
 function azioneConsegna(id, az, b, nota){
   if (b) b.disabled = true;
@@ -3015,8 +3015,8 @@ function disegnaAddebiti(){
     const daFare = AD.filter(a => a.stato !== "Fatto"), fatti = AD.filter(a => a.stato === "Fatto" && fattoIl(a) === ADG).sort((a, b) => String(b.fatto).localeCompare(a.fatto)), vis = TF.ad === "dafare" ? daFare : TF.ad === "fatti" ? fatti : daFare.concat(fatti);
     $("adCorpo").innerHTML = testaGiorni("ad", ADG, vaiGiornoAd) + '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare (tutti)", "#fbf1d9") + tessera("ad", "fatti", fatti.length, arch(ADG), "#e8f4e4") + '</div><div class="lista l2">' +
       (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + (a.stato === "Fatto" ? ' · addebitato alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
-        '<div style="margin-top:8px">' + chiCoppia(a.da, "Richiesto", a.stato === "Fatto" ? a.fatto_da : "", a.stato === "Fatto" ? "Addebitato" : "Da addebitare") + '</div>' +
-        '<div class="rapidi">' + (a.stato === "Fatto" ? '<button class="btn" type="button" data-adstato=""' + esc(a.id) + '|Da fare">Rimetti da fare</button>' : '<button class="btn pieno" type="button" data-adstato="' + esc(a.id) + '|Fatto">Addebitato</button>') + '</div></div>').join("") : '<div class="vuoto">' + (TF.ad === "fatti" ? 'Nessun addebito fatto.' : TF.ad === "dafare" ? 'Nessun addebito da fare.' : 'Nessun addebito.') + '</div>') + '</div>';
+        '<div class="piede">' + chiCoppia(a.da, "Richiesto", a.stato === "Fatto" ? a.fatto_da : "", a.stato === "Fatto" ? "Addebitato" : "Da addebitare") +
+        '<div class="rapidi">' + (a.stato === "Fatto" ? '<button class="btn" type="button" data-adstato=""' + esc(a.id) + '|Da fare">Rimetti da fare</button>' : '<button class="btn pieno" type="button" data-adstato="' + esc(a.id) + '|Fatto">Addebitato</button>') + '</div></div></div>').join("") : '<div class="vuoto">' + (TF.ad === "fatti" ? 'Nessun addebito fatto.' : TF.ad === "dafare" ? 'Nessun addebito da fare.' : 'Nessun addebito.') + '</div>') + '</div>';
   }
   contaGiorni("ad", g => { const n = AD.filter(a => a.stato === "Fatto" && String(a.fatto || "").slice(0, 10) === g).length; return n ? n + (n === 1 ? " fatto" : " fatti") : ""; });
 }
