@@ -519,7 +519,7 @@ button,a,.chip{touch-action:manipulation}
       <label class="campo" for="lPw">Password</label>
       <input type="password" id="lPw" autocomplete="current-password">
       <div class="nascosto" id="lBis"><label class="campo" for="lPw2">Ripeti la password</label><input type="password" id="lPw2" autocomplete="new-password"></div>
-      <label class="sw" style="margin-top:10px"><input type="checkbox" id="lCond"> Computer condiviso (esco da solo se nessuno lo usa per un po')</label>
+      <label class="sw" style="margin-top:10px"><input type="checkbox" id="lCond" checked> Computer condiviso: esco da solo se nessuno lo usa per un'ora (togli la spunta per restare dentro)</label>
       <div class="err" id="lErr"></div>
       <button class="btn pieno" type="submit" id="lVai" style="width:100%;margin-top:6px">Entra</button>
     </form>
@@ -568,9 +568,10 @@ button,a,.chip{touch-action:manipulation}
   <div class="card">
     <h2>I miei dati</h2>
     <p class="piccolo" style="margin-top:0">Per entrare usi la tua mail. In giro per l'app compari come <b id="prLogin"></b>: nome e iniziale del cognome, oppure il soprannome se lo scrivi.</p>
-    <label class="campo" for="prCog">Cognome</label><input type="text" id="prCog" maxlength="40" autocomplete="family-name">
+    <div class="duecol"><div><label class="campo" for="prCog">Cognome</label><input type="text" id="prCog" maxlength="40" autocomplete="family-name"></div><div><label class="campo" for="prNomeIn">Nome *</label><input type="text" id="prNomeIn" maxlength="30" autocomplete="given-name"></div></div>
     <label class="campo" for="prMostra">Soprannome (facoltativo)</label><input type="text" id="prMostra" placeholder="se vuoto: nome e iniziale del cognome" maxlength="30">
-    <div class="duecol"><div><label class="campo" for="prTel">Cellulare</label><input type="tel" id="prTel" inputmode="tel" autocomplete="tel"></div><div><label class="campo" for="prEmail">Mail</label><input type="email" id="prEmail" autocomplete="email"></div></div>
+    <label class="campo" for="prEmail">Mail (serve per entrare)</label><input type="email" id="prEmail" autocomplete="email">
+    <label class="campo" for="prTel">Cellulare</label><input type="tel" id="prTel" inputmode="tel" autocomplete="tel">
     <div class="riga"><button class="btn pieno" type="button" id="prSalvaD">Salva</button><span class="piccolo" id="prDEsito"></span></div>
   </div>
   <div class="card" id="cNotifiche">
@@ -954,7 +955,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-062435";
+const VERSIONE = "20261208-083931";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1502,7 +1503,7 @@ function disegnaProfilo(){
   $("prGruppo").textContent = IO.admin ? "Amministratore" : (((IMP.gruppi || []).find(g => g.id === IO.gruppo) || {}).nome || "");
   $("prTogliFoto").classList.toggle("nascosto", !IO.foto);
   $("prMostra").value = IO.mostra || ""; $("prCog").value = IO.cognome || ""; $("prTel").value = IO.tel || ""; telAgg($("prTel")); $("prEmail").value = IO.email || "";
-  $("prLogin").textContent = IO.login || IO.nome; $("prDEsito").textContent = "";
+  $("prLogin").textContent = IO.nome; $("prNomeIn").value = IO.login || ""; $("prDEsito").textContent = "";
   statoNotifiche();
 }
 $("prFile").addEventListener("change", () => {
@@ -1521,10 +1522,10 @@ $("prFile").addEventListener("change", () => {
 });
 $("prSalvaD").addEventListener("click", () => {
   const b = $("prSalvaD"); b.disabled = true; $("prDEsito").textContent = "Salvo...";
-  chiama({az:"app_profilo_salva", t:T, cognome:$("prCog").value.trim(), mostra:$("prMostra").value.trim(), tel:$("prTel").value.trim(), email:$("prEmail").value.trim()}).then(x => {
+  chiama({az:"app_profilo_salva", t:T, nome:$("prNomeIn").value.trim(), cognome:$("prCog").value.trim(), mostra:$("prMostra").value.trim(), tel:$("prTel").value.trim(), email:$("prEmail").value.trim()}).then(x => {
     b.disabled = false;
     if (!x || !x.ok) { $("prDEsito").textContent = (x && x.errore) || "Non salvato."; return; }
-    IO = Object.assign(IO, x.io); $("prDEsito").textContent = "Salvato."; disegnaTesta(); disegnaCassetto(); $("prNome").textContent = IO.nome;
+    IO = Object.assign(IO, x.io); $("prDEsito").textContent = "Salvato."; disegnaTesta(); disegnaCassetto(); $("prNome").textContent = IO.nome; $("prLogin").textContent = IO.nome;
   }).catch(() => { b.disabled = false; $("prDEsito").textContent = "Connessione assente."; });
 });
 function mandaFoto(f){
