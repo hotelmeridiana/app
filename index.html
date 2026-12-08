@@ -187,7 +187,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin:10px 0}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .testoMan{white-space:pre-line;line-height:1.55;font-size:15px;margin:10px 0}
 #biConti{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.govT .tx b.cam{font-size:17px}
+.camN{display:inline-flex;align-items:center;justify-content:center;min-width:2.6em;padding:1px 7px;border-radius:8px;background:#efe9dd;color:#22281f;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1.35;vertical-align:baseline}
+h3 .camN,.dove .camN,.riTx b .camN{font-size:.95em}
+.qDx{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;margin-left:10px}.qDx .camN{font-size:20px;padding:4px 10px;min-width:3em}.qDx .q{text-align:right}.voce .su:has(.qDx){align-items:flex-start}
+.eurN{display:inline-flex;align-items:center;font-weight:800;font-size:16px;color:#1f4d1a;background:#e5f0dc;border-radius:8px;padding:2px 9px;font-variant-numeric:tabular-nums;margin:6px 6px 0 0;vertical-align:middle}.eurN.neg{color:#a3172b;background:#fde7e8}
+.riTx .eurN,.antRiga .eurN{font-size:14px;margin:4px 0 0;align-self:flex-start}
+.govT .camN,.govT .zonaN{flex:none;font-size:17px;padding:4px 9px;min-width:3.2em}.govT .zonaN{display:inline-flex;align-items:center;border-radius:8px;background:#e3efe6;color:#22281f;font-weight:700;font-size:14px;max-width:9em;white-space:normal;line-height:1.2}
+.govT .tx b.cosaG{font-size:16px;line-height:1.25}
 .gvCat{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:17px}.gvCat i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .gvConti .grandi{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .tcConf{order:2}.tcConf span{background:#22281f;color:#c9e07a}.tcConf small{color:var(--ink)}
@@ -1049,7 +1055,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-144122";
+const VERSIONE = "20261208-150312";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1326,6 +1332,25 @@ function nomeSezLink(link){
 let AV = {};
 const avatar = n => n ? (AV[n] ? '<img class="avat" alt="" src="' + esc(AV[n]) + '">' : '<span class="avat">' + iniziale(n) + '</span>') : '';
 function caricaAvatar(){ chiama({az:"app_avatar", t:T}).then(x => { if (x && x.ok) AV = x.av || {}; }).catch(() => {}); }
+// Numero di camera (Ale, 08/12): solo il numero, sempre con lo stesso stile in tutte le sotto app ("402", non "Camera 402").
+const camN = n => n ? '<span class="camN">' + esc(String(n).replace(/^camera\s*/i, "")) + '</span>' : '';
+// Testo che inizia con "Camera 214" (dal motore): il numero diventa il riquadro.
+// Cifre in euro (Ale, 08/12: "si perde un po'"): sempre nello stesso stile, in grassetto e ben visibili.
+const eurN = n => '<span class="eurN' + (+n < 0 ? ' neg' : '') + '">' + esc(euro(n)) + '</span>';
+// Proposta B (Ale, 08/12): nelle schede il numero di camera va in alto a destra, grande, con sotto la data.
+// Lo spostamento lo fa un osservatore su tutte le schede .voce, cosi' vale in ogni sotto app senza riscrivere ogni elenco.
+function camDestra(v){
+  if (v.dataset.cd) return; v.dataset.cd = "1";
+  const su = v.querySelector(":scope > .su"); if (!su) return;
+  const c = v.querySelector(".camN"); if (!c || c.closest(".chiRiga")) return;
+  const box = document.createElement("span"); box.className = "qDx";
+  const q = su.querySelector(":scope > .q"); box.appendChild(c);
+  if (q) { q.classList.add("qSotto"); box.appendChild(q); }
+  su.appendChild(box);
+  v.querySelectorAll(".dove").forEach(d => { if (!d.textContent.trim()) d.remove(); });
+}
+new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches && n.matches(".voce")) camDestra(n); n.querySelectorAll && n.querySelectorAll(".voce").forEach(camDestra); }))).observe(document.documentElement, {childList:true, subtree:true});
+const camTesto = t => { const m = String(t || "").match(/^camera\s+(\S+)(.*)$/i); return m ? camN(m[1]) + esc(m[2]) : esc(t); };
 const iniziale = n => esc(String(n || "?").trim().charAt(0).toUpperCase());
 // Chi ha fatto cosa, in figura (Ale, 08/12): pallino con la foto o le iniziali (nome e cognome), sotto una parola come nei pulsanti;
 // il nome intero si vede passandoci sopra col mouse o toccandolo.
@@ -1466,10 +1491,10 @@ function disegnaAnteprima(l){
     if (x.g === "prom") { const lam = x.v.some(a => a.lampo);
       return '<button class="antRiga' + (lam ? ' antLamp' : '') + '" type="button" data-ant="consegne" style="border-left-color:' + (lam ? COL_URG.Urgente : COL_URG.Normale) + '">' + icoSez("consegne", "ico") + '<span class="tx"><b>' + x.v.length + ' promemoria da fare</b><small>' + esc(x.v.slice(0, 3).map(a => a.titolo).join(", ") + (x.v.length > 3 ? "..." : "")) + '</small></span>' + apri + '</button>'; }
     if (x.g) { const n = x.v.length, eur = x.v.reduce((t, a) => t + (+a.eur || 0), 0), w = GRUPPO_ANT[x.g];
-      return '<button class="antRiga" type="button" data-ant="' + esc(x.g) + '" style="border-left-color:#d9d4c8">' + icoSez(x.g, "ico") + '<span class="tx"><b>' + n + ' ' + esc(n === 1 ? w[0] : w[1]) + (eur ? ' · ' + euro(eur) : '') + '</b><small>' + esc(x.v.slice(0, 3).map(a => a.dove || a.titolo).join(", ") + (n > 3 ? "..." : "")) + '</small></span>' + apri + '</button>'; }
+      return '<button class="antRiga" type="button" data-ant="' + esc(x.g) + '" style="border-left-color:#d9d4c8">' + icoSez(x.g, "ico") + '<span class="tx"><b>' + n + ' ' + esc(n === 1 ? w[0] : w[1]) + '</b>' + (eur ? eurN(eur) : '') + '<b style="display:none"><small>' + esc(x.v.slice(0, 3).map(a => a.dove || a.titolo).join(", ") + (n > 3 ? "..." : "")) + '</small></span>' + apri + '</button>'; }
     const a = x.a, chi = a.chi || [];
     return '<button class="antRiga' + (a.lampo ? ' antLamp' : '') + '" type="button" data-ant="' + esc(a.sez) + '" data-antid="' + esc(a.id) + '" style="border-left-color:' + col(a) + '">' + icoSez(a.sez, "ico") +
-      '<span class="tx"><b>' + esc(a.titolo) + '</b>' + (a.dove ? '<span class="dove">' + esc(a.dove) + '</span>' : (a.sub ? '<small>' + esc(chi.length ? a.sub.replace(/ · da [^·]*$/, "") : a.sub) + '</small>' : '')) +
+      '<span class="tx"><b>' + esc(a.titolo) + '</b>' + (a.dove ? '<span class="dove">' + camTesto(a.dove) + '</span>' : (a.sub ? '<small>' + esc(chi.length ? a.sub.replace(/ · da [^·]*$/, "") : a.sub) + '</small>' : '')) +
       (a.rilanciato ? '<span class="etic e-no" style="align-self:flex-start">Rilanciato da ' + esc(a.rilanciato) + '</span>' : '') + '</span>' +
       (chi.length ? '<span class="antChi">' + (chi.length > 1 ? chiCoppia(chi[0], "Da", chi[1], chi[1] ? "A" : "Da assegnare") : chiUno(chi[0], "Da")) + '</span>' : '') + apri + '</button>';
   }).join("") : '<div class="vuoto" style="padding:14px 0">Niente da gestire adesso.</div>';
@@ -1842,7 +1867,7 @@ function disegnaAnim(){
   if (AN.tab === "presenti") {
     const lista = tipo => {
       const r = AN.pres.filter(p => p.tipo === tipo).sort((a, b) => String(a.arrivo).localeCompare(b.arrivo));
-      return r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-pres="' + esc(p.id) + '" style="border-left-color:' + col[tipo] + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">dalle ' + esc(oraDi(p.arrivo)) + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div>' +
+      return r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-pres="' + esc(p.id) + '" style="border-left-color:' + col[tipo] + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">dalle ' + esc(oraDi(p.arrivo)) + '</span></div><div class="sub">' + (p.camera ? camN(p.camera) + ' ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div>' +
         (p.uscita ? '<span class="etic e-no">Ritirato: togliere il braccialetto</span>' : '') + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') +
         '<div class="rapidi">' + (p.da ? '<span class="chiSx">' + chiUno(p.da, "Preso in carico") + '</span>' : '') + (puo("anim","gestisci") ? (!p.uscita ? '<button class="btn pieno" type="button" data-qa="ritiro|' + esc(p.id) + '">Ritirato</button>' : '<button class="btn pieno" type="button" data-qa="tolto|' + esc(p.id) + '">Braccialetto tolto</button>') : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessun bambino.</div>';
     };
@@ -1853,7 +1878,7 @@ function disegnaAnim(){
     c.innerHTML = testaGiorni("np", AN.data, d => { AN.data = d; disegnaAnim(); }) + '<div class="lista" id="anPrenLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
     dati("nursery", {data:AN.data}).then(x => {
       const r = ((x && x.righe) || []).sort((a, b) => String(a.ora).localeCompare(b.ora));
-      $("anPrenLista").innerHTML = r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? 'Camera ' + esc(p.camera) + ' · ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '<div class="rapidi">' + (p.da ? '<span class="chiSx">' + chiUno(p.da, "Prenotato") + '</span>' : '') + (puo("anim","gestisci") && p.stato === "Prenotato" ? '<button class="btn pieno" type="button" data-qa="arrivo|' + esc(p.id) + '">È arrivato</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
+      $("anPrenLista").innerHTML = r.length ? r.map(p => '<div class="voce div cliccabile" role="button" tabindex="0" data-npren="' + esc(p.id) + '" style="border-left-color:' + colori().nursery + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(p.ora || "") + '</span></div><div class="sub">' + (p.camera ? camN(p.camera) + ' ' : '') + esc(p.adulto || "") + (p.telefono ? ' · ' + esc(p.telefono) : '') + '</div><span class="etic ' + ({Prenotato:"e-avv", Arrivato:"e-ok", Annullato:"e-neutro"}[p.stato] || "e-neutro") + '">' + esc(p.stato) + '</span>' + (p.nota ? '<span class="etic e-neutro">' + esc(p.nota) + '</span>' : '') + '<div class="rapidi">' + (p.da ? '<span class="chiSx">' + chiUno(p.da, "Prenotato") + '</span>' : '') + (puo("anim","gestisci") && p.stato === "Prenotato" ? '<button class="btn pieno" type="button" data-qa="arrivo|' + esc(p.id) + '">È arrivato</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("") : '<div class="vuoto">Nessuna prenotazione per ' + itLungo(AN.data) + '.</div>';
       AN.pren = r;
     });
   } else {
@@ -1866,7 +1891,7 @@ function disegnaAnim(){
       const r = ((x && x.righe) || []).sort((a, b) => String(a.arrivo).localeCompare(b.arrivo)), col = colori();
       contaGiorni("aa", g => g === AN.giornoA && r.length ? r.length + " bimbi" : "");
       $("anGiorno").innerHTML = r.length ? '<p class="piccolo" style="margin:0 0 6px">' + r.filter(p => p.tipo === "ludoteca").length + ' in ludoteca, ' + r.filter(p => p.tipo === "nursery").length + ' in nursery.</p>' + r.map(p => '<div class="voce" style="cursor:default;border-left-color:' + (col[p.tipo] || "#e9dcc9") + '"><div class="su"><h3>' + esc(p.nome) + '</h3><span class="q">' + esc(oraDi(p.arrivo)) + (p.uscita ? '-' + esc(oraDi(p.uscita)) : ' · ancora dentro') + '</span></div>' +
-        '<div class="sub">' + esc([p.tipo === "nursery" ? "Nursery" : "Ludoteca", p.camera ? "camera " + p.camera : "", p.adulto, p.ritirato ? "ritirato da " + p.ritirato : ""].filter(Boolean).join(" · ")) + '</div>' + (p.da ? '<div class="sub">' + avatar(p.da) + esc(p.da) + '</div>' : '') + '</div>').join("") : '<div class="vuoto">Nessun bambino in questo giorno.</div>';
+        '<div class="sub">' + camN(p.camera) + ' ' + esc([p.tipo === "nursery" ? "Nursery" : "Ludoteca", p.adulto, p.ritirato ? "ritirato da " + p.ritirato : ""].filter(Boolean).join(" · ")) + '</div>' + (p.da ? '<div class="sub">' + avatar(p.da) + esc(p.da) + '</div>' : '') + '</div>').join("") : '<div class="vuoto">Nessun bambino in questo giorno.</div>';
     });
     let tm = null;
     $("anCerca").addEventListener("input", () => {
@@ -2033,8 +2058,8 @@ function cartaNoleggio(n){
   if (mod && n.stato === "Prenotato") az = '<button class="btn pieno" type="button" data-bazione="consegna|' + esc(n.id) + '">Consegnata</button>';
   else if (mod && n.stato === "In corso") az = '<button class="btn pieno" type="button" data-bazione="riconsegna|' + esc(n.id) + '">Rientrata</button>';
   else if (mod && k === "completare") az = (!si(n.chiave) ? '<button class="btn pieno" type="button" data-bazione="chiave|' + esc(n.id) + '">Chiave restituita</button>' : '') + (!si(n.controllata) ? '<button class="btn" type="button" data-bazione="controllata|' + esc(n.id) + '">Bici controllata</button>' : '');
-  return '<div class="voce div" style="border-left-color:' + ({consegna:"#e3c56f", ritardo:"#e95770", rientro:"#e3c56f", completare:"#e95770", fuori:"#6b7b66"}[k] || "#e9dcc9") + '"><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div>' +
-    '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') +
+  return '<div class="voce div" style="border-left-color:' + ({consegna:"#e3c56f", ritardo:"#e95770", rientro:"#e3c56f", completare:"#e95770", fuori:"#6b7b66"}[k] || "#e9dcc9") + '"><div class="su"><h3>' + camN(n.camera) + ' Bici ' + esc(b ? b.numero : "?") + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div>' +
+    '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : eurN(n.importo)) + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') +
     '<div class="piede">' + chiAdd(n, n.da, "Noleggiato") + '<div class="azioniV">' + az + '<button class="btn apriB" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div></div>';
 }
 const vaiGiornoBici = g => { BI.giorno = g; BI.tab = "oggi"; if (g < piuGiorni(oggi(), -60) || g > piuGiorni(BI.da, BI.giorni + 59)) { BI.da = lunediDi(g); caricaBici(); } else disegnaBici(); };
@@ -2096,7 +2121,7 @@ function disegnaBici(){
     let tm = null;
     const cerca = () => dati("noleggi", BI.cerca ? {cerca:BI.cerca} : {dal:BI.gs, al:BI.gs}).then(x => {
       const r = ((x && x.righe) || []).filter(n => BI.cerca || (n.dal <= BI.gs && n.al >= BI.gs)).sort((a, b) => String(b.dal).localeCompare(a.dal)).slice(0, 150);
-      $("biStorLista").innerHTML = r.length ? r.map(n => { const b = BI.bici.find(y => y.id === n.bici); return '<button class="voce" type="button" data-nolst=\'' + esc(JSON.stringify(n)) + '\'><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div><div class="sub">' + (n.consegnata ? 'Consegnata ' + esc(it(n.consegnata)) + ' ' + esc(oraDi(n.consegnata)) + ' (' + esc(n.consegnata_da) + ')' : 'Non consegnata') + (n.riconsegnata ? ' · riconsegnata ' + esc(it(n.riconsegnata)) + ' ' + esc(oraDi(n.riconsegnata)) + ' (' + esc(n.riconsegnata_da) + ')' : '') + '</div><span class="etic e-neutro">' + esc(n.stato) + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + '</button>'; }).join("")
+      $("biStorLista").innerHTML = r.length ? r.map(n => { const b = BI.bici.find(y => y.id === n.bici); return '<button class="voce" type="button" data-nolst=\'' + esc(JSON.stringify(n)) + '\'><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div><div class="sub">' + (n.consegnata ? 'Consegnata ' + esc(it(n.consegnata)) + ' ' + esc(oraDi(n.consegnata)) + ' (' + esc(n.consegnata_da) + ')' : 'Non consegnata') + (n.riconsegnata ? ' · riconsegnata ' + esc(it(n.riconsegnata)) + ' ' + esc(oraDi(n.riconsegnata)) + ' (' + esc(n.riconsegnata_da) + ')' : '') + '</div><span class="etic e-neutro">' + esc(n.stato) + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : eurN(n.importo)) + '</button>'; }).join("")
         + (r.length === 150 ? '<p class="piccolo">Mostro i 150 più recenti: cerca per restringere.</p>' : '') : '<div class="vuoto">' + (BI.cerca ? 'Nessun noleggio trovato.' : 'Nessun noleggio in questo giorno.') + '</div>';
     });
     $("biStor").addEventListener("input", () => { clearTimeout(tm); BI.cerca = $("biStor").value.trim(); tm = setTimeout(cerca, 350); });
@@ -2361,6 +2386,7 @@ function situazioneR(data, sv){
   if (!ch.length && !ri.length) return null;
   return {cl:ch.length ? "no" : "avv", tx:[ch.length ? "Chiuso a " + ch.join(", ") : "", ri.length ? "Su richiesta per " + ri.join(", ") : ""].filter(Boolean).join(" · ")};
 }
+const nomeTipoRH = p => p.tipo === "interno" ? camN(p.camera) + (p.nome ? " " + esc(p.nome) : "") : (p.camera ? camN(p.camera) + " " : "") + esc(nomeTipoR(p).replace(/, camera \S+/, ""));
 const nomeTipoR = p => p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (" + (p.tipo === "altro" ? (p.tipo_desc || "altro") : p.tipo === "bb" ? "B&B" : p.tipo === "amico" ? "amico di un ospite" + (p.camera ? ", camera " + p.camera : "") : "esterno") + ")";
 const persR = p => (+p.adulti || 0) + (+p.ragazzi || 0) + (+p.bambini || 0) + (+p.infanti || 0);
 function apriRisto(){
@@ -2402,13 +2428,13 @@ function disegnaRisto(){
       '<div class="piccolo">' + (r.length ? [som("adulti") + " adulti", som("ragazzi") ? som("ragazzi") + " ragazzi" : "", som("bambini") ? som("bambini") + " bambini" : "", som("infanti") ? som("infanti") + " infant" : ""].filter(Boolean).join(" · ") + ' · ' + int + ' hotel, ' + est + ' esterni' : 'Nessuna prenotazione') + '</div></div>' +
       '</div>' +   // si inserisce solo dal + in alto
       (se ? '<div class="banda tema">' + esc(se.nome) + (se.prezzo !== "" ? ' · ' + euro(se.prezzo) + ' a persona' : '') + '</div>' : '') +
-      r.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + esc(nomeTipoR(p)) + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small>' + (p.da ? chiAdd(p, p.da, "Preso") : '') + '</span>' + (p.conf === "Da confermare" ? '<span class="etic e-avv">Da confermare</span>' : p.conf === "Non accettata" ? '<span class="etic e-no">Non accettata</span>' : p.conf === "Confermata" ? '<span class="etic e-ok">Confermata' + (p.conf_da ? ' da ' + esc(p.conf_da) : '') + '</span>' : '') + '<span class="etic ' + pg[0] + '">' + esc(pg[2]) + (+p.importo ? ' · ' + euro(p.importo) : '') + '</span></button>' +
+      r.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + nomeTipoRH(p) + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small>' + (p.da ? chiAdd(p, p.da, "Preso") : '') + '</span>' + (p.conf === "Da confermare" ? '<span class="etic e-avv">Da confermare</span>' : p.conf === "Non accettata" ? '<span class="etic e-no">Non accettata</span>' : p.conf === "Confermata" ? '<span class="etic e-ok">Confermata' + (p.conf_da ? ' da ' + esc(p.conf_da) : '') + '</span>' : '') + '<span class="etic ' + pg[0] + '">' + esc(pg[2]) + '</span>' + (+p.importo ? eurN(p.importo) : '') + '</button>' +
         (p.conf === "Da confermare" && puo("risto","conferma") ? '<div class="rapidi"><button class="btn" type="button" data-rconf="' + esc(p.id) + '|Non accettata">Non accettata</button><button class="btn pieno" type="button" data-rconf="' + esc(p.id) + '|Confermata">Confermata</button></div>' :
          p.stato === "Da pagare" && p.conf !== "Non accettata" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   };
   const ex = (RI.extra || []).filter(p => !soloDP || p.stato === "Da pagare").sort((a, b) => String(a.ora).localeCompare(String(b.ora)));
   const cardEx = '<div class="card riServ"><div class="riServT"><div><h2 style="margin:0">Extra</h2><div class="piccolo">' + (ex.length ? ex.length + ' addebiti · ' + euro(ex.reduce((t, p) => t + (+p.importo || 0), 0)) : 'Vino, prodotti tipici e altro') + '</div></div>' + '' + '</div>' +
-    ex.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
+    ex.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + (p.tipo === "interno" ? camN(p.camera) + ' ' : '') + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? p.nome : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
       (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rxpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   const visS = servizi.filter(sv => soloDP ? RI.righe.some(p => p.servizio === sv.id && p.stato === "Da pagare") : soloDC ? RI.righe.some(p => p.servizio === sv.id && p.conf === "Da confermare") : (!fr || sv.id === fr));
   const linkCal = IO.admin ? '<div class="riga" style="justify-content:flex-end;margin:6px 0"><button class="tc tcAz" type="button" data-rcal="1"><span>' + svgB('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M10 14l4 4M14 14l-4 4"/>', 2) + '</span><small>Chiusure</small></button></div>' : '';
@@ -2812,7 +2838,9 @@ let GV = {data:oggi(), righe:[], fatti:[]};
 // Categorie (Ale, 08/12), nell'ordine in cui le governanti le vedono.
 const TIPI_G = [["plus","Riassetto pomeridiano Plus"],["fermata","Fermate non fatte da fare"],["servizio","Accessori o risorse da aggiungere"],["zone","Zone comuni"],["altro","Altro"]];
 const COL_G = {plus:"#e5484d", fermata:"#e3b341", servizio:"#3b9fd8", zone:"#4d9a6a", altro:"#9b8fb0"};
-const DOVE_G = r => r.tipo === "zone" ? r.camera : "Camera " + r.camera;
+const DOVE_G = r => r.tipo === "zone" ? r.camera : r.camera;
+const DOVE_GH = r => r.tipo === "zone" ? '<span class="zonaN">' + esc(r.camera) + '</span>' : camN(r.camera);
+const COSA_G = r => r.cosa || (r.tipo === "plus" ? "Riassetto a ora di cena" : r.tipo === "fermata" ? "Camera da rifare" : "");
 TFR.gv = () => disegnaGov();
 function apriGov(){
   $("gvCorpo").innerHTML = testaGiorni("gv", GV.data, g => { GV.data = g; apriGov(); }) + '<div id="gvConti" class="gvConti"></div><div id="gvLista"><div class="vuoto">Carico...</div></div>';
@@ -2829,7 +2857,7 @@ function disegnaGov(){
   const tile = r => { const f = fatto(r);
     return '<div class="promT govT' + (f ? ' fatto' : '') + '" role="button" tabindex="0" data-gov="' + esc(r.id) + '" style="border-left:5px solid ' + COL_G[r.tipo] + '">' +
       '<button type="button" class="promV" data-govok="' + esc(r.id) + '" aria-label="' + (f ? "Togli la spunta" : "Fatto") + '">' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6) + '</button>' +
-      '<span class="tx"><b class="cam">' + esc(DOVE_G(r)) + '</b><small>' + esc(r.cosa || (r.tipo === "plus" ? "Riassetto a ora di cena, senza cambio lenzuola" : r.tipo === "fermata" ? "Camera da fare" : "")) + (r.nota ? ' · ' + esc(r.nota) : '') + (f ? ' · fatto alle ' + esc(oraDi(f.il)) : '') + '</small></span>' +
+      DOVE_GH(r) + '<span class="tx"><b class="cosaG">' + esc(COSA_G(r)) + '</b><small>' + (r.tipo === "plus" ? 'senza cambio lenzuola' : '') + (r.nota ? (r.tipo === "plus" ? ' · ' : '') + esc(r.nota) : '') + (f ? ' · fatto alle ' + esc(oraDi(f.il)) : '') + '</small></span>' +
       (f ? chiCoppia(r.da, "Chiesto", f.da, "Fatto") : chiUno(r.da, "Chiesto")) + '</div>'; };
   // Elenco diviso per categoria (Ale, 08/12: "cosi' e' chiaro")
   const vis = fr === "fatte" ? [] : daFare;
@@ -3048,7 +3076,7 @@ function disegnaMassa(){
         P.filter(p => p.ora >= w.dalle && p.ora < w.alle).forEach(p => {
           if (o2m(p.ora) > t) libero(t, o2m(p.ora));
           const c = colM(p.cliente), hh = Math.max(26, y(o2m(p.fine)) - y(o2m(p.ora)) - 3);
-          h += '<button class="agBlocco' + (hh < 44 ? ' basso' : '') + '" type="button" data-massa="' + esc(p.id) + '" style="top:' + (y(o2m(p.ora)) + 1) + 'px;height:' + hh + 'px;background:' + c + '22;box-shadow:inset 4px 0 0 ' + c + '"><b>' + esc(p.ora) + ' ' + esc(p.nome + " " + p.cognome) + '</b><small>' + esc([p.camera ? "camera " + p.camera : "esterno", NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? " + upgrade" : ""), p.min + " min", p.stato !== "Prenotato" ? p.stato : ""].filter(Boolean).join(" · ")) + '</small></button>';
+          h += '<button class="agBlocco' + (hh < 44 ? ' basso' : '') + '" type="button" data-massa="' + esc(p.id) + '" style="top:' + (y(o2m(p.ora)) + 1) + 'px;height:' + hh + 'px;background:' + c + '22;box-shadow:inset 4px 0 0 ' + c + '"><b>' + esc(p.ora) + ' ' + esc(p.nome + " " + p.cognome) + '</b><small>' + camN(p.camera) + ' ' + esc([p.camera ? "" : "esterno", NOMI_CL[p.cliente] + (p.cliente === "plus" && p.upgrade ? " + upgrade" : ""), p.min + " min", p.stato !== "Prenotato" ? p.stato : ""].filter(Boolean).join(" · ")) + '</small></button>';
           t = Math.max(t, o2m(p.fine));
         });
         libero(t, o2m(w.alle));
@@ -3256,8 +3284,8 @@ function apriUscita(id){
   const f = foglio(u.nome, '<p class="piccolo" style="margin-top:0">' + esc(itLungo(u.data)) + (u.ora ? ' alle ' + esc(u.ora) : '') + ' · ' + occ + ' posti occupati su ' + esc(u.posti) + (u.stato === "Annullata" ? ' · <b>annullata</b>' : '') + '</p>' +
     '<p style="margin:6px 0">' + tot("adulti") + ' adulti, ' + tot("ragazzi") + ' bambini e ragazzi, ' + tot("infant") + ' infant</p>' +
     '<div class="lista l2">' + (pr.length ? pr.map(p => '<button class="voce" type="button" data-bmod="' + esc(p.id) + '" style="border-left-color:' + (p.cliente === "esterno" ? colM("esterno") : colM("interno")) + '"><div class="su"><h3>' + esc(p.nome + " " + p.cognome) + '</h3><span class="q">' + persone(p) + ' pers.</span></div>' +
-      (dati_ ? '<div class="sub">' + esc([p.camera ? "Camera " + p.camera : "esterno", p.cel].filter(String).join(" · ")) + '</div>' : '') + '<div class="sub">' + (+p.adulti) + ' ad. · ' + (+p.ragazzi) + ' bamb./rag. · ' + (+p.infant) + ' inf.' + (p.nota ? ' · ' + esc(p.nota) : '') + '</div>' +
-      (+p.importo ? '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + euro(p.importo) + ' · ' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + (p.istruzioni ? '<span class="etic e-ok">istruzioni mandate</span>' : '') + (p.da ? '<div style="margin-top:6px">' + chiUno(p.da, "Prenotato") + '</div>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
+      (dati_ ? '<div class="sub">' + camN(p.camera) + ' ' + esc([p.camera ? "" : "esterno", p.cel].filter(String).join(" · ")) + '</div>' : '') + '<div class="sub">' + (+p.adulti) + ' ad. · ' + (+p.ragazzi) + ' bamb./rag. · ' + (+p.infant) + ' inf.' + (p.nota ? ' · ' + esc(p.nota) : '') + '</div>' +
+      (+p.importo ? '' + eurN(p.importo) + '<span class="etic ' + (p.pagamento === "Da pagare" ? "e-avv" : "e-ok") + '">' + esc(p.pagamento) + (p.modo ? ' · ' + esc(p.modo) : '') + '</span>' : '') + (p.istruzioni ? '<span class="etic e-ok">istruzioni mandate</span>' : '') + (p.da ? '<div style="margin-top:6px">' + chiUno(p.da, "Prenotato") + '</div>' : '') + '</button>').join("") : '<div class="vuoto">Ancora nessuna prenotazione.</div>') + '</div>' +
     (puo("barca","uscite") && pr.length ? '<p class="piccolo">Per chiamare un ospite tocca il suo numero qui sotto.</p><div class="riga">' + pr.filter(p => p.cel).map(p => '<a class="btn" href="tel:' + esc(String(p.cel).replace(/[^\d+]/g, "")) + '">' + esc(p.cognome) + ' ' + esc(p.cel) + '</a>').join("") + '</div>' : '') +
     '<div class="riga" style="margin-top:14px">' + (u.stato !== "Annullata" && puo("barca","prenota") && occ < +u.posti ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + (puo("barca","uscite") ? '<button class="btn" type="button" id="xUsMod">Modifica uscita</button>' : '') + '</div>');
   if (f.querySelector("#xUsMod")) f.querySelector("#xUsMod").addEventListener("click", () => { chiudiFogli(); formUscita(u); });
@@ -3358,7 +3386,7 @@ function disegnaAddebiti(){
     const fattoIl = a => String(a.fatto || "").slice(0, 10);
     const daFare = AD.filter(a => a.stato !== "Fatto"), fatti = AD.filter(a => a.stato === "Fatto" && fattoIl(a) === ADG).sort((a, b) => String(b.fatto).localeCompare(a.fatto)), vis = TF.ad === "dafare" ? daFare : TF.ad === "fatti" ? fatti : daFare.concat(fatti);
     $("adCorpo").innerHTML = testaGiorni("ad", ADG, vaiGiornoAd) + '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare (tutti)", "#fbf1d9") + tessera("ad", "fatti", fatti.length, arch(ADG), "#e8f4e4") + '</div><div class="lista l2">' +
-      (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + (a.stato === "Fatto" ? ' · addebitato alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
+      (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>' + camN(a.camera) + (a.cognome ? ' ' + esc(a.cognome) : '') + '</h3></div>' + eurN(a.importo) + '<div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + (a.stato === "Fatto" ? ' · addebitato alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
         '<div class="piede">' + chiCoppia(a.da, "Richiesto", a.stato === "Fatto" ? a.fatto_da : "", a.stato === "Fatto" ? "Addebitato" : "Da addebitare") +
         (a._ann ? '<span class="etic e-neutro">Annullato, non addebitare</span>' : '') + (+a.importo < 0 ? '<span class="etic e-no">Da stornare</span>' : '') + '<div class="rapidi">' + (a._ann ? '' : a.stato === "Fatto" ? '<button class="btn" type="button" data-adstato=""' + esc(a.id) + '|Da fare">Rimetti da fare</button>' : '<button class="btn pieno" type="button" data-adstato="' + esc(a.id) + '|Fatto">Addebitato</button>') + '</div></div></div>').join("") : '<div class="vuoto">' + (TF.ad === "fatti" ? 'Nessun addebito fatto.' : TF.ad === "dafare" ? 'Nessun addebito da fare.' : 'Nessun addebito.') + '</div>') + '</div>';
   }
@@ -3459,7 +3487,8 @@ const vaiGiornoMa = g => { MA.giorno = g; if (g !== oggi()) TF.ma = "chiusi"; if
 function doveM(m){
   const z = String(m.zona || "").trim(), l = String(m.luogo || "").trim();
   if (!l) return esc(z);
-  if (/^\d+\s*[a-z]?$/i.test(l)) return esc((/^camer/i.test(z) ? "Camera" : z) + " " + l);
+  if (/^\d+\s*[a-z]?$/i.test(l)) return /^camer/i.test(z) ? camN(l) : esc(z + " " + l);
+  if (/^camera\s+\S+$/i.test(l)) return camN(l);
   if (!z || l.toLowerCase().startsWith(z.toLowerCase().slice(0, 5))) return esc(l);
   return esc(l) + ' <small>' + esc(z) + '</small>';
 }
