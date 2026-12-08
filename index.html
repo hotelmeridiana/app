@@ -592,7 +592,7 @@ button,a,.chip{touch-action:manipulation}
 <section id="vBici" class="nascosto">
   <h1>Biciclette</h1>
   <div class="grandi g4" id="biConti"></div>
-  <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Giorno</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Storico</button><button class="tab2" data-bt="parco" aria-selected="false">Le bici</button></div>
+  <div class="tabs2"><button class="tab2" data-bt="oggi" aria-selected="true">Giorno</button><button class="tab2" data-bt="planning" aria-selected="false">Planning</button><button class="tab2" data-bt="storico" aria-selected="false">Archivio</button><button class="tab2" data-bt="parco" aria-selected="false">Le bici</button></div>
   <div id="biCorpo"></div>
 </section>
 
@@ -866,6 +866,8 @@ function salvaT(t){
 /* ---------- tessere in cima = filtri, in tutte le sotto app (Ale, 08/12) ----------
  * Tocchi una tessera: l'elenco mostra solo quelle. Ritocchi: torna tutto. */
 const TF = {}, TFR = {};
+// Una parola sola per lo storico, in tutte le sotto app (Ale, 08/12): "Archivio", legato al giorno del calendario.
+const arch = g => "archivio " + (g === oggi() ? "di oggi" : "del " + it(g));
 const tessera = (k, chiave, n, et, sfondo, stile) => '<button type="button" class="grande filtro" data-tf="' + k + '|' + chiave + '" aria-pressed="' + (chiave !== "" && (TF[k] || "") === chiave) + '" style="background:' + (sfondo || "#f4f2ec") + (stile ? ';' + stile : '') + '"><b>' + n + '</b><span>' + et + '</span></button>';
 document.addEventListener("click", e => { const b = e.target.closest("[data-tf]"); if (!b) return; const [k, c] = b.dataset.tf.split("|"); TF[k] = TF[k] === c ? "" : c; if (TFR[k]) TFR[k](); });
 /* Misura dei tempi (08/12): ogni chiamata annota quanto ha aspettato il telefono e quanto ha lavorato il motore.
@@ -898,7 +900,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-054531";
+const VERSIONE = "20261208-054835";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1773,12 +1775,14 @@ function disegnaBici(){
     }
     c.innerHTML = h;
   } else if (BI.tab === "storico") {
-    c.innerHTML = '<input type="search" id="biStor" placeholder="Cerca per camera, cognome o numero bici" value="' + esc(BI.cerca) + '"><div class="lista l2" id="biStorLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
+    // Archivio (08/12): i noleggi del giorno scelto col calendario; cercando, si cerca in tutti i giorni.
+    BI.gs = BI.gs || oggi();
+    c.innerHTML = testaGiorni("bs", BI.gs, g => { BI.gs = g; disegnaBici(); }) + '<input type="search" id="biStor" placeholder="Cerca in tutto l\'archivio: camera, cognome o numero bici" value="' + esc(BI.cerca) + '" style="margin-top:10px"><div class="lista l2" id="biStorLista" style="margin-top:12px"><div class="vuoto">Carico...</div></div>';
     let tm = null;
-    const cerca = () => dati("noleggi", BI.cerca ? {cerca:BI.cerca} : {}).then(x => {
-      const r = ((x && x.righe) || []).sort((a, b) => String(b.dal).localeCompare(a.dal)).slice(0, 150);
+    const cerca = () => dati("noleggi", BI.cerca ? {cerca:BI.cerca} : {dal:BI.gs, al:BI.gs}).then(x => {
+      const r = ((x && x.righe) || []).filter(n => BI.cerca || (n.dal <= BI.gs && n.al >= BI.gs)).sort((a, b) => String(b.dal).localeCompare(a.dal)).slice(0, 150);
       $("biStorLista").innerHTML = r.length ? r.map(n => { const b = BI.bici.find(y => y.id === n.bici); return '<button class="voce" type="button" data-nolst=\'' + esc(JSON.stringify(n)) + '\'><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div><div class="sub">' + (n.consegnata ? 'Consegnata ' + esc(it(n.consegnata)) + ' ' + esc(oraDi(n.consegnata)) + ' (' + esc(n.consegnata_da) + ')' : 'Non consegnata') + (n.riconsegnata ? ' · riconsegnata ' + esc(it(n.riconsegnata)) + ' ' + esc(oraDi(n.riconsegnata)) + ' (' + esc(n.riconsegnata_da) + ')' : '') + '</div><span class="etic e-neutro">' + esc(n.stato) + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + '</button>'; }).join("")
-        + (r.length === 150 ? '<p class="piccolo">Mostro i 150 più recenti: cerca per restringere.</p>' : '') : '<div class="vuoto">Nessun noleggio trovato.</div>';
+        + (r.length === 150 ? '<p class="piccolo">Mostro i 150 più recenti: cerca per restringere.</p>' : '') : '<div class="vuoto">' + (BI.cerca ? 'Nessun noleggio trovato.' : 'Nessun noleggio in questo giorno.') + '</div>';
     });
     $("biStor").addEventListener("input", () => { clearTimeout(tm); BI.cerca = $("biStor").value.trim(); tm = setTimeout(cerca, 350); });
     cerca();
@@ -1948,7 +1952,7 @@ function disegnaRinunce(){
   RN.tab = TF.rn === "fatte" ? "fatte" : TF.rn === "aperte" ? "aperte" : "tutte";
   per.tutte = per.aperte.concat(per.fatte);
   const tabs = testaGiorni("rn", RN.giorno, g => { RN.giorno = g; if (g !== oggi()) TF.rn = "fatte"; disegnaRinunce(); }) +
-    '<div class="grandi">' + tessera("rn", "aperte", per.aperte.length, "da lavorare (tutte)", "#fbf1d9") + tessera("rn", "fatte", per.fatte.length, (per.fatte.length === 1 ? "fatta" : "fatte") + (f ? " (ricerca)" : RN.giorno === oggi() ? " oggi" : " il " + it(RN.giorno)), "#e8f4e4") + '</div>';
+    '<div class="grandi">' + tessera("rn", "aperte", per.aperte.length, "da lavorare (tutte)", "#fbf1d9") + tessera("rn", "fatte", per.fatte.length, f ? "archivio (ricerca)" : arch(RN.giorno), "#e8f4e4") + '</div>';
   const corta = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
   const tasto = (testo, az, r, tardi) => RN.lavora ? '<button class="rnB ' + (tardi ? "tardi" : "attesa") + '" type="button" data-rnaz="' + az + '" data-rnr="' + esc(r.r) + '">' + testo + '</button>' : '<span class="rnB vuoto2">' + testo + '</span>';
   const fatto = t => '<span class="rnB fatto">✓ ' + t + '</span>';
@@ -2250,7 +2254,7 @@ function disegnaConsegne(){
     '<h2 style="margin:18px 0 8px">Da gestire <span class="piccolo">' + aperte.length + '</span></h2>' +
     (aperte.length ? '<div class="lista l2">' + aperte.map(cartaConsegna).join("") + '</div>' : '<div class="vuoto">Niente da gestire' + (oggiD ? ' oggi' : ' in questo giorno') + '.</div>') +
     (altri.length ? '<h2 style="margin:18px 0 8px">Aspettano gli altri <span class="piccolo">' + altri.length + '</span></h2><div class="lista l2">' + altri.map(cartaConsegna).join("") + '</div>' : '') +
-    (fatte.length ? '<h2 style="margin:22px 0 8px">Già gestite in questo giorno <span class="piccolo">' + fatte.length + '</span></h2><div class="lista l2">' + fatte.map(cartaConsegna).join("") + '</div>' : '');
+    (fatte.length ? '<h2 style="margin:22px 0 8px">' + arch(CO.data).replace(/^a/, "A") + ' <span class="piccolo">' + fatte.length + '</span></h2><div class="lista l2">' + fatte.map(cartaConsegna).join("") + '</div>' : '');
 }
 function perChi(r){
   try { const d = JSON.parse(r.dest || "{}"); const g = (d.gruppi || []).map(id => ((CO.gruppi.find(x => x.id === id) || {}).nome) || nomeGruppoC(id)); return d.tutti ? "Tutti" : g.concat(d.persone || []).join(", "); } catch (e) { return ""; }
@@ -2566,7 +2570,7 @@ function disegnaDispM(soloDisegno){
   const pross = MD.w.filter(x => x.data >= oggi()), delG = MD.w.filter(x => x.data === MD.giorno);
   const w = TF.md === "giorno" ? delG : TF.md === "prossime" ? pross : pross.concat(delG.filter(x => x.data < oggi())), pr = MD.pr;
   c.innerHTML = testaGiorni("md", MD.giorno, g => { MD.giorno = g; if (g !== oggi()) TF.md = "giorno"; disegnaDispM(true); }) +
-    '<div class="grandi">' + tessera("md", "prossime", pross.length, pross.length === 1 ? "prossima disponibilità" : "prossime disponibilità", "#e8f4e4") + tessera("md", "giorno", delG.length, MD.giorno === oggi() ? "oggi" : "il " + it(MD.giorno)) + '</div><div id="xDElenco"></div>';
+    '<div class="grandi">' + tessera("md", "prossime", pross.length, pross.length === 1 ? "prossima disponibilità" : "prossime disponibilità", "#e8f4e4") + tessera("md", "giorno", delG.length, arch(MD.giorno)) + '</div><div id="xDElenco"></div>';
   contaGiorni("md", g => { const n = MD.w.filter(x => x.data === g).length; return n ? n + " disp." : ""; });
   {
     $("xDElenco").innerHTML = w.length ? '<div class="lista l2">' + w.map(x => { const n = pr.filter(m => m.data === x.data && m.ora < x.alle && m.fine > x.dalle).length;
@@ -2603,7 +2607,7 @@ function disegnaBarca(){
   const pross = BA.uscite.filter(u => u.data >= oggi()), delG = BA.uscite.filter(u => u.data === BA.giorno);
   const vis = TF.ba === "giorno" ? delG : TF.ba === "prossime" ? pross : pross.concat(delG.filter(u => u.data < oggi()));
   c.innerHTML = testaGiorni("ba", BA.giorno, vaiGiornoBa) + '<div class="grandi">' + tessera("ba", "prossime", pross.length, pross.length === 1 ? "prossima uscita" : "prossime uscite (tutte)", "#e8f4e4") +
-    tessera("ba", "giorno", delG.length, (delG.length === 1 ? "uscita" : "uscite") + (BA.giorno === oggi() ? " oggi" : " il " + it(BA.giorno))) + '</div>' +
+    tessera("ba", "giorno", delG.length, arch(BA.giorno)) + '</div>' +
     (vis.length ? '<div class="lista l2" style="margin-top:12px">' + vis.map(cartaUscita).join("") + '</div>' : '<div class="vuoto">' + (TF.ba === "giorno" ? 'Nessuna uscita in questo giorno.' : 'Nessuna uscita in programma.') + '</div>');
   contaGiorni("ba", g => { const n = BA.uscite.filter(u => u.data === g && u.stato !== "Annullata").length; return n ? n + (n === 1 ? " uscita" : " uscite") : ""; });
 }
@@ -2738,7 +2742,7 @@ function disegnaAddebiti(){
   {
     const fattoIl = a => String(a.fatto || "").slice(0, 10);
     const daFare = AD.filter(a => a.stato !== "Fatto"), fatti = AD.filter(a => a.stato === "Fatto" && fattoIl(a) === ADG).sort((a, b) => String(b.fatto).localeCompare(a.fatto)), vis = TF.ad === "dafare" ? daFare : TF.ad === "fatti" ? fatti : daFare.concat(fatti);
-    $("adCorpo").innerHTML = testaGiorni("ad", ADG, vaiGiornoAd) + '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare (tutti)", "#fbf1d9") + tessera("ad", "fatti", fatti.length, (fatti.length === 1 ? "fatto" : "fatti") + (ADG === oggi() ? " oggi" : " il " + it(ADG)), "#e8f4e4") + '</div><div class="lista l2">' +
+    $("adCorpo").innerHTML = testaGiorni("ad", ADG, vaiGiornoAd) + '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare (tutti)", "#fbf1d9") + tessera("ad", "fatti", fatti.length, arch(ADG), "#e8f4e4") + '</div><div class="lista l2">' +
       (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + ' · ' + esc(a.da) + (a.stato === "Fatto" ? ' · addebitato da ' + esc(a.fatto_da) + ' alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
         '<div class="riga" style="margin-top:10px">' + (a.stato === "Fatto" ? '<button class="btn" type="button" data-adstato="' + esc(a.id) + '|Da fare">Rimetti da fare</button>' : '<button class="btn pieno" type="button" data-adstato="' + esc(a.id) + '|Fatto">Addebitato</button>') + '</div></div>').join("") : '<div class="vuoto">' + (TF.ad === "fatti" ? 'Nessun addebito fatto.' : TF.ad === "dafare" ? 'Nessun addebito da fare.' : 'Nessun addebito.') + '</div>') + '</div>';
   }
@@ -2839,7 +2843,7 @@ function disegnaManut(){
   MA.tab = TF.ma === "chiusi" ? "chiusi" : TF.ma === "miei" ? "miei" : TF.ma === "aperti" ? "aperti" : "tutti";
   let r = {aperti, chiusi:chiusiG, miei, tutti:aperti.concat(chiusiG)}[MA.tab];
   const testa = testaGiorni("ma", MA.giorno, vaiGiornoMa) + '<div class="grandi">' + tessera("ma", "aperti", aperti.length, "da fare (tutti)", "#fbf1d9") +
-    tessera("ma", "chiusi", chiusiG.length, (chiusiG.length === 1 ? "chiuso" : "chiusi") + (MA.giorno === oggi() ? " oggi" : " il " + it(MA.giorno)), "#e8f4e4") +
+    tessera("ma", "chiusi", chiusiG.length, arch(MA.giorno), "#e8f4e4") +
     (puo("manut","segnala") ? tessera("ma", "miei", miei.length, "segnalati da me") : '') + '</div>';
   // prima quelle gia' da fare (per priorita', poi la piu' vecchia), in fondo quelle rimandate
   r = r.slice().sort((a, b) => MA.tab === "chiusi" ? String(b.chiuso).localeCompare(a.chiuso) : ((futuro(a) - futuro(b)) || ((PRIO[b.priorita] || 2) - (PRIO[a.priorita] || 2)) || quandoM(a).localeCompare(quandoM(b))));
