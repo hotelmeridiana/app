@@ -284,8 +284,6 @@ input[type=color]{padding:4px;width:80px}
 @media (min-width:700px){.grandi.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 button.grande{border:2px solid transparent;text-align:left;cursor:pointer;font:inherit;color:#2b2b2b}
 button.grande[aria-pressed=true]{border-color:var(--salvia);box-shadow:0 0 0 2px var(--salvia) inset}
-.azioniV{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.azioniV .btn{min-height:46px}
 .voce.div{cursor:default}
 
 /* ===== grafica 2027 (proposta B, 07/12/2026) ===== */
@@ -627,7 +625,6 @@ button,a,.chip{touch-action:manipulation}
 <!-- BARCA -->
 <section id="vBarca" class="nascosto">
   <h1>Escursioni in barca</h1>
-  <div class="tabs2"><button class="tab2" data-bat="prossime" aria-selected="true">Prossime uscite</button><button class="tab2" data-bat="passate" aria-selected="false">Passate</button></div>
   <div id="bkCorpo"></div>
 </section>
 
@@ -642,7 +639,7 @@ button,a,.chip{touch-action:manipulation}
 <section id="vManut" class="nascosto">
   <h1>Manutenzioni</h1>
   <div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="maNuovo">+ Segnala un lavoro</button></div>
-  <div class="tabs2" id="maTabs" style="margin-top:12px"><button class="tab2" data-mt="aperti" aria-selected="true">Da fare</button><button class="tab2" data-mt="miei" aria-selected="false">Segnalati da me</button><button class="tab2" data-mt="chiusi" aria-selected="false">Chiusi</button></div>
+  <!-- le vecchie linguette (Da fare / Segnalati da me / Chiusi) sono diventate tessere filtro col calendario, 08/12 -->
   <div id="maCorpo"></div>
 </section>
 
@@ -866,9 +863,33 @@ function salvaT(t){
   // il service worker (notifiche) non legge localStorage: il gettone gli arriva dalla cache
   try { caches.open("mer").then(c => T ? c.put("/app/__t", new Response(T)) : c.delete("/app/__t")).catch(() => {}); } catch (e) {}
 }
+/* ---------- tessere in cima = filtri, in tutte le sotto app (Ale, 08/12) ----------
+ * Tocchi una tessera: l'elenco mostra solo quelle. Ritocchi: torna tutto. */
+const TF = {}, TFR = {};
+const tessera = (k, chiave, n, et, sfondo, stile) => '<button type="button" class="grande filtro" data-tf="' + k + '|' + chiave + '" aria-pressed="' + (chiave !== "" && (TF[k] || "") === chiave) + '" style="background:' + (sfondo || "#f4f2ec") + (stile ? ';' + stile : '') + '"><b>' + n + '</b><span>' + et + '</span></button>';
+document.addEventListener("click", e => { const b = e.target.closest("[data-tf]"); if (!b) return; const [k, c] = b.dataset.tf.split("|"); TF[k] = TF[k] === c ? "" : c; if (TFR[k]) TFR[k](); });
+/* Misura dei tempi (08/12): ogni chiamata annota quanto ha aspettato il telefono e quanto ha lavorato il motore.
+ * Le misure partono a pacchi verso il foglio "App tempi" (ogni 15 chiamate o quando l'app va in secondo piano). */
+const TEMPI = [];
+// Motore nuovo (dal 08/12): ogni risposta porta _ms. Finche' gira il motore vecchio, le funzioni che ne hanno bisogno restano spente.
+let MOTORE_NUOVO = false;
+function mandaTempi(){
+  if (!TEMPI.length || !T || !MOTORE_NUOVO) return;
+  const m = TEMPI.splice(0, 100);
+  try { fetch(MOTORE, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({az:"app_tempi", t:T, m}), credentials:"omit", redirect:"follow", keepalive:true}).catch(() => {}); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) mandaTempi(); });
 function chiama(corpo){
-  return fetch(MOTORE, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(corpo), credentials:"omit", redirect:"follow"}).then(r => r.json())
-    .then(x => { if (x && x.esci) { salvaT(""); IO = null; vai("accedi"); } return x; });
+  const t0 = performance.now();
+  return fetch(MOTORE, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(corpo), credentials:"omit", redirect:"follow"}).then(r => r.text())
+    .then(txt => {
+      const x = JSON.parse(txt);
+      if (x && x._ms !== undefined) MOTORE_NUOVO = true;
+      const a = String(corpo.az || "") + (corpo.tab ? ":" + corpo.tab : "");
+      if (a !== "app_tempi") { TEMPI.push({q:Date.now(), a, t:Math.round(performance.now() - t0), s:(x && x._ms) || 0, k:txt.length / 1024}); if (TEMPI.length >= 15) mandaTempi(); }
+      if (x && x.esci) { salvaT(""); IO = null; vai("accedi"); }
+      return x;
+    });
 }
 const dati = (tab, extra) => chiama(Object.assign({az:"app_dati", t:T, tab}, extra || {}));
 const salva = (tab, riga) => chiama({az:"app_salva", t:T, tab, riga});
@@ -877,7 +898,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-051024";
+const VERSIONE = "20261208-054531";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -936,9 +957,9 @@ function barraUnica(dentro, cfg){
   const b = document.createElement("div"); b.className = "barraU";
   const g = cfg.grande;
   b.innerHTML = '<button type="button" class="bGrande' + (g ? '' : ' vuoto') + '"' + (g ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + (g ? svgB(ICB[g.ic] || ICB.fatto, 2.4) + '<i class="giraB"></i><b>' + esc(g.testo) + '</b>' : '') + '</button>' +
+    '<button type="button" class="bTasto bElimina' + (cfg.elimina ? '' : ' vuoto') + '"' + (cfg.elimina ? '' : ' tabindex="-1" aria-hidden="true"') + '><span>' + svgB('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 2) + '</span><small>Elimina</small></button>' +
     '<button type="button" class="bTasto bEsci"><span>' + svgB('<path d="M6 6l12 12M18 6L6 18"/>', 2.2) + '</span><small>Esci</small></button>' +
-    '<button type="button" class="bTasto bSalva" disabled><span>' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4) + '<i class="giraB"></i></span><small>Salva</small><small class="sv">Salvo...</small></button>' +
-    '<button type="button" class="bTasto bElimina' + (cfg.elimina ? '' : ' vuoto') + '"' + (cfg.elimina ? '' : ' tabindex="-1" aria-hidden="true"') + '><span>' + svgB('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 2) + '</span><small>Elimina</small></button>';
+    '<button type="button" class="bTasto bSalva" disabled><span>' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4) + '<i class="giraB"></i></span><small>Salva</small><small class="sv">Salvo...</small></button>';
   f.appendChild(b);
   const bs = b.querySelector(".bSalva");
   const accendi = () => { bs.disabled = !cfg.salva || !(sporco || cfg.nuovo); };
@@ -1330,14 +1351,17 @@ function azioniPiu(){
   if (puo("manut","segnala") || puo("manut","lavora")) az.push(["manut", "Segnala un lavoro", () => { vai("manut"); setTimeout(() => formManut({}), 300); }]);
   if (puo("massa","prenota")) az.push(["massa", "Prenota un massaggio", () => { vai("massa"); setTimeout(() => nuovoMassaggio(VISTA === "massa" ? MS.data : oggi(), ""), 300); }]);
   if (puo("massa","agenda")) az.push(["massa", "Aggiungi disponibilità della massaggiatrice", () => { vai("massa"); setTimeout(formDispM, 300); }]);
-  if (puo("barca","prenota")) az.push(["barca", "Prenota la barca", () => vai("barca")]);
+  if (puo("barca","prenota")) az.push(["barca", "Prenota la barca", () => { vai("barca"); setTimeout(scegliUscita, 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito pasto (senza prenotazione)", () => { vai("risto"); setTimeout(nuovoAddebitoRisto, 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito extra (vino, prodotti tipici...)", () => { vai("risto"); setTimeout(() => formExtra({data:oggi(), tipo:"interno", categoria:"vino", quantita:1}), 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Prenota al ristorante", () => { vai("risto"); setTimeout(() => nuovaRisto(""), 300); }]);
-  if (puo("bici","noleggia")) az.push(["bici", "Noleggia una bici", () => { const g = VISTA === "bici" && BI.giorno ? BI.giorno : oggi(); vai("bici"); setTimeout(() => formNoleggio({dal:g, al:g}), 300); }]);
+  // Bici come il ristorante (Ale, 08/12): due ingressi, consegno adesso o prenoto; niente menu degli stati.
+  if (puo("bici","noleggia")) az.push(["bici", "Consegna una bici (adesso)", () => { vai("bici"); setTimeout(() => formNoleggio({dal:oggi(), al:oggi(), stato:"In corso"}), 300); }]);
+  if (puo("bici","noleggia")) az.push(["bici", "Prenota una bici", () => { const g = VISTA === "bici" && BI.giorno && BI.giorno > oggi() ? BI.giorno : piuGiorni(oggi(), 1); vai("bici"); setTimeout(() => formNoleggio({dal:g, al:g, stato:"Prenotato"}), 300); }]);
   if (puo("anim","gestisci")) az.push(["anim", "Prenota la nursery", () => { const g = VISTA === "anim" ? AN.data : oggi(); vai("anim"); setTimeout(() => formNursery({data:g}), 300); }]);
   if (puo("anim","gestisci")) az.push(["anim", "Prendi in carico un bambino", () => { vai("anim"); setTimeout(() => formPresenza({tipo:"ludoteca"}), 300); }]);
-  if (puo("barca","uscite")) az.push(["barca", "Nuova uscita in barca", () => { vai("barca"); setTimeout(() => { const b = $("xBaNuova"); if (b) b.click(); }, 900); }]);
+  // Prima cercava un bottone nascosto che a volte non c'era ancora (la pagina caricava): il + non faceva niente. Ora apre direttamente il modulo.
+  if (puo("barca","uscite")) az.push(["barca", "Nuova uscita in barca", () => { const g = VISTA === "barca" && BA.giorno >= oggi() ? BA.giorno : oggi(); vai("barca"); setTimeout(() => formUscita({data:g, ora:"09:30", nome:"", posti:IMP.barca_posti || 8}), 300); }]);
   // Dentro una sotto app le sue azioni vengono per prime.
   return az.filter(a => a[0] === VISTA).concat(az.filter(a => a[0] !== VISTA));
 }
@@ -1684,6 +1708,10 @@ function disegnaConti(){
   $("biConti").innerHTML = box("fare", fare, "da fare oggi", fare ? "#fde3e8" : "#f1eee8") + box("fuori", fuori, "fuori adesso", "#e2ead9") + box("libere", libereOggi().length, "disponibili", "#fff") + box("prenotate", cl.filter(c => c === "futura").length, "prenotate", "#fbf1d9");
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-bfil]"); if (b) { BI.filtro = b.dataset.bfil; BI.tab = "oggi"; BI.giorno = oggi(); document.querySelectorAll("[data-bt]").forEach(x => x.setAttribute("aria-selected", x.dataset.bt === "oggi")); disegnaBici(); } });
+/* Stato dell'addebito mandato alla reception, visto da chi l'ha creato (bici, ristorante). */
+const addFatto = r => r.addebito && r.add_stato === "Fatto";
+const etAdd = r => !r.addebito || r.add_stato === undefined ? '' : addFatto(r) ? '<span class="etic e-ok">Addebitato' + (r.add_da ? ' da ' + esc(r.add_da) : '') + '</span>' : '<span class="etic e-avv">In attesa della reception</span>';
+const notaAdd = r => !r.addebito ? '' : r.add_stato === undefined ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '<p class="piccolo">' + (addFatto(r) ? '✓ Addebitato in camera' + (r.add_da ? ' da ' + esc(r.add_da) : '') + (r.add_il ? ' il ' + esc(it(String(r.add_il).slice(0, 10))) + (String(r.add_il).length > 11 ? ' alle ' + esc(String(r.add_il).slice(11, 16)) : '') : '') + '.' : 'Avviso mandato alla reception: non ancora addebitato.') + '</p>';
 function cartaNoleggio(n){
   const b = BI.bici.find(x => x.id === n.bici), k = statoOggi(n), et = ET_OGGI[k] || [n.stato, "e-neutro"], mod = puo("bici","noleggia");
   let az = "";
@@ -1691,7 +1719,7 @@ function cartaNoleggio(n){
   else if (mod && n.stato === "In corso") az = '<button class="btn pieno" type="button" data-bazione="riconsegna|' + esc(n.id) + '">Rientrata</button>';
   else if (mod && k === "completare") az = (!si(n.chiave) ? '<button class="btn pieno" type="button" data-bazione="chiave|' + esc(n.id) + '">Chiave restituita</button>' : '') + (!si(n.controllata) ? '<button class="btn" type="button" data-bazione="controllata|' + esc(n.id) + '">Bici controllata</button>' : '');
   return '<div class="voce div" style="border-left-color:' + ({consegna:"#e3c56f", ritardo:"#e95770", rientro:"#e3c56f", completare:"#e95770", fuori:"#6b7b66"}[k] || "#e9dcc9") + '"><div class="su"><h3>Bici ' + esc(b ? b.numero : "?") + ' · camera ' + esc(n.camera) + '</h3><span class="q">' + esc(it(n.dal)) + ' - ' + esc(it(n.al)) + '</span></div>' +
-    '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') +
+    '<div class="sub">' + esc(nomeBici(b)) + (n.cognome ? ' · ' + esc(n.cognome) : '') + '</div><span class="etic ' + et[1] + '">' + et[0] + '</span>' + (si(n.plus) ? '<span class="etic e-ok">Plus</span>' : '<span class="etic e-neutro">' + euro(n.importo) + '</span>') + (n.note ? '<span class="etic e-neutro">' + esc(n.note) + '</span>' : '') + etAdd(n) +
     '<div class="azioniV">' + az + '<button class="btn apriB" type="button" data-nol="' + esc(n.id) + '">Apri</button></div></div>';
 }
 const vaiGiornoBici = g => { BI.giorno = g; BI.tab = "oggi"; if (g < piuGiorni(oggi(), -60) || g > piuGiorni(BI.da, BI.giorni + 59)) { BI.da = lunediDi(g); caricaBici(); } else disegnaBici(); };
@@ -1763,7 +1791,7 @@ function disegnaBici(){
     c.innerHTML = '<div class="riga" style="margin-top:0">' + filtro + (puo("imp","tutto") ? '<button class="btn piccoloB" type="button" data-vaiimp="bici">Aggiungi o modifica in Impostazioni</button>' : '') + '</div><div class="lista l2" style="margin-top:12px">' +
       (el.map(b => { const st = stato(b); return '<button class="voce" type="button" data-sbici="' + esc(b.id) + '" style="border-left-color:' + st[2] + '"><div class="su"><h3>N° ' + b.numero + '</h3><span class="q">' + esc(tipoBici(b.tipo).nome) + '</span></div><span class="etic ' + st[1] + '">' + st[0] + '</span>' + (b.accessori ? '<div class="sub">' + esc(String(b.accessori).split("|").join(", ")) + '</div>' : '') + '</button>'; }).join("") || '<div class="vuoto">Nessuna bici. Si aggiungono in Impostazioni › Biciclette.</div>') + '</div>';
   }
-  if ($("biNuovo")) $("biNuovo").addEventListener("click", () => formNoleggio({dal:oggi(), al:oggi()}));
+  if ($("biNuovo")) $("biNuovo").addEventListener("click", () => formNoleggio({dal:oggi(), al:oggi(), stato:"In corso"}));
   if ($("biTipo")) $("biTipo").addEventListener("change", () => { BI.tipo = $("biTipo").value; disegnaBici(); });
 }
 function azioneNoleggio(az, n, extra, poi){
@@ -1807,15 +1835,18 @@ function formNoleggio(n){
   const ro = !puo("bici","noleggia"), dis = ro ? ' disabled' : '';
   const opz = BI.bici.filter(b => (b.attiva === "si" && !b.manut) || b.id === n.bici).map(b => '<option value="' + esc(b.id) + '"' + (b.id === n.bici ? ' selected' : '') + '>' + esc(nomeBici(b)) + '</option>').join("");
   const storia = n.id ? '<p class="piccolo">' + [n.da ? 'Inserito da ' + avatar(n.da) + esc(n.da) + ' il ' + esc(it(n.creato)) : '', n.consegnata ? 'consegnata il ' + esc(it(n.consegnata)) + ' alle ' + esc(oraDi(n.consegnata)) + ' (' + esc(n.consegnata_da) + ')' : '', n.riconsegnata ? 'riconsegnata il ' + esc(it(n.riconsegnata)) + ' alle ' + esc(oraDi(n.riconsegnata)) + ' (' + esc(n.riconsegnata_da) + ')' + (si(n.chiave) ? ', chiave tornata' : ', CHIAVE DA RESTITUIRE') + (si(n.controllata) ? ', controllata' : ', DA CONTROLLARE') : ''].filter(String).join(', ') + '</p>' : '';
-  const f = foglio(n.id ? "Noleggio" : "Nuovo noleggio", storia +
+  // Lo stato non si sceglie piu' a mano: lo decidono l'ingresso (consegna o prenota) e i bottoni Consegnata / Rientrata / Elimina.
+  let stato = n.stato || "In corso";
+  const ST_NOL = {Prenotato:["e-avv","Prenotata"], "In corso":["e-ok","Fuori"], Restituito:["e-neutro","Rientrata"], Annullato:["e-no","Annullato"]};
+  const f = foglio(n.id ? "Noleggio" : stato === "Prenotato" ? "Prenota una bici" : "Consegna una bici", storia +
+    (n.id ? '<div><span class="etic ' + (ST_NOL[stato] || ["e-neutro"])[0] + '">' + esc((ST_NOL[stato] || [0, stato])[1]) + '</span></div>' : '') +
     '<label class="campo" for="fBici">Bici *</label><select id="fBici"' + dis + '><option value="">Scegli la bici</option>' + opz + '</select>' +
     '<div class="duecol"><div>' + campo("fCam", "Camera *", "text", n.camera, ' inputmode="numeric"' + dis) + '</div><div>' + campo("fCogn", "Cognome", "text", n.cognome, dis) + '</div></div>' +
     '<div class="duecol"><div>' + campo("fDal", "Dal *", "date", n.dal, dis) + '</div><div>' + campo("fAl", "Al *", "date", n.al, dis) + '</div></div>' +
     '<label class="sw" style="margin-top:12px"><input type="checkbox" id="fPlus"' + (si(n.plus) ? ' checked' : '') + dis + '> Formula Plus: gratis</label>' +
-    '<label class="campo">Stato</label>' + chips("stato", [["Prenotato","Prenotato"],["In corso","Consegnata, fuori"],["Restituito","Riconsegnata"],["Annullato","Annullato"]], n.stato || "In corso") +
     '<label class="campo" for="fNote">Note</label><textarea id="fNote"' + dis + '>' + esc(n.note || "") + '</textarea>' +
     '<div class="totale"><span>Da addebitare</span><b id="fPrezzo"></b></div><p class="piccolo" id="fPrezzoNota"></p>' +
-    (n.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') +
+    notaAdd(n) +
     '<div class="err" id="fErr"></div>' + (ro ? '' : '<button class="btn pieno" type="button" id="fSalva" style="width:100%">Salva</button>'));
   const calc = () => {
     const b = BI.bici.find(x => x.id === $("fBici").value), p = b ? prezzoBici(b.tipo, $("fDal").value, $("fAl").value, $("fPlus").checked) : 0;
@@ -1826,12 +1857,12 @@ function formNoleggio(n){
   f.addEventListener("input", calc); f.addEventListener("change", calc); calc();
   if (ro) f.querySelectorAll(".chip").forEach(c => c.disabled = true);
   // Bottone grande: Consegnata (prenotata -> fuori), poi Rientrata (fuori -> riconsegnata)
-  const salvaStato = st => { scegliChip($("fSalva").closest(".foglio"), "stato", st); $("fSalva").click(); };
+  const salvaStato = st => { stato = st; $("fSalva").click(); };
   barraUnica($("fSalva"), {salva:"#fSalva", nuovo:!n.id, nascondi:["#fSalva"],
     grande: !n.id ? null : n.stato === "Prenotato" ? {testo:"Consegnata", ic:"bici", fai:() => salvaStato("In corso")} : n.stato === "In corso" ? {testo:"Rientrata", ic:"bici", fai:() => salvaStato("Restituito")} : null,
     elimina: n.id && n.stato !== "Annullato" ? {cosa:"il noleggio della camera " + (n.camera || ""), fai:() => salvaStato("Annullato")} : null});
   if ($("fSalva")) $("fSalva").addEventListener("click", () => {
-    const r = {id:n.id, bici:$("fBici").value, camera:$("fCam").value.trim(), cognome:$("fCogn").value.trim(), dal:$("fDal").value, al:$("fAl").value, plus:$("fPlus").checked, stato:valChip(f, "stato"), note:$("fNote").value.trim()};
+    const r = {id:n.id, bici:$("fBici").value, camera:$("fCam").value.trim(), cognome:$("fCogn").value.trim(), dal:$("fDal").value, al:$("fAl").value, plus:$("fPlus").checked, stato, note:$("fNote").value.trim()};
     if (!r.bici) { $("fErr").textContent = "Scegli la bici."; return; }
     if (!r.camera) { $("fErr").textContent = "Il numero della camera è obbligatorio."; return; }
     if (r.al < r.dal) { $("fErr").textContent = "La data di fine è prima dell'inizio."; return; }
@@ -1884,7 +1915,7 @@ function formBici(b){
 document.addEventListener("click", e => { const b = e.target.closest("[data-vaiimp]"); if (!b) return; vai("imp"); setTimeout(() => { const t = document.querySelector('#vImp .tab[data-t="' + b.dataset.vaiimp + '"]'); if (t) t.click(); }, 400); });
 /* =================== RINUNCE =================== */
 // L'elenco e' dell'app; la scheda e le statistiche sono le pagine di sempre, aperte dentro l'app (stesso accesso, niente "chi lavora").
-let RN = {tab:"aperte", righe:[], cerca:"", link:"", titolo:"", stat:"", ore:24, lavora:false};
+let RN = {tab:"aperte", giorno:oggi(), righe:[], cerca:"", link:"", titolo:"", stat:"", ore:24, lavora:false};
 // La scheda delle rinunce (pagina dentro l'app) chiede di uscire: si torna all'elenco.
 window.addEventListener("message", e => { if (e.data && e.data.meridiana === "esci" && VISTA === "rinuncia") vai("rinunce"); });
 function apriRinuncia(link, titolo){
@@ -1898,16 +1929,31 @@ function apriRinunce(){
     disegnaRinunce();
   }).catch(() => { $("rnCorpo").innerHTML = '<div class="vuoto">Connessione assente. Riprova.</div>'; });
 }
+// Giorno in cui la rinuncia e' stata chiusa: la data piu' recente fra i segni di lavorazione ("... 08/12/2026 10:15 (Jessica, scheda)").
+function fattaIl(r){
+  let m, ult = "";
+  const re = /(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/g, t = String(r.lav || "");
+  while ((m = re.exec(t))) { const x = m[3] + "-" + m[2] + "-" + m[1] + " " + m[4] + ":" + m[5]; if (x > ult) ult = x; }
+  return ult.slice(0, 10) || String(r.quando || "").slice(0, 10);
+}
+TFR.rn = () => disegnaRinunce();
 function disegnaRinunce(){
   const f = RN.cerca.trim().toLowerCase();
+  // Stile archivi (Ale, 08/12): da lavorare sempre tutte; fatte per giorno (quello dell'ultimo segno messo), con il calendario.
+  // Cercando un nome si cerca in tutto, senza guardare il giorno.
   const per = {aperte:[], fatte:[]};
-  RN.righe.forEach(r => { if (r.st.eliminata) return; if (f && (r.n + " " + r.cg + " " + r.c).toLowerCase().indexOf(f) < 0) return; per[r.st.chiusa ? "fatte" : "aperte"].push(r); });
-  const tabs = '<div class="tabs2"><button class="tab2" type="button" data-rnt="aperte" aria-selected="' + (RN.tab === "aperte") + '">Da lavorare ' + per.aperte.length + '</button><button class="tab2" type="button" data-rnt="fatte" aria-selected="' + (RN.tab === "fatte") + '">Fatte ' + per.fatte.length + '</button>' + '</div>';   // le statistiche si aprono dal tasto in alto, come nelle altre sotto app
-  if (RN.tab === "stat") { $("rnCorpo").innerHTML = tabs + '<iframe class="frameIn" title="Statistiche delle rinunce" src="/preventivo/statistiche.html?in=app"></iframe>'; return; }
+  RN.righe.forEach(r => { if (r.st.eliminata) return; if (f && (r.n + " " + r.cg + " " + r.c).toLowerCase().indexOf(f) < 0) return; if (!r.st.chiusa) per.aperte.push(r); else if (f || fattaIl(r) === RN.giorno) per.fatte.push(r); });
+ if (TF.rn === undefined) TF.rn = "aperte";
+  if (RN.tab === "stat") { $("rnCorpo").innerHTML = '<div class="riga"><button class="btn" type="button" data-rnback="1">&larr; Elenco rinunce</button></div><iframe class="frameIn" title="Statistiche delle rinunce" src="/preventivo/statistiche.html?in=app"></iframe>'; return; }
+  RN.tab = TF.rn === "fatte" ? "fatte" : TF.rn === "aperte" ? "aperte" : "tutte";
+  per.tutte = per.aperte.concat(per.fatte);
+  const tabs = testaGiorni("rn", RN.giorno, g => { RN.giorno = g; if (g !== oggi()) TF.rn = "fatte"; disegnaRinunce(); }) +
+    '<div class="grandi">' + tessera("rn", "aperte", per.aperte.length, "da lavorare (tutte)", "#fbf1d9") + tessera("rn", "fatte", per.fatte.length, (per.fatte.length === 1 ? "fatta" : "fatte") + (f ? " (ricerca)" : RN.giorno === oggi() ? " oggi" : " il " + it(RN.giorno)), "#e8f4e4") + '</div>';
   const corta = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
   const tasto = (testo, az, r, tardi) => RN.lavora ? '<button class="rnB ' + (tardi ? "tardi" : "attesa") + '" type="button" data-rnaz="' + az + '" data-rnr="' + esc(r.r) + '">' + testo + '</button>' : '<span class="rnB vuoto2">' + testo + '</span>';
   const fatto = t => '<span class="rnB fatto">✓ ' + t + '</span>';
   const lista = per[RN.tab];
+  setTimeout(() => contaGiorni("rn", g => { const n = RN.righe.filter(r => r.st.chiusa && !r.st.eliminata && fattaIl(r) === g).length; return n ? n + (n === 1 ? " fatta" : " fatte") : ""; }), 0);
   $("rnCorpo").innerHTML = tabs + '<input type="search" id="rnCerca" placeholder="Cerca per nome o numero di preventivo" value="' + esc(RN.cerca) + '" style="margin:10px 0">' +
     (RN.tab === "aperte" ? '<div class="legenda" style="margin:0 2px 10px"><span><i class="lg" style="background:#f0b429"></i>Da fare</span><span><i class="lg fare"></i>In attesa da più di ' + RN.ore + ' ore</span><span><i class="lg" style="background:#3fae6a"></i>Fatto</span></div>' : '') +
     (lista.length ? '<div class="lista l2">' + lista.map(r => {
@@ -1920,11 +1966,11 @@ function disegnaRinunce(){
         (r.k ? '<div class="rnAz">' + (r.st.reminder ? fatto("Reminder") : tasto("Reminder", "reminder", r, tardi)) +
           (!r.st.serveProposta ? '<span class="rnB vuoto2">Non serve</span>' : r.st.esito ? fatto(r.st.esito === "inviata" ? "Proposta" : "Nessuna sol.") : tasto("Proposta", "inviata", r, tardi)) +
           '<button class="rnB apri" type="button" data-rnapri="' + esc(r.r) + '">Apri</button></div>' : '') + '</div>';
-    }).join("") + '</div>' : '<div class="vuoto">' + (f ? "Nessuna rinuncia trovata qui." : RN.tab === "aperte" ? "Niente da lavorare: tutte le rinunce sono state gestite." : "Ancora nessuna rinuncia chiusa.") + '</div>');
+    }).join("") + '</div>' : '<div class="vuoto">' + (f ? "Nessuna rinuncia trovata qui." : RN.tab === "aperte" ? "Niente da lavorare: tutte le rinunce sono state gestite." : RN.tab === "fatte" ? "Nessuna rinuncia chiusa in questo giorno." : "Niente in questo giorno.") + '</div>');
   $("rnCerca").addEventListener("input", e => { RN.cerca = e.target.value; const p = e.target.selectionStart; disegnaRinunce(); const c = $("rnCerca"); c.focus(); try { c.setSelectionRange(p, p); } catch (x) {} });
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-rnt]"); if (t) { RN.tab = t.dataset.rnt; disegnaRinunce(); return; }
+  if (e.target.closest("[data-rnback]")) { RN.tab = "aperte"; TF.rn = "aperte"; disegnaRinunce(); return; }
   const a = e.target.closest("[data-rnapri]"); if (a) { const r = RN.righe.find(x => String(x.r) === a.dataset.rnapri); if (r && r.k) apriRinuncia("/preventivo/scheda.html?r=" + encodeURIComponent(r.r) + "&k=" + encodeURIComponent(r.k), (r.n + " " + r.cg).trim() || "Rinuncia"); return; }
   const z = e.target.closest("[data-rnaz]"); if (z) {
     const r = RN.righe.find(x => String(x.r) === z.dataset.rnr); if (!r) return;
@@ -1971,11 +2017,6 @@ function calendario(sel){
   });
 }
 
-/* ---------- tessere in cima = filtri, in tutte le sotto app (Ale, 08/12) ----------
- * Tocchi una tessera: l'elenco mostra solo quelle. Ritocchi: torna tutto. */
-const TF = {}, TFR = {};
-const tessera = (k, chiave, n, et, sfondo, stile) => '<button type="button" class="grande filtro" data-tf="' + k + '|' + chiave + '" aria-pressed="' + (chiave !== "" && (TF[k] || "") === chiave) + '" style="background:' + (sfondo || "#f4f2ec") + (stile ? ';' + stile : '') + '"><b>' + n + '</b><span>' + et + '</span></button>';
-document.addEventListener("click", e => { const b = e.target.closest("[data-tf]"); if (!b) return; const [k, c] = b.dataset.tf.split("|"); TF[k] = TF[k] === c ? "" : c; if (TFR[k]) TFR[k](); });
 /* =================== RISTORANTE =================== */
 let RI = {data:oggi(), righe:[], extra:[]};
 const servizio = id => (IMP.risto_servizi || []).find(s => s.id === id) || {};
@@ -1986,6 +2027,7 @@ function prezzoRisto(r){
   return Math.round((p * (+r.adulti || 0) + p * (+IMP.risto_pct_ragazzi) / 100 * (+r.ragazzi || 0) + p * (+IMP.risto_pct_bambini) / 100 * (+r.bambini || 0)) * 100) / 100;
 }
 // Ristorante: si apre sul cruscotto del giorno (coperti per servizio, chi deve pagare, elenco per orario).
+const pagaR = p => p.stato === "In camera" && p.addebito && p.add_stato !== undefined ? (addFatto(p) ? ["e-cam", "#4d5b47", "Addebitato" + (p.add_da ? " da " + p.add_da : "")] : ["e-avv", "#e3c56f", "In attesa della reception"]) : (PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]);
 const PAGA_R = {"Da pagare":["e-avv","#f0b429","Da pagare"], "Pagato":["e-ok","#3fae6a","Pagato"], "In camera":["e-cam","#4d5b47","Addebitato in camera"], "Incluso":["e-tema","#b9a6dd","Incluso"]};
 const persR = p => (+p.adulti || 0) + (+p.ragazzi || 0) + (+p.bambini || 0) + (+p.infanti || 0);
 function apriRisto(){
@@ -2023,12 +2065,12 @@ function disegnaRisto(){
       '<div class="piccolo">' + (r.length ? [som("adulti") + " adulti", som("ragazzi") ? som("ragazzi") + " ragazzi" : "", som("bambini") ? som("bambini") + " bambini" : "", som("infanti") ? som("infanti") + " infant" : ""].filter(Boolean).join(" · ") + ' · ' + int + ' hotel, ' + est + ' esterni' : 'Nessuna prenotazione') + '</div></div>' +
       '</div>' +   // si inserisce solo dal + in alto
       (se ? '<div class="banda tema">' + esc(se.nome) + (se.prezzo !== "" ? ' · ' + euro(se.prezzo) + ' a persona' : '') + '</div>' : '') +
-      r.map(p => { const pg = PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]; return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + esc(p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)") + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + (+p.importo ? ' · ' + euro(p.importo) : '') + '</span></button>' +
+      r.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-risto="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "--") + '</span><span class="riTx"><b>' + esc(p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)") + '</b><small>' + esc([persR(p) + " pers.", p.senza === true || p.senza === "si" ? "senza prenotazione" : "", p.prezzo_man !== "" && p.prezzo_man != null ? "prezzo a mano" + (p.motivo ? ": " + p.motivo : "") : "", p.nota].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + (+p.importo ? ' · ' + euro(p.importo) : '') + '</span></button>' +
         (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   };
   const ex = (RI.extra || []).filter(p => !soloDP || p.stato === "Da pagare").sort((a, b) => String(a.ora).localeCompare(String(b.ora)));
   const cardEx = '<div class="card riServ"><div class="riServT"><div><h2 style="margin:0">Extra</h2><div class="piccolo">' + (ex.length ? ex.length + ' addebiti · ' + euro(ex.reduce((t, p) => t + (+p.importo || 0), 0)) : 'Vino, prodotti tipici e altro') + '</div></div>' + '' + '</div>' +
-    ex.map(p => { const pg = PAGA_R[p.stato] || ["e-neutro", "#ccc", p.stato]; return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
+    ex.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
       (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rxpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   const visS = servizi.filter(sv => soloDP ? RI.righe.some(p => p.servizio === sv.id && p.stato === "Da pagare") : (!fr || sv.id === fr));
   $("riElenco").innerHTML = testa + '<div class="riServizi">' + visS.map(card).join("") + (!fr || (soloDP && ex.length) ? cardEx : '') + '</div>';
@@ -2114,7 +2156,7 @@ function formRisto(box, r, fatto){
     '<div class="riga" style="margin-top:4px"><button class="mini" type="button" id="rCambiaP">' + (r.prezzo_man !== "" && r.prezzo_man != null ? "Torna al prezzo del listino" : "Cambia il prezzo") + '</button></div>' +
     '<div id="rPrezzoBox" class="' + (r.prezzo_man !== "" && r.prezzo_man != null ? "" : "nascosto") + '"><div style="max-width:200px">' + campo("rPrezzo", "Prezzo finale (€)", "number", r.prezzo_man, ' min="0" step="0.5" inputmode="decimal"') + '</div>' + campo("rMotivo", "Motivo *", "text", r.motivo, ' placeholder="es. sconto amici, ospite della direzione"') + '</div>' +
     (add ? '<p class="piccolo" id="rAddNota"></p>' : '') +
-    '<p class="piccolo" id="rTotNota"></p>' + (r.addebito ? '<p class="piccolo">Avviso di addebito già mandato alla reception.</p>' : '') +
+    '<p class="piccolo" id="rTotNota"></p>' + notaAdd(r) +
     '<div class="err" id="rErr"></div>' + (ro ? '' : '<div class="riga"><button class="btn pieno" type="button" id="rSalva" style="flex:1">' + (r.id ? 'Salva le modifiche' : add ? 'Registra l\'addebito' : 'Conferma la prenotazione') + '</button>' + (r.id ? '<button class="btn rosso" type="button" id="rAnn">Annulla</button>' : '') + '</div>');
   const q = sel => box.querySelector(sel);
   const leggi = () => ({id:r.id, data:q("#rData").value, servizio:valChip(box, "serv"), ora:valChip(box, "ora") || (add ? r.ora || "" : ""), tipo:valChip(box, "tipo"), camera:q("#rCam").value.trim(), nome:q("#rNome").value.trim(), telefono:q("#rTel").value.trim(),
@@ -2507,37 +2549,75 @@ function nuovoMassaggio(data, ora){
     formMassa(f.querySelector("#xMaMod"), {data, ora, cliente:"interno", tratt:(IMP.massa_tratt || [])[0] ? IMP.massa_tratt[0].id : "", pagamento:"Da pagare"}, () => { chiudiFogli(); if (VISTA === "massa") disegnaMassa(); });
   });
 }
-function disegnaDispM(){
-  const c = $("msCorpo");
-  c.innerHTML = '<h2 style="margin-top:0">Le prossime disponibilità</h2><div id="xDElenco"><div class="vuoto">Carico...</div></div>';
-  Promise.all([dati("massa_disp", {dal:oggi(), al:piuGiorni(oggi(), 180)}), dati("massa", {dal:oggi(), al:piuGiorni(oggi(), 180)})]).then(([d, p]) => {
-    const w = ((d && d.righe) || []).sort((a, b) => (a.data + a.dalle).localeCompare(b.data + b.dalle)), pr = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
+// Disponibilita' (stile archivi, 08/12): calendario in cima; "prossime" = tutte da oggi, l'altra tessera = il giorno scelto (anche passato).
+TF.md = "prossime"; const MD = {giorno:oggi(), w:[], pr:[], dal:"", al:""}; TFR.md = () => disegnaDispM(true);
+function disegnaDispM(soloDisegno){
+  const c = $("msCorpo"), lun = lunediDi(MD.giorno);
+  const fuori = !MD.dal || MD.giorno < MD.dal || MD.giorno > MD.al;
+  if (!soloDisegno || fuori) {
+    MD.dal = lun < oggi() ? lun : oggi(); MD.al = piuGiorni(oggi(), 180) > piuGiorni(lun, 6) ? piuGiorni(oggi(), 180) : piuGiorni(lun, 6);
+    c.innerHTML = '<div class="vuoto">Carico...</div>';
+    Promise.all([dati("massa_disp", {dal:MD.dal, al:MD.al}), dati("massa", {dal:MD.dal, al:MD.al})]).then(([d, p]) => {
+      MD.w = ((d && d.righe) || []).sort((a, b) => (a.data + a.dalle).localeCompare(b.data + b.dalle)); MD.pr = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
+      disegnaDispM(true);
+    });
+    return;
+  }
+  const pross = MD.w.filter(x => x.data >= oggi()), delG = MD.w.filter(x => x.data === MD.giorno);
+  const w = TF.md === "giorno" ? delG : TF.md === "prossime" ? pross : pross.concat(delG.filter(x => x.data < oggi())), pr = MD.pr;
+  c.innerHTML = testaGiorni("md", MD.giorno, g => { MD.giorno = g; if (g !== oggi()) TF.md = "giorno"; disegnaDispM(true); }) +
+    '<div class="grandi">' + tessera("md", "prossime", pross.length, pross.length === 1 ? "prossima disponibilità" : "prossime disponibilità", "#e8f4e4") + tessera("md", "giorno", delG.length, MD.giorno === oggi() ? "oggi" : "il " + it(MD.giorno)) + '</div><div id="xDElenco"></div>';
+  contaGiorni("md", g => { const n = MD.w.filter(x => x.data === g).length; return n ? n + " disp." : ""; });
+  {
     $("xDElenco").innerHTML = w.length ? '<div class="lista l2">' + w.map(x => { const n = pr.filter(m => m.data === x.data && m.ora < x.alle && m.fine > x.dalle).length;
       return '<div class="voce" style="cursor:default"><div class="su"><h3>' + esc(itLungo(x.data)) + '</h3><span class="q">' + esc(x.dalle) + '-' + esc(x.alle) + '</span></div><div class="sub">' + (n ? n + (n === 1 ? ' massaggio prenotato' : ' massaggi prenotati') : 'Nessun massaggio prenotato') + (x.chi ? ' · ' + esc(x.chi) : '') + '</div>' + (n ? '' : '<div class="riga" style="margin-top:8px"><button class="btn" type="button" data-dtogli="' + esc(x.id) + '">Togli</button></div>') + '</div>'; }).join("") + '</div>' : '<div class="vuoto">Nessuna disponibilità nei prossimi mesi.</div>';
-  });
+  }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-dtogli]"); if (b) { b.disabled = true; salva("massa_disp", {id:b.dataset.dtogli}).then(y => { if (y && y.ok) disegnaDispM(); else { b.disabled = false; alertLocal((y && y.errore) || "Non tolta."); } }); } });
 
 /* =================== BARCA =================== */
 // Uscite con un numero di posti; la barca (utente suo) crea le uscite e vede i dati degli ospiti per contattarli.
-let BA = {tab:"prossime", uscite:[], pren:[]};
+let BA = {giorno:oggi(), dal:"", al:"", uscite:[], pren:[]};
 const postiPren = p => (+p.adulti) + (+p.ragazzi);   // gli infant non occupano posto
 const siP = x => x === true || x === "si";
 // Posti occupati di un'uscita: con una barca privata e' tutta occupata.
 const occUscita = (u, tranne) => { const pr = BA.pren.filter(p => p.uscita === u.id && p.id !== tranne); return pr.some(p => siP(p.privata)) ? +u.posti : pr.reduce((t, p) => t + postiPren(p), 0); };
 const persone = p => (+p.adulti) + (+p.ragazzi) + (+p.infant);
-function apriBarca(){ document.querySelectorAll("[data-bat]").forEach(x => x.setAttribute("aria-selected", x.dataset.bat === BA.tab)); caricaBarca(); }
-document.addEventListener("click", e => { const b = e.target.closest("[data-bat]"); if (b) { BA.tab = b.dataset.bat; apriBarca(); } });
+// Stile archivi (Ale, 08/12): calendario in cima; "prossime" = tutte le uscite da oggi in poi, l'altra tessera = le uscite del giorno scelto.
+// Si caricano le prossime piu' la settimana del giorno scelto (anche passata).
+TF.ba = "prossime"; TFR.ba = () => disegnaBarca();
+function apriBarca(){ caricaBarca(); }
+const vaiGiornoBa = g => { BA.giorno = g; if (g !== oggi()) TF.ba = "giorno"; if (g < BA.dal || g > BA.al) caricaBarca(); else disegnaBarca(); };
 function caricaBarca(){
-  const c = $("bkCorpo"), pross = BA.tab === "prossime";
-  const dal = pross ? oggi() : piuGiorni(oggi(), -365), al = pross ? piuGiorni(oggi(), 365) : piuGiorni(oggi(), -1);
+  const c = $("bkCorpo"), lun = lunediDi(BA.giorno);
+  BA.dal = lun < oggi() ? lun : oggi(); BA.al = piuGiorni(lun, 6) > piuGiorni(oggi(), 365) ? piuGiorni(lun, 6) : piuGiorni(oggi(), 365);
   c.innerHTML = '<div class="vuoto">Carico...</div>';
-  Promise.all([dati("barca_uscite", {dal, al, tutte:true}), dati("barca", {dal, al})]).then(([u, p]) => {
-    BA.uscite = ((u && u.righe) || []).sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora)); if (!pross) BA.uscite.reverse();
+  Promise.all([dati("barca_uscite", {dal:BA.dal, al:BA.al, tutte:true}), dati("barca", {dal:BA.dal, al:BA.al})]).then(([u, p]) => {
+    BA.uscite = ((u && u.righe) || []).sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora));
     BA.pren = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
-    c.innerHTML = (puo("barca","uscite") && pross ? '<div class="riga barraAz" style="margin-top:0"><button class="ins btn pieno" type="button" id="xBaNuova">+ Nuova uscita</button></div>' : '') +
-      (BA.uscite.length ? '<div class="lista l2" style="margin-top:12px">' + BA.uscite.map(cartaUscita).join("") + '</div>' : '<div class="vuoto">' + (pross ? 'Nessuna uscita in programma.' : 'Nessuna uscita passata.') + '</div>');
-    if ($("xBaNuova")) $("xBaNuova").addEventListener("click", () => formUscita({data:oggi(), ora:"09:30", nome:"", posti:IMP.barca_posti || 8}));
+    disegnaBarca();
+  });
+}
+function disegnaBarca(){
+  const c = $("bkCorpo");
+  const pross = BA.uscite.filter(u => u.data >= oggi()), delG = BA.uscite.filter(u => u.data === BA.giorno);
+  const vis = TF.ba === "giorno" ? delG : TF.ba === "prossime" ? pross : pross.concat(delG.filter(u => u.data < oggi()));
+  c.innerHTML = testaGiorni("ba", BA.giorno, vaiGiornoBa) + '<div class="grandi">' + tessera("ba", "prossime", pross.length, pross.length === 1 ? "prossima uscita" : "prossime uscite (tutte)", "#e8f4e4") +
+    tessera("ba", "giorno", delG.length, (delG.length === 1 ? "uscita" : "uscite") + (BA.giorno === oggi() ? " oggi" : " il " + it(BA.giorno))) + '</div>' +
+    (vis.length ? '<div class="lista l2" style="margin-top:12px">' + vis.map(cartaUscita).join("") + '</div>' : '<div class="vuoto">' + (TF.ba === "giorno" ? 'Nessuna uscita in questo giorno.' : 'Nessuna uscita in programma.') + '</div>');
+  contaGiorni("ba", g => { const n = BA.uscite.filter(u => u.data === g && u.stato !== "Annullata").length; return n ? n + (n === 1 ? " uscita" : " uscite") : ""; });
+}
+// "Prenota la barca" dal +: si sceglie l'uscita fra le prossime con posti liberi (prima il + portava solo alla pagina).
+function scegliUscita(){
+  const f = foglio("Prenota la barca", '<div id="scU"><div class="vuoto">Carico...</div></div>');
+  const dal = oggi(), al = piuGiorni(oggi(), 365);
+  Promise.all([dati("barca_uscite", {dal, al}), dati("barca", {dal, al})]).then(([u, p]) => {
+    const us = ((u && u.righe) || []).filter(x => x.stato !== "Annullata").sort((a, b) => (a.data + a.ora).localeCompare(b.data + b.ora));
+    const pren = ((p && p.righe) || []).filter(x => x.stato !== "Annullato");
+    us.forEach(x => { if (!BA.uscite.some(y => y.id === x.id)) BA.uscite.push(x); }); pren.forEach(x => { if (!BA.pren.some(y => y.id === x.id)) BA.pren.push(x); });
+    const lib = us.filter(x => +x.posti - occUscita(x) > 0);
+    f.querySelector("#scU").innerHTML = lib.length ? '<div class="lista l2">' + lib.map(x => '<button class="voce" type="button" data-bpren="' + esc(x.id) + '"><div class="su"><h3>' + esc(itLungo(x.data)) + (x.ora ? ' · ' + esc(x.ora) : '') + '</h3><span class="q">' + (+x.posti - occUscita(x)) + ' liberi</span></div><div class="sub">' + esc(x.nome) + '</div></button>').join("") + '</div>'
+      : '<div class="vuoto">Nessuna uscita con posti liberi.' + (puo("barca","uscite") ? ' Creane una dal + con "Nuova uscita in barca".' : '') + '</div>';
   });
 }
 function cartaUscita(u){
@@ -2545,10 +2625,10 @@ function cartaUscita(u){
   return '<div class="voce" style="cursor:default;border-left-color:' + (ann ? "#e95770" : lib ? "#9ec617" : "#e3c56f") + '"><div class="su"><h3>' + esc(itLungo(u.data)) + (u.ora ? ' · ' + esc(u.ora) : '') + '</h3><span class="q">' + occ + '/' + esc(u.posti) + '</span></div><div class="sub">' + esc(u.nome) + (u.nota ? ' · ' + esc(u.nota) : '') + '</div>' +
     '<div class="posti"><i style="width:' + Math.min(100, Math.round(occ / (+u.posti || 1) * 100)) + '%"></i></div>' +
     (ann ? '<span class="etic e-no">Annullata</span>' : priv ? '<span class="etic e-tema">Privata: ' + esc(priv.cognome) + '</span>' : '<span class="etic ' + (lib ? "e-ok" : "e-avv") + '">' + (lib ? lib + (lib === 1 ? ' posto libero' : ' posti liberi') : 'Piena') + '</span>') + '<span class="etic e-neutro">' + pr.length + (pr.length === 1 ? ' prenotazione' : ' prenotazioni') + '</span>' +
-    '<div class="riga" style="margin-top:10px">' + (!ann && lib && puo("barca","prenota") && u.data >= oggi() ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + '<button class="btn" type="button" data-busc="' + esc(u.id) + '">Apri</button></div></div>';
+    '<div class="rapidi">' + (!ann && lib && puo("barca","prenota") && u.data >= oggi() ? '<button class="btn pieno" type="button" data-bpren="' + esc(u.id) + '">Prenota</button>' : '') + '<button class="btn apriB" type="button" data-busc="' + esc(u.id) + '">Apri</button></div></div>';
 }
 document.addEventListener("click", e => {
-  const p = e.target.closest("[data-bpren]"); if (p) { const u = BA.uscite.find(x => x.id === p.dataset.bpren); formBarca(u, {cliente:"interno", adulti:2, ragazzi:0, infant:0, pagamento:"Da pagare"}); return; }
+  const p = e.target.closest("[data-bpren]"); if (p) { if (p.closest("#scU")) p.closest(".velo").remove(); const u = BA.uscite.find(x => x.id === p.dataset.bpren); formBarca(u, {cliente:"interno", adulti:2, ragazzi:0, infant:0, pagamento:"Da pagare"}); return; }
   const a = e.target.closest("[data-busc]"); if (a) { apriUscita(a.dataset.busc); return; }
   const b = e.target.closest("[data-bmod]"); if (b) { const r = BA.pren.find(x => x.id === b.dataset.bmod); if (r) formBarca(BA.uscite.find(x => x.id === r.uscita), r); }
 });
@@ -2642,10 +2722,13 @@ function formBarca(u, r){
 }
 
 /* =================== ADDEBITI =================== */
-let AD = [];
+let AD = [], ADG = oggi(), ADSETT = "";
+// Giorno scelto: conta per i fatti (archivio). Si carica una settimana alla volta.
+const vaiGiornoAd = g => { ADG = g; if (g !== oggi()) TF.ad = "fatti"; if (lunediDi(g) !== ADSETT) caricaAddebiti(); else disegnaAddebiti(); };
 function caricaAddebiti(){
   $("adCorpo").innerHTML = '<div class="vuoto">Carico...</div>';
-  dati("addebiti").then(x => {
+  ADSETT = lunediDi(ADG);
+  dati("addebiti", {dal:ADSETT, al:piuGiorni(ADSETT, 6)}).then(x => {
     AD = ((x && x.righe) || []).sort((a, b) => (a.stato === "Fatto") - (b.stato === "Fatto") || String(b.creato).localeCompare(a.creato));
     disegnaAddebiti();
   });
@@ -2653,11 +2736,13 @@ function caricaAddebiti(){
 TF.ad = "dafare"; TFR.ad = () => disegnaAddebiti();
 function disegnaAddebiti(){
   {
-    const daFare = AD.filter(a => a.stato !== "Fatto"), fatti = AD.filter(a => a.stato === "Fatto"), vis = TF.ad === "dafare" ? daFare : TF.ad === "fatti" ? fatti : AD;
-    $("adCorpo").innerHTML = '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare", "#fbf1d9") + tessera("ad", "fatti", fatti.length, "fatti", "#e8f4e4") + '</div><div class="lista l2">' +
-      (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + ' · ' + esc(a.da) + (a.stato === "Fatto" ? ' · fatto da ' + esc(a.fatto_da) : '') + '</div>' +
+    const fattoIl = a => String(a.fatto || "").slice(0, 10);
+    const daFare = AD.filter(a => a.stato !== "Fatto"), fatti = AD.filter(a => a.stato === "Fatto" && fattoIl(a) === ADG).sort((a, b) => String(b.fatto).localeCompare(a.fatto)), vis = TF.ad === "dafare" ? daFare : TF.ad === "fatti" ? fatti : daFare.concat(fatti);
+    $("adCorpo").innerHTML = testaGiorni("ad", ADG, vaiGiornoAd) + '<div class="grandi">' + tessera("ad", "dafare", daFare.length, "da addebitare (tutti)", "#fbf1d9") + tessera("ad", "fatti", fatti.length, (fatti.length === 1 ? "fatto" : "fatti") + (ADG === oggi() ? " oggi" : " il " + it(ADG)), "#e8f4e4") + '</div><div class="lista l2">' +
+      (vis.length ? vis.map(a => '<div class="voce" style="cursor:default;border-left-color:' + (a.stato === "Fatto" ? "#a9d49f" : "#e3c56f") + '"><div class="su"><h3>Camera ' + esc(a.camera) + (a.cognome ? ' · ' + esc(a.cognome) : '') + '</h3><span class="q">' + euro(a.importo) + '</span></div><div class="sub">' + esc(a.descrizione) + '</div><div class="sub">' + esc(a.origine) + ' · ' + esc(it(a.creato)) + ' ' + esc(oraDi(a.creato)) + ' · ' + esc(a.da) + (a.stato === "Fatto" ? ' · addebitato da ' + esc(a.fatto_da) + ' alle ' + esc(oraDi(a.fatto)) : '') + '</div>' +
         '<div class="riga" style="margin-top:10px">' + (a.stato === "Fatto" ? '<button class="btn" type="button" data-adstato="' + esc(a.id) + '|Da fare">Rimetti da fare</button>' : '<button class="btn pieno" type="button" data-adstato="' + esc(a.id) + '|Fatto">Addebitato</button>') + '</div></div>').join("") : '<div class="vuoto">' + (TF.ad === "fatti" ? 'Nessun addebito fatto.' : TF.ad === "dafare" ? 'Nessun addebito da fare.' : 'Nessun addebito.') + '</div>') + '</div>';
   }
+  contaGiorni("ad", g => { const n = AD.filter(a => a.stato === "Fatto" && String(a.fatto || "").slice(0, 10) === g).length; return n ? n + (n === 1 ? " fatto" : " fatti") : ""; });
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-adstato]"); if (!b) return;
@@ -2724,7 +2809,7 @@ function disegnaTurni(){
 document.addEventListener("click", e => { const b = e.target.closest("[data-tmese]"); if (b) { const d = daIso(TU.mese); d.setMonth(d.getMonth() + +b.dataset.tmese); TU.mese = isoDi(d); disegnaTurni(); } });
 
 /* =================== MANUTENZIONI =================== */
-let MA = {tab:"aperti", righe:[], manutentori:[], problemi:[]};
+let MA = {tab:"aperti", giorno:oggi(), sett:"", righe:[], manutentori:[], problemi:[]};
 const adessoLocale = () => { const d = oraIT(); return isoDi(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 const PRIO = {Urgente:3, Normale:2, Bassa:1};
 const quandoM = m => String(m.quando || m.creato || "");
@@ -2735,26 +2820,34 @@ let idAperto = false;
 function caricaManut(){
   $("maNuovo").classList.toggle("nascosto", !puo("manut","segnala") && !puo("manut","lavora"));
   $("maCorpo").innerHTML = '<div class="vuoto">Carico...</div>';
-  chiama({az:"app_manut_lista", t:T, storico:MA.tab === "chiusi" && puo("manut","storico")}).then(x => {
+  MA.sett = lunediDi(MA.giorno);
+  chiama({az:"app_manut_lista", t:T, dal:MA.sett, al:piuGiorni(MA.sett, 6)}).then(x => {
     if (!x || !x.ok) { $("maCorpo").innerHTML = '<div class="vuoto">' + esc((x && x.errore) || "Non disponibile.") + '</div>'; return; }
     MA.righe = x.righe; MA.manutentori = x.manutentori || []; MA.problemi = x.problemi || [];
     disegnaManut();
     if (ID_URL && !idAperto) { idAperto = true; apriManut(ID_URL); }
   });
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-mt]"); if (b) { MA.tab = b.dataset.mt; document.querySelectorAll("[data-mt]").forEach(x => x.setAttribute("aria-selected", x === b)); caricaManut(); } });
+// Stile archivi (Ale, 08/12): da fare sempre tutti; chiusi per giorno, col calendario; "segnalati da me" e' un filtro.
+TF.ma = "aperti"; TFR.ma = () => disegnaManut();
+const vaiGiornoMa = g => { MA.giorno = g; if (g !== oggi()) TF.ma = "chiusi"; if (lunediDi(g) !== MA.sett) caricaManut(); else disegnaManut(); };
 function disegnaManut(){
   const chiuso = r => r.stato === "Fatto" || r.stato === "Non risolto";
-  let r = MA.righe;
-  if (MA.tab === "aperti") r = r.filter(x => !chiuso(x));
-  else if (MA.tab === "miei") r = r.filter(x => x.da === IO.nome);
-  else r = r.filter(chiuso);
+  const chiusoIl = r => String(r.chiuso || "").slice(0, 10);
+  const aperti = MA.righe.filter(x => !chiuso(x)), chiusiG = MA.righe.filter(x => chiuso(x) && chiusoIl(x) === MA.giorno);
+  const miei = aperti.concat(chiusiG).filter(x => x.da === IO.nome);
+  MA.tab = TF.ma === "chiusi" ? "chiusi" : TF.ma === "miei" ? "miei" : TF.ma === "aperti" ? "aperti" : "tutti";
+  let r = {aperti, chiusi:chiusiG, miei, tutti:aperti.concat(chiusiG)}[MA.tab];
+  const testa = testaGiorni("ma", MA.giorno, vaiGiornoMa) + '<div class="grandi">' + tessera("ma", "aperti", aperti.length, "da fare (tutti)", "#fbf1d9") +
+    tessera("ma", "chiusi", chiusiG.length, (chiusiG.length === 1 ? "chiuso" : "chiusi") + (MA.giorno === oggi() ? " oggi" : " il " + it(MA.giorno)), "#e8f4e4") +
+    (puo("manut","segnala") ? tessera("ma", "miei", miei.length, "segnalati da me") : '') + '</div>';
   // prima quelle gia' da fare (per priorita', poi la piu' vecchia), in fondo quelle rimandate
   r = r.slice().sort((a, b) => MA.tab === "chiusi" ? String(b.chiuso).localeCompare(a.chiuso) : ((futuro(a) - futuro(b)) || ((PRIO[b.priorita] || 2) - (PRIO[a.priorita] || 2)) || quandoM(a).localeCompare(quandoM(b))));
-  $("maCorpo").innerHTML = '<div class="lista l2">' + (r.length ? r.map(m => '<div class="voce div cliccabile" role="button" tabindex="0" data-manut="' + esc(m.id) + '" style="border-left-color:' + (chiuso(m) ? "#a9d49f" : futuro(m) ? "#c9bfe0" : m.priorita === "Urgente" ? "#e95770" : m.priorita === "Bassa" ? "#e9dcc9" : "#e3c56f") + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + '</span></div>' +
+  setTimeout(() => contaGiorni("ma", g => { const n = MA.righe.filter(x => chiuso(x) && chiusoIl(x) === g).length; return n ? n + (n === 1 ? " chiuso" : " chiusi") : ""; }), 0);
+  $("maCorpo").innerHTML = testa + '<div class="lista l2">' + (r.length ? r.map(m => '<div class="voce div cliccabile" role="button" tabindex="0" data-manut="' + esc(m.id) + '" style="border-left-color:' + (chiuso(m) ? "#a9d49f" : futuro(m) ? "#c9bfe0" : m.priorita === "Urgente" ? "#e95770" : m.priorita === "Bassa" ? "#e9dcc9" : "#e3c56f") + '"><div class="su"><h3>' + esc(m.problema) + '</h3><span class="q">' + esc(it(m.creato)) + '</span></div>' +
     '<div class="sub">' + esc([m.zona, m.luogo].filter(String).join(" · ")) + '</div><div class="sub">Segnalato da ' + avatar(m.da) + esc(m.da) + (m.assegnato ? ' · a ' + esc(m.assegnato) : ' · da assegnare') + '</div>' +
     (!chiuso(m) ? '<span class="etic ' + ({Urgente:"e-no", Normale:"e-avv", Bassa:"e-neutro"}[m.priorita] || "e-avv") + '">' + esc(m.priorita || "Normale") + '</span>' : '') + (futuro(m) && !chiuso(m) ? '<span class="etic e-tema">dal ' + esc(itLungo(quandoM(m).slice(0, 10))) + ' ' + esc(quandoM(m).slice(11, 16)) + '</span>' : '') + '<span class="etic ' + (STATI_M[m.stato] || "e-neutro") + '">' + esc(m.stato) + '</span>' + (m.foto ? '<span class="etic e-neutro">foto</span>' : '') + (+m.nmsg ? '<span class="etic e-neutro">' + m.nmsg + (+m.nmsg === 1 ? ' risposta' : ' risposte') + '</span>' : '') + '<div class="rapidi">' + (!chiuso(m) && puo("manut","lavora") ? (m.stato === "Da fare" ? '<button class="btn" type="button" data-qa="minizio|' + esc(m.id) + '">Ci penso io</button>' : '') + '<button class="btn pieno" type="button" data-qa="mfatto|' + esc(m.id) + '">Fatto</button>' : '') + '<button class="btn apriB" type="button">Apri</button></div></div>').join("")
-    : '<div class="vuoto">' + ({aperti:"Nessun lavoro da fare.", miei:"Non hai segnalato lavori di recente.", chiusi:"Nessun lavoro chiuso negli ultimi 7 giorni."}[MA.tab]) + '</div>') + '</div>';
+    : '<div class="vuoto">' + ({aperti:"Nessun lavoro da fare.", miei:"Non hai segnalato lavori di recente.", chiusi:"Nessun lavoro chiuso in questo giorno.", tutti:"Niente in questo giorno."}[MA.tab]) + '</div>') + '</div>';
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-manut]"); if (b) apriManut(b.dataset.manut); });
 // Foto: rimpicciolita sul telefono prima di partire (una foto deve stare in una cella del foglio)
@@ -2813,7 +2906,7 @@ function formManut(m, poi){
     const r = {bici:m.bici || "", zona:valChip(f, "zona") || (m.bici ? "Biciclette" : ""), luogo:$("mLuogo").value.trim(), problema:$("mProb").value.trim(), note:$("mNote").value.trim(), priorita:valChip(f, "prio"), quando:$("mQuando").value, assegnato:$("mAss") ? $("mAss").value : "", foto:fotoN};
     if (!r.problema) { $("mErr").textContent = "Scrivi qual è il problema."; return; }
     $("mSalva").disabled = true; $("mErr").textContent = fotoN.length ? "Mando le foto..." : "";
-    chiama({az:"app_manut_salva", t:T, riga:r}).then(x => { if (!x || !x.ok) { $("mErr").textContent = (x && x.errore) || "Non salvata."; $("mSalva").disabled = false; return; } chiudiFogli(); if (poi) { poi(x); return; } MA.tab = "aperti"; document.querySelectorAll("[data-mt]").forEach(y => y.setAttribute("aria-selected", y.dataset.mt === "aperti")); caricaManut(); });
+    chiama({az:"app_manut_salva", t:T, riga:r}).then(x => { if (!x || !x.ok) { $("mErr").textContent = (x && x.errore) || "Non salvata."; $("mSalva").disabled = false; return; } chiudiFogli(); if (poi) { poi(x); return; } TF.ma = "aperti"; MA.giorno = oggi(); caricaManut(); });
   });
 }
 $("maNuovo").addEventListener("click", () => formManut({}));
@@ -2865,7 +2958,9 @@ function apriManut(id){
       if (testo || fotoR.length || (st && st !== m.stato)) { const y = await chiama({az:"app_manut_msg", t:T, rif:m.id, testo, foto:fotoR, stato:st !== m.stato ? st : ""}); if (!y || !y.ok) { q("#dErr").textContent = (y && y.errore) || "Non salvato."; return; } }
       chiudiFogli(); caricaManut();
     };
+    const puoElim = MOTORE_NUOVO && (lav || (m.da === IO.nome && m.stato === "Da fare"));
     barraUnica(q("#dErr"), {salva:salvaTutto, nascondi:["#dManda"],
+      elimina: puoElim ? {cosa:"questa manutenzione", fai:() => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, elimina:true}}).then(y => { if (y && y.ok) { chiudiFogli(); caricaManut(); } else q("#dErr").textContent = (y && y.errore) || "Non eliminata."; })} : null,
       grande: lav && m.stato !== "Fatto" && m.stato !== "Non risolto" ? {testo:"Fatto", ic:"fatto", fai:() => chiama({az:"app_manut_salva", t:T, riga:{id:m.id, stato:"Fatto"}}).then(y => { if (y && y.ok) { chiudiFogli(); caricaManut(); } else q("#dErr").textContent = (y && y.errore) || "Non salvato."; })} : null});
     q("#dManda").addEventListener("click", () => {
       const st = lav ? valChip(f, "dStato") : "";
