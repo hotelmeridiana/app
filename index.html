@@ -157,6 +157,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .voce .etics{margin-top:8px}
 .voce .piede{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:10px}.voce .piede > .sub{flex:1 1 140px;margin:0 0 6px}.voce .piede .rapidi{margin-top:0;margin-left:auto}
 .tc.tcPiu{width:auto!important;min-width:64px;margin:6px 0}.uFiltri .tc.tcPiu{margin:0}
+.regR.regNuova{border-color:var(--salvia);box-shadow:0 0 0 2px var(--salvia) inset}
 .tcConf{order:2}.tcConf span{background:#22281f;color:#c9e07a}.tcConf small{color:var(--ink)}
 .tcAz{order:1}.tcAz span{background:#fff;border:1.5px solid var(--bordo);color:var(--ink)}
 .tcApri{order:3}.tcApri span{background:#eceae3;color:var(--ink)}
@@ -984,7 +985,7 @@ const vede = sez => !!IO && (IO.p[sez] || []).length > 0;
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-092126";
+const VERSIONE = "20261208-092804";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1551,6 +1552,8 @@ function azioniPiu(){
   if (puo("barca","prenota")) az.push(["barca", "Prenota la barca", () => { vai("barca"); setTimeout(scegliUscita, 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito pasto (senza prenotazione)", () => { vai("risto"); setTimeout(nuovoAddebitoRisto, 300); }]);
   if (puo("risto","prenota")) az.push(["risto", "Addebito extra (vino, prodotti tipici...)", () => { vai("risto"); setTimeout(() => formExtra({data:oggi(), tipo:"interno", categoria:"vino", quantita:1}), 300); }]);
+  // Chiusure del ristorante (Ale, 08/12: "non trovo dove inserire la chiusura"): si arriva dal + e dalla pagina del ristorante.
+  if (IO.admin) az.push(["risto", "Chiudi il ristorante o mettilo su richiesta", () => calendarioRisto(VISTA === "risto" ? RI.data : oggi())]);
   if (puo("risto","prenota")) az.push(["risto", "Prenota al ristorante", () => { vai("risto"); setTimeout(() => nuovaRisto(""), 300); }]);
   // Bici come il ristorante (Ale, 08/12): due ingressi, consegno adesso o prenoto; niente menu degli stati.
   if (puo("bici","noleggia")) az.push(["bici", "Consegna una bici (adesso)", () => { vai("bici"); setTimeout(() => formNoleggio({dal:oggi(), al:oggi(), stato:"In corso"}), 300); }]);
@@ -2292,7 +2295,8 @@ function disegnaRisto(){
     ex.map(p => { const pg = pagaR(p); return '<div class="riRiga" style="border-left-color:' + pg[1] + '"><button class="riApri" type="button" data-rextra="' + esc(p.id) + '"><span class="riOra">' + esc(p.ora || "") + '</span><span class="riTx"><b>' + esc((p.quantita > 1 ? p.quantita + " × " : "") + p.descrizione) + '</b><small>' + esc([CAT_EX[p.categoria] || "", p.tipo === "interno" ? "Camera " + p.camera + (p.nome ? " · " + p.nome : "") : p.nome + " (esterno)"].filter(Boolean).join(" · ")) + '</small></span><span class="etic ' + pg[0] + '">' + esc(pg[2]) + ' · ' + euro(p.importo) + '</span></button>' +
       (p.stato === "Da pagare" && puo("risto","prenota") ? '<button class="mini riPaga" type="button" data-rxpagato="' + esc(p.id) + '">Pagato</button>' : '') + '</div>'; }).join("") + '</div>';
   const visS = servizi.filter(sv => soloDP ? RI.righe.some(p => p.servizio === sv.id && p.stato === "Da pagare") : soloDC ? RI.righe.some(p => p.servizio === sv.id && p.conf === "Da confermare") : (!fr || sv.id === fr));
-  $("riElenco").innerHTML = testa + sit + '<div class="riServizi">' + visS.map(card).join("") + (!fr || (soloDP && ex.length) ? cardEx : '') + '</div>';
+  const linkCal = IO.admin ? '<div class="riga" style="justify-content:flex-end;margin:6px 0"><button class="btn" type="button" data-rcal="1">Chiusure e richieste del ristorante</button></div>' : '';
+  $("riElenco").innerHTML = testa + sit + linkCal + '<div class="riServizi">' + visS.map(card).join("") + (!fr || (soloDP && ex.length) ? cardEx : '') + '</div>';
 }
 // Extra: vino, prodotti tipici o altro dal ristorante. Ospite dell'hotel in camera, esterno da pagare.
 const CAT_EX = {vino:"Vino", tipici:"Prodotti tipici", risto:"Ristorante"};
@@ -2352,6 +2356,7 @@ document.addEventListener("click", e => {
   const d = e.target.closest("[data-rdata]"); if (d) { RI.data = d.dataset.rdata; apriRisto(); return; }
   const g = e.target.closest("[data-rgiorno]"); if (g) { RI.data = piuGiorni(RI.data, +g.dataset.rgiorno); apriRisto(); return; }
   const n = e.target.closest("[data-rnuova]"); if (n) { nuovaRisto(n.dataset.rnuova); return; }
+  if (e.target.closest("[data-rcal]")) { calendarioRisto(RI.data); return; }
   const rc = e.target.closest("[data-rconf]"); if (rc) { const [id, esito] = rc.dataset.rconf.split("|"); chiama({az:"app_risto_conferma", t:T, id, esito}).then(y => { if (y && y.ok) apriRisto(); else alertLocal((y && y.errore) || "Non riuscito."); }); return; }
   const pg = e.target.closest("[data-rpagato]"); if (pg) { const p = RI.righe.find(x => x.id === pg.dataset.rpagato); if (p) { pg.disabled = true; pg.textContent = "..."; salva("risto", Object.assign({}, p, {stato:"Pagato"})).then(y => { if (y && y.ok) apriRisto(); else { pg.disabled = false; pg.textContent = "Pagato"; } }); } return; }
   const r = e.target.closest("[data-risto]"); if (r) { const p = RI.righe.find(x => x.id === r.dataset.risto); if (p) apriPrenRisto(p); return; }
@@ -3376,6 +3381,16 @@ $("nuovoG").addEventListener("click", () => {
 // Editor delle liste (tipi di bici, servizi del ristorante, serate speciali)
 function rigaTipo(t){ return '<div class="ed-riga" data-tipo="' + esc(t.id || "") + '"><input type="text" placeholder="Tipo (es. Donna)" value="' + esc(t.nome || "") + '" data-c="nome"><input type="number" min="0" step="0.5" placeholder="€ giorno" value="' + esc(t.giorno || "") + '" data-c="giorno"><input type="number" min="0" step="0.5" placeholder="€ settimana" value="' + esc(t.settimana || "") + '" data-c="settimana"><button class="btn" type="button" data-togli-riga aria-label="Togli">&times;</button></div>'; }
 function rigaServ(s){ return '<div class="grp" data-serv="' + esc(s.id) + '"><b>' + esc(s.nome) + '</b><div class="duecol"><div><label class="campo">Dalle</label><input type="time" value="' + esc(s.dalle) + '" data-c="dalle"></div><div><label class="campo">Alle</label><input type="time" value="' + esc(s.alle) + '" data-c="alle"></div></div><label class="campo">Prezzo a persona (€)</label><input type="number" min="0" step="0.5" value="' + esc(s.prezzo) + '" data-c="prezzo"><label class="campo">Menù (lo vede chi prende la prenotazione)</label><textarea data-c="menu">' + esc(s.menu || "") + '</textarea></div>'; }
+// Apre Impostazioni › Ristorante con un periodo nuovo gia' pronto per quel giorno.
+function calendarioRisto(g){
+  vai("imp");
+  const prova = (n) => { const t = document.querySelector('#vImp .tab[data-t="risto"]'), box = $("iRegole");
+    if (!t || !box || !IMP) { if (n < 20) setTimeout(() => prova(n + 1), 200); return; }
+    t.click();
+    setTimeout(() => { box.insertAdjacentHTML("beforeend", rigaRegola({dal:g, al:g})); const el = box.lastElementChild; el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("regNuova"); }, 250);
+  };
+  setTimeout(() => prova(0), 300);
+}
 function rigaRegola(g){
   const sv = IMP.risto_servizi || [], t = g.tipi || {};
   return '<div class="regR" data-reg="' + esc(g.id || "") + '"><div class="dd"><span>Dal</span><input type="date" data-c="dal" value="' + esc(g.dal || "") + '"><span>al</span><input type="date" data-c="al" value="' + esc(g.al || "") + '"></div>' +
