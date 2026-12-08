@@ -176,7 +176,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 .promT{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--card);border:1.5px solid var(--bordo);cursor:pointer;min-width:0}
 .promT .tx{flex:1;min-width:0;display:flex;flex-direction:column}.promT .tx b{font-size:14px;line-height:1.25}.promT .tx small{font-size:12px;color:var(--tenue)}
 .promV{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #cfc9bc;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.promV svg{width:18px;height:18px}
-.promT.attivo{border-color:#e3b341;background:#fffaf0}.promT.ritardo{border-color:#e5484d;background:#fff5f5;animation:lampo 1.6s ease-in-out infinite}.promT.ritardo .promV{border-color:#e5484d}.promT.attivo .promV{border-color:#e3b341}
+.promT.attivo{border-color:#e3b341;background:#fffaf0}.promT.ritardo{border-color:#e5484d;background:#fff5f5;animation:lampo 1.6s ease-in-out infinite}.promT.attivo.ritardo .promV{border-color:#e5484d}.promT.attivo .promV{border-color:#e3b341}
 .promT.fatto{opacity:.85}.promT.fatto .promV{background:#dff0d3;border-color:#9cc47e;color:#3f7a24}.promT.fatto .tx b{text-decoration:line-through;color:var(--tenue)}
 .promT.futuro{opacity:.6}
 .promV.gira{opacity:.4}
@@ -1035,7 +1035,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-134418";
+const VERSIONE = "20261208-142340";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -2564,7 +2564,7 @@ function apriConsegne(){
   const ng = ["L","M","M","G","V","S","D"];
   c.innerHTML = testaGiorni("co", CO.data, d => { CO.data = d; apriConsegne(); }) +
     '<div class="riga barraAz">' + (puo("consegne","tutte") ? '<label class="sw" style="margin-left:auto"><input type="checkbox" id="coTutte"' + (CO.tutte ? ' checked' : '') + '> Anche quelle non per me</label>' : '') + '</div>' +
-    '<div id="coProm"></div><div id="coLista"><div class="vuoto">Carico...</div></div>';
+    '<div id="coProm"></div><div id="coLista"><div class="vuoto">Carico...</div></div><div id="coPromFatti"></div>';
   caricaProm();
   if ($("coNuova")) $("coNuova").addEventListener("click", () => formConsegna({data:CO.data, tipo:"fare", prio:"Media"}));
   if ($("coTutte")) $("coTutte").addEventListener("change", e => { CO.tutte = e.target.checked; disegnaConsegne(); });
@@ -2615,10 +2615,19 @@ function caricaProm(){
 }
 function disegnaProm(){
   const box = $("coProm"); if (!box) return;
-  const d = CO.data, l = promDelGiorno(d), ad = oraIT(), ora = pad(ad.getHours()) + ":" + pad(ad.getMinutes()), og = oggi();
+  let d = CO.data, l = promDelGiorno(d), ad = oraIT(), ora = pad(ad.getHours()) + ":" + pad(ad.getMinutes()), og = oggi();
   const gest = puo("consegne","promemoria");
+  // Ale (08/12): compaiono solo all'ora e spariscono quando sono spuntati, cosi' la lista si svuota e non ruba spazio alle consegne.
+  // Quelli fatti vanno in fondo, nell'archivio del giorno.
+  const arrivato = p => d < og || (d === og && p.ora <= ora), fattoP = p => PR.fatti.some(f => f.prom === p.id);
+  const tutti = l, fattiL = tutti.filter(fattoP);
+  l = tutti.filter(p => !fattoP(p) && arrivato(p));
+  const bf = $("coPromFatti");
+  if (bf) bf.innerHTML = fattiL.length ? '<h2 style="margin:22px 0 8px">Promemoria fatti <span class="piccolo">' + fattiL.length + '</span></h2><div class="promGriglia">' + fattiL.map(p => { const f = PR.fatti.find(x => x.prom === p.id);
+    return '<div class="promT fatto" role="button" tabindex="0" data-prom="' + esc(p.id) + '"><button type="button" class="promV" data-promok="' + esc(p.id) + '" aria-label="Togli la spunta">' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6) + '</button><span class="tx"><b>' + esc(p.titolo) + '</b><small>fatto alle ' + esc(oraDi(f.il)) + '</small></span>' + chiUno(f.da, "Fatto") + '</div>'; }).join("") + '</div>' : '';
   if (!l.length && !gest) { box.innerHTML = ""; return; }
-  box.innerHTML = '<div class="promTesta"><h2>Promemoria <span class="piccolo">' + l.filter(p => PR.fatti.some(f => f.prom === p.id)).length + ' su ' + l.length + '</span></h2>' +
+  const prossimo = tutti.filter(p => !fattoP(p) && !arrivato(p))[0];
+  box.innerHTML = '<div class="promTesta"><h2>Promemoria <span class="piccolo">' + l.length + (prossimo ? ' · il prossimo alle ' + esc(prossimo.ora) : '') + '</span></h2>' +
     (gest ? '<button class="tc tcAz" type="button" id="promTutti"><span>' + svgB('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', 2) + '</span><small>Tutti</small></button>' : '') + '</div>' +
     (l.length ? '<div class="promGriglia">' + l.map(p => {
       const f = PR.fatti.find(x => x.prom === p.id), att = !f && (d < og || (d === og && p.ora <= ora)), fut = !f && !att;
@@ -2626,7 +2635,7 @@ function disegnaProm(){
       return '<div class="promT' + (f ? ' fatto' : att ? ' attivo' + (rit ? ' ritardo' : '') : ' futuro') + '" role="button" tabindex="0" data-prom="' + esc(p.id) + '">' +
         '<button type="button" class="promV" data-promok="' + esc(p.id) + '" aria-label="' + (f ? "Togli la spunta" : "Fatto") + '">' + svgB('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6) + '</button>' +
         '<span class="tx"><b>' + esc(p.titolo) + '</b><small>' + (f ? 'fatto alle ' + esc(oraDi(f.il)) : (fut ? 'dalle ' : 'da fare, dalle ') + esc(p.ora)) + (p.foto ? ' · foto' : '') + (p.manuale ? ' · manuale' : '') + '</small></span>' +
-        (f ? chiUno(f.da, "Fatto") : '') + '</div>'; }).join("") + '</div>' : '<div class="vuoto" style="padding:6px 0">Nessun promemoria in questo giorno.</div>');
+        (f ? chiUno(f.da, "Fatto") : '') + '</div>'; }).join("") + '</div>' : '<div class="vuoto" style="padding:6px 0">Niente da fare adesso.</div>');
   if ($("promTutti")) $("promTutti").addEventListener("click", elencoProm);
 }
 document.addEventListener("click", e => {
