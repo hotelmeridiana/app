@@ -173,6 +173,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--salvia);flex:none
 @media (max-width:560px){.chTipo{grid-template-columns:1fr}}
 .promTesta{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}.promTesta h2{margin:0}
 .promGriglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+/* Governanti: tessere piu' larghe sul computer, cosi' camera, testo e pallino non si stringono (Ale, 09/12). */
+#gvLista .promGriglia{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
 .promT{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--card);border:1.5px solid var(--bordo);cursor:pointer;min-width:0}
 .promT .tx{flex:1;min-width:0;display:flex;flex-direction:column}.promT .tx b{font-size:14px;line-height:1.25}.promT .tx small{font-size:12px;color:var(--tenue)}
 .promV{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #cfc9bc;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.promV svg{width:18px;height:18px}
@@ -1057,7 +1059,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261209-023558";
+const VERSIONE = "20261209-024314";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
