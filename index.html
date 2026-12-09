@@ -194,6 +194,8 @@ h3 .camN,.dove .camN,.riTx b .camN{font-size:.95em}
 .riTx .eurN,.antRiga .eurN{font-size:14px;margin:4px 0 0;align-self:flex-start}
 .govT .camN,.govT .zonaN{flex:none;font-size:17px;padding:4px 9px;min-width:3.2em}.govT .zonaN{display:inline-flex;align-items:center;border-radius:8px;background:#e3efe6;color:#22281f;font-weight:700;font-size:14px;max-width:9em;white-space:normal;line-height:1.2}
 .govT .tx b.cosaG{font-size:16px;line-height:1.25}
+/* Archivio governanti (Ale, 09/12: 'tutta pressata'): resta solo il pallino di chi l'ha fatta, cosi' il testo ha spazio. */
+.govT.fatto .chiRiga .chi:first-child:not(:last-child),.govT.fatto .chiRiga .chiFr{display:none}
 .gvCat{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:17px}.gvCat i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .gvConti .grandi{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .tcConf{order:2}.tcConf span{background:#22281f;color:#c9e07a}.tcConf small{color:var(--ink)}
@@ -1055,7 +1057,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261209-022502";
+const VERSIONE = "20261209-023558";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
