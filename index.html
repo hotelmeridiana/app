@@ -1055,7 +1055,7 @@ const vede = sez => !!IO && (sez === "manuali" ? true : (IO.p[sez] || []).length
 
 /* ---------- aggiornamenti ---------- */
 // Quando pubblico una versione nuova, chi ha l'app aperta vede un avviso e con OK la pagina si ricarica da sola.
-const VERSIONE = "20261208-152342";
+const VERSIONE = "20261209-022502";
 let AVVISO_AGG = false;
 function controllaVersione(){
   if (AVVISO_AGG || location.hostname !== "hotelmeridiana.github.io" || VERSIONE.indexOf("%") > -1) return;
@@ -1245,7 +1245,7 @@ function vai(v){
   const s = SEZ.find(x => x.k === v);
   if (v !== "rinuncia") { $("frame").src = "about:blank"; }
   if (v === "imp" && puo("imp","tutto")) { $("vImp").classList.remove("nascosto"); caricaImp(); }
-  else if (v === "rinuncia") { $("vFrame").classList.remove("nascosto"); if (!$("frame").src.includes(RN.link)) $("frame").src = RN.link; }
+  else if (v === "rinuncia") { $("vFrame").classList.remove("nascosto"); if (!$("frame").src.includes(RN.link)) { try { $("frame").contentWindow.location.replace(RN.link); } catch (e) { $("frame").src = RN.link; } } }
   else if (v === "scorciatoie") { $("vScorc").classList.remove("nascosto"); disegnaScorc(); }
   else if (v === "profilo") { $("vProfilo").classList.remove("nascosto"); disegnaProfilo(); }
   else if (s && s.v && vede(v)) { $(s.v).classList.remove("nascosto"); ({anim:caricaAnim, bici:caricaBici, risto:apriRisto, addebiti:caricaAddebiti, staff:caricaTurni, manut:caricaManut, massa:apriMassa, barca:apriBarca, consegne:apriConsegne, rinunce:apriRinunce, manuali:apriManuali, gov:apriGov})[v](); }
@@ -1565,7 +1565,8 @@ function chiudiCassetto(){ $("cassetto").classList.remove("aperto"); $("cassVelo
 $("menuBtn").addEventListener("click", () => { if ($("cassetto").classList.contains("aperto")) { if (Date.now() - CASS_APERTO > 400) chiudiCassetto(); } else apriCassetto(); });
 $("cassChiudi").addEventListener("click", chiudiCassetto);
 $("cassVelo").addEventListener("click", () => { if (Date.now() - CASS_APERTO > 400) chiudiCassetto(); });   // un doppio tocco sul menu non lo richiude subito
-$("indBtn").addEventListener("click", () => { if (history.state && history.length > 1) history.back(); else vai("menu"); });
+// Dalla scheda di una rinuncia si torna sempre all'elenco: history.back() li' tornava indietro dentro la scheda (Ale, 09/12).
+$("indBtn").addEventListener("click", () => { if (VISTA === "rinuncia") vai("rinunce"); else if (history.state && history.length > 1) history.back(); else vai("menu"); });
 window.addEventListener("popstate", e => {
   if ($("fogli").children.length) { chiudiFogli(); try { history.pushState({v:VISTA}, "", location.href); } catch (x) {} return; }
   if (!IO) return;
